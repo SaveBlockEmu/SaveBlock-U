@@ -50,7 +50,7 @@ android {
         // SaveBlock U has its own package, data folder and name, so it installs next to the official Fractal instead of
         // replacing it. FRACTAL_TEST_BUILD=1: a release build for testers that installs next to both
         val testBuild = System.getenv("FRACTAL_TEST_BUILD") == "1"
-        applicationId = if (testBuild) "io.github.crisply2404.saveblock.u.test" else "io.github.crisply2404.saveblock.u"
+        applicationId = if (testBuild) "io.github.saveblockemu.u.test" else "io.github.saveblockemu.u"
         manifestPlaceholders["appLabel"] = if (testBuild) "SaveBlock U Test" else "SaveBlock U"
         minSdk = 30
         targetSdk = 35
