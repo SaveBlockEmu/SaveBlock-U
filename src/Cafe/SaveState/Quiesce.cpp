@@ -2,6 +2,7 @@
 #include "Cafe/SaveState/HostCheckpoint.h"
 #include "Cafe/HW/Espresso/PPCState.h"
 #include "Cafe/OS/libs/coreinit/coreinit_Thread.h"
+#include "Cafe/OS/libs/coreinit/coreinit_IPC.h"
 #include "Cafe/OS/libs/TCL/TCL.h"
 #include "Cemu/Logging/CemuLogging.h"
 
@@ -129,6 +130,10 @@ namespace SaveStates
 			return "Internal error: state operation requested from a scheduler thread";
 		case QuiesceStatus::Reentrant:
 			return "Another save state operation is already in progress";
+		case QuiesceStatus::IpcBusy:
+			return "The game is waiting for the system to answer a request. Try again in a moment";
+		case QuiesceStatus::GpuBusy:
+			return "The graphics thread did not stop in time. Try again in a moment";
 		}
 		return "Unknown error";
 	}
@@ -144,6 +149,18 @@ namespace SaveStates
 	// meant to provide will not drain. We log and continue rather than making saving
 	// impossible, since the failure mode is a torn GPU state rather than a broken snapshot
 	// of guest memory.
+	static bool WaitForIpcIdle(uint32 timeoutMs)
+	{
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+		while (!coreinit::IPCDriver_IsIdle())
+		{
+			if (std::chrono::steady_clock::now() >= deadline)
+				return false;
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+		}
+		return true;
+	}
+
 	static void DrainGpuRingBuffer(uint32 timeoutMs)
 	{
 		const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
@@ -212,12 +229,35 @@ namespace SaveStates
 			return;
 		}
 
+		// IOSU runs on host threads of its own and writes each reply into guest memory. With
+		// the cores parked no new request can be made, so waiting until every request has been
+		// answered leaves IOSU with nothing to write while guest memory is captured or replaced.
+		// It also means a state never holds a request whose reply would be lost, since IOSU's
+		// side of a request lives in host memory the state does not contain.
+		if (!WaitForIpcIdle(timeoutMs))
+		{
+			cemuLog_log(LogType::Force, "Save state: IOSU requests still pending after {}ms: {}", timeoutMs, coreinit::IPCDriver_DescribeInFlight());
+			ReleaseAndWaitForCores();
+			s_scopeActive.store(false);
+			m_status = QuiesceStatus::IpcBusy;
+			return;
+		}
+
 		// Cores are parked, so nothing new enters the ring from here on.
 		DrainGpuRingBuffer(timeoutMs);
 
 		// Only now can the GPU thread be parked: it is the thread that drains the ring, so
-		// asking it to stop any earlier would prevent the drain from ever completing.
+		// asking it to stop any earlier would prevent the drain from ever completing. A GPU
+		// thread still running reads guest memory and owns caches derived from it, so without
+		// it parked neither a capture nor a restore is safe.
 		m_gpuParked = AcquireGpuThread(timeoutMs);
+		if (!m_gpuParked)
+		{
+			ReleaseAndWaitForCores();
+			s_scopeActive.store(false);
+			m_status = QuiesceStatus::GpuBusy;
+			return;
+		}
 
 		m_status = QuiesceStatus::Success;
 		m_held = true;

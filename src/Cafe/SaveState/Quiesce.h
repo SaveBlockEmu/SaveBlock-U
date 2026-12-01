@@ -61,6 +61,8 @@ namespace SaveStates
 		SchedulerNotRunning,       // no title running
 		CalledFromSchedulerThread, // would self-deadlock
 		Reentrant,                 // another quiesce is already in progress
+		IpcBusy,                   // IOSU did not answer every pending request in time
+		GpuBusy,                   // the GPU thread did not reach its safe point in time
 	};
 
 	const char* GetQuiesceStatusMessage(QuiesceStatus status);
@@ -89,9 +91,8 @@ namespace SaveStates
 	  private:
 		void ReleaseAndWaitForCores();
 
-		// Both are best effort. A GPU thread that cannot reach its safe point must not
-		// make saving impossible, so failure downgrades to the previous behaviour (drained
-		// ring, running GPU thread) and is logged rather than aborting the operation.
+		// A GPU thread that does not reach its safe point in time fails the whole scope
+		// (QuiesceStatus::GpuBusy): it reads guest memory and owns caches derived from it.
 		bool AcquireGpuThread(uint32 timeoutMs);
 		void ReleaseGpuThread();
 
