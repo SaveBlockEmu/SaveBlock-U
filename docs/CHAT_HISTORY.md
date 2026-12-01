@@ -768,4 +768,147 @@ Sources:
 
 **assistant：**
 
-Fractal Warp 的主线已经发布到 [Crisply2404/Fractal](https://github.com/Crisply2404/Fractal)：`main` 是 Fractal Warp（上游 Fractal 加上应用名、包名、云端编译，再合并即时存档），`save-states` 只有即时存档的改动。仓库首页的 README 说明了这是什么版本、怎么安装和代码出处，这份聊天记录也一起提交了。记录里的 adb 端口号已隐去。
+名字定成 Warp 了，两个仓库都按新方案推送到了 GitHub。
+
+**Fractal Warp**（[Crisply2404/Fractal](https://github.com/Crisply2404/Fractal)）：
+- `main` 是 Fractal Warp 的主线，包名 `dev.dfd.fractal.warp`，应用名 "Fractal Warp"，即时存档已经合并进来。
+- `save-states` 只放即时存档的改动，是从上游 Fractal 的 `main` 开出来的。
+- 仓库首页 README 的开头写明了：这是非官方改版、有什么功能、怎么安装、代码从哪来。原来的 Fractal README 保留在后面。
+- 第一次正式编译正在进行。
+
+**Eden Warp**（[Crisply2404/eden](https://github.com/Crisply2404/eden)）：
+- `master` 是 Eden Warp 的主线，基于上游最新的 `f18b1cb739`，包名 `dev.eden.eden_emulator.warp`，应用名 "Eden Warp"。即时存档还没开始写，所以现在它就是改了名字的 Eden。
+- README 同样写明是非官方改版，并说明即时存档还在做。
+- 第一次编译正在进行。
+
+两个仓库都提交了这个项目的聊天记录 `docs/CHAT_HISTORY.md`，其中隐去了一处信息：你发来的 adb 端口号。旧的测试分支 `wip/save-states` 已经删掉。没推送过的旧版本留在你 Mac 本地，作为备份分支 `save-states-draft` 和 `main-kai-draft`。
+
+Fractal Warp 编译好后，我会装到手机上，把原版 Fractal 的数据复制过去，然后做完整的测试。之前测试用的 "Fractal Save States"（包名 `dev.dfd.fractal.savestates`）就用不上了。卸载它，会连同里面那个测试存档一起删掉。
+
+可以卸载测试用的 Fractal Save States 吗？回复"可以"或"先留着"。
+
+### 第 33 轮
+
+**用户：**
+
+可以
+
+**assistant：**
+
+adb 又断开了，所以测试用的应用还没卸载。
+
+Fractal Warp 和 Eden Warp 的第一次正式编译都在进行，大概还要 5 到 10 分钟。拿到新端口后，我会依次做这几件事：
+1. 卸载测试用的 Fractal Save States。
+2. 安装编译好的 Fractal Warp，把原版 Fractal 的数据复制过去。
+3. 开始完整测试。
+
+发一个新的 adb 端口？编译期间请保持手机亮屏、连着 Wi-Fi。
+
+### 第 34 轮
+
+**用户：**
+
+我还是没想好到底叫什么分支名，有没有人做过类似的事情能给我参考下
+
+**assistant：**
+
+有，模拟器社区里给改版起名，大致有四种做法：
+
+| 做法 | 例子 | 特点 |
+|---|---|---|
+| **原名 + 作者的缩写或昵称** | Dolphin MMJ、Citra MMJ、Dolphin Ishiiruka | 一看就知道是谁做的改版，但外人看不出改了什么 |
+| **原名 + 形容词** | Eden Optimized、Cemu Plus、Citra Enhanced、Mupen64Plus-Next | 最常见，一看就是"增强版"，但不够有特色，同类名字很多 |
+| **按主打功能单独起名** | PrimeHack（Dolphin 改版，主打《密特罗德 Prime》的鼠标操作）、Slippi（Dolphin 改版，主打《任天堂明星大乱斗 DX》联机） | 名字直接点出最大卖点，辨识度高，但离开原模拟器的名字，别人不一定知道它基于什么 |
+| **另起新名，和原名玩谐音或同一个主题** | yuzu（柚子）的改版叫 Suyu、Sudachi（酢橘）、Citron（香橼），都是柑橘类水果 | 最有特色，能看出是一家人，但已经不像"改版"，更像一个新项目 |
+
+我们现在的 **Fractal Warp / Eden Warp**，是"原名 + 按主打功能起的词"：开头保留原名，别人知道它基于什么；后面的 Warp 点出即时存档这个卖点。它介于第二种和第三种之间。
+
+如果你想往别的方向走，可以这样参考：
+- 想要更直白：走第二种，比如 Fractal Saves，但会和 Plus、Enhanced 一样平。
+- 想要更有特色：走第三种或第四种，单独起一个和"跳回某一刻"有关的新名字，代价是名字里不再出现 Fractal 和 Eden。
+
+git 分支名这边，`main`/`master` 加功能分支（`save-states`、`flat-overlay`），是 fork 仓库最普遍的做法，和应用叫什么名字无关，不用跟着改。
+
+### 第 35 轮
+
+**用户：**
+
+更有特色
+
+**assistant：**
+
+Here are distinctive names in the third and fourth styles, each tied to "jumping back to a moment". One name covers both apps, with the platform added after it. The first one is my recommendation:
+
+| Name | Wii U version | Switch version | Where it comes from | Pros and cons |
+|---|---|---|---|---|
+| **SaveBlock** | SaveBlock U | SaveBlock NX | The save block in *Super Paper Mario* that you hit to save, which is the Paper Mario you like | "Save" is right in the name, so the meaning is unmistakable, and it carries a Nintendo-era nostalgia. Downside: you can't tell from the name that it's based on Fractal and Eden |
+| **Midway** | Midway U | Midway NX | The midway gate in *Super Mario World* that resumes you from the middle of the level; you play SMW Kaizo hacks a lot, and Kaizo players depend on save states | Very distinctive, and SMW players know it instantly. Downside: there used to be a well-known game company called Midway Games, so the name can be confused with it |
+| **Warp** (current) | Fractal Warp | Eden Warp | The pipes in Mario, Kirby's Warp Star | Keeps the original names, but has less character than the two above |
+
+"U" is the Wii U abbreviation and "NX" is the Switch's development codename. Both are names players commonly use, and both names in each row fit fully under the launcher icon.
+
+I searched for SaveBlock, Midway U and Midway NX and found no emulator or app with those names. The SaveBlock results were general articles about emulator save files; the Midway results were about Wii U emulation generally (for example Cemu-nx, which ports Cemu to the Switch).
+
+If you change to SaveBlock or Midway, the package names will be `dev.dfd.fractal.saveblock` and `dev.eden.eden_emulator.saveblock`, or `.midway`. The README opens with a line such as "SaveBlock U is an unofficial save states build of Fractal" to cover the downside of the base emulator's name not appearing.
+
+Sources:
+- [Lemuroid (F-Droid)](https://f-droid.org/en/packages/com.swordfish.lemuroid/)
+- [Save states vs in-game saves](https://fulldive-com.pages.dev/post/save-states-vs-in-game-saves-android-emulator/)
+- [Wii U emulation on Nintendo Switch takes shape with Cemu-nx](https://www.generationamiga.com/2026/07/21/wii-u-emulation-on-nintendo-switch-takes-shape-with-cemu-nx/)
+- [Emulation General Wiki: Wii U emulators](https://emulation.gametechwiki.com:443/index.php/Wii_U)
+
+### 第 36 轮
+
+**用户：**
+
+但是你不用原名的话fractal和eden它们不会投诉吗
+
+**assistant：**
+
+不会，按许可证来说，换掉原名反而更稳妥：
+
+- **许可证允许改名**：Fractal 用的 MPL-2.0 和 Eden 用的 GPL-3.0，都允许任何人复制、修改、发布，叫什么名字都可以。条件是：保留原有的版权和许可证声明，源码同样公开，改版继续用同一个许可证。我们两个仓库都满足这些条件。
+- **原名才是要小心的地方**：许可证只授权代码，不授权名字和图标。MPL-2.0 第 2.3 条写明，不授予任何贡献者的商标、服务标记或标志的使用权；GPL-3.0 第 7 条也允许作者保留商标方面的权利。很多开源项目都要求改版不要直接用原项目的名字，免得用户把改版的问题算到原项目头上。比如 Firefox 的改版在 Debian 里改叫 Iceweasel，yuzu 的改版也都起了 Suyu、Sudachi、Citron 这样的新名字。
+- **所以 Fractal Warp、Eden Warp 这种带原名的叫法，被原作者要求改名的可能性，其实比 SaveBlock U 这种新名字大**。社区里也有不少带原名的改版，比如 Eden Optimized、Cemu Plus，一般没出问题，但前提是作者不介意。
+
+不管用哪个名字，都要做到这几点：
+- 保留原项目的许可证文件和源码里的版权声明。
+- 在 README 和应用的"关于"页面里写明基于 Fractal 或 Eden，并附上原项目的链接。
+- 写明这是非官方改版，有问题来我们这里反馈，不要去找原作者。
+- 不使用原项目的图标。现在的版本还在用原图标，正式发布前要换成我们自己的。
+
+### 第 37 轮
+
+**用户：**
+
+那就用 SaveBlock 吧
+
+**用户：**
+
+“github.crisply2404.”包名可以不带这个吧
+
+**assistant：**
+
+可以不带。安卓对包名的要求只有这几条：
+- 至少两段，用点隔开，比如 `saveblock.u`、`saveblock.nx`。
+- 每段以字母开头，只用字母、数字和下划线。
+- 同一部手机上不能和别的应用重复。
+
+`io.github.crisply2404.` 这个前缀的作用：它对应你 GitHub 账号名下的网址 crisply2404.github.io，别人的应用不会用这个名字开头，所以包名在全世界都不会和别人重复。包名也是应用在 F-Droid、Google Play 这类应用商店里的永久编号。不带前缀的话，只要没有别人的应用也叫 `saveblock.u`，用起来完全一样。
+
+包名装到手机上以后就不能再改：改了以后系统会当成另一个应用，存档和设置不会跟过去。SaveBlock U 还没装到你手机上，所以现在改包名没有任何代价。现在两个仓库里用的是带前缀的包名。
+
+改名的其他部分已经完成，两个仓库都已推送：
+
+| | Wii U 版 | Switch 版 |
+|---|---|---|
+| 仓库 | [Crisply2404/SaveBlock-U](https://github.com/Crisply2404/SaveBlock-U) | [Crisply2404/SaveBlock-NX](https://github.com/Crisply2404/SaveBlock-NX) |
+| 应用名 | SaveBlock U | SaveBlock NX |
+| 包名 | `io.github.crisply2404.saveblock.u` | `io.github.crisply2404.saveblock.nx` |
+
+- 两个 README 的开头都写明了：这是 Fractal 或 Eden 的非官方改版，有问题来这里反馈，并互相链接对方。
+- 发布标签是 `v1`、`v2`……两个仓库里还留着原版 Fractal 和 Eden 自己的标签（`v0.1-beta`、`v0.0.3` 这些），所以编译流程只认"v 加整数"的标签，原版的标签不会触发发布。
+- 旧地址 github.com/Crisply2404/Fractal 和 github.com/Crisply2404/eden 会自动跳转到新地址。
+- 两边的新编译都已开始。SaveBlock U 编译好以后，我会装到手机上做完整测试。
+
+adb 现在是断开的，发一个新的 adb 端口？

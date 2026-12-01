@@ -1,11 +1,12 @@
-name: Build Fractal Warp APK
+name: Build SaveBlock U APK
 
-# Builds the signed Fractal Warp APK on every push to main (and to wip/* branches used to test changes
-# before they land there), and publishes it as a GitHub release when a tag named warp-v* is pushed.
+# Builds the signed SaveBlock U APK on every push to main (and to wip/* branches used to test changes
+# before they land there), and publishes it as a GitHub release when a tag named v<number> is pushed.
+# Fractal's own tags (v0.1-beta and so on) are in this fork too, so the pattern only takes whole numbers.
 on:
   push:
     branches: [main, "wip/**"]
-    tags: ["warp-v*"]
+    tags: ["v[0-9]", "v[0-9][0-9]", "v[0-9][0-9][0-9]"]
   workflow_dispatch:
 
 permissions:
@@ -71,10 +72,10 @@ jobs:
           cd ./src/android
           base64 --decode <<< "${ANDROID_STORE_FILE_BASE64}" > store.jks
           export ANDROID_STORE_FILE=$(pwd)/store.jks
-          if [[ "$GITHUB_REF" == refs/tags/warp-v* ]]; then
-            export FRACTAL_VERSION_NAME="Warp${GITHUB_REF_NAME#warp-v}"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            export FRACTAL_VERSION_NAME="$GITHUB_REF_NAME"
           else
-            export FRACTAL_VERSION_NAME="Warp$(git rev-parse --short HEAD)"
+            export FRACTAL_VERSION_NAME="dev-$(git rev-parse --short HEAD)"
           fi
           ./gradlew assembleRelease
           rm store.jks
@@ -82,19 +83,19 @@ jobs:
       - name: Collect APK
         run: |
           mkdir upload
-          mv ./src/android/app/build/outputs/apk/release/*.apk "upload/Fractal-Warp-${GITHUB_REF_NAME//\//-}.apk"
+          mv ./src/android/app/build/outputs/apk/release/*.apk "upload/SaveBlock-U-${GITHUB_REF_NAME//\//-}.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Fractal-Warp-${{ github.sha }}
+          name: SaveBlock-U-${{ github.sha }}
           path: upload/*.apk
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/warp-v')
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "$GITHUB_REF_NAME" upload/*.apk \
-            --title "Fractal Warp ${GITHUB_REF_NAME#warp-v}" \
-            --notes-file docs/warp/RELEASE_NOTES.md
+            --title "SaveBlock U $GITHUB_REF_NAME" \
+            --notes-file docs/saveblock/RELEASE_NOTES.md

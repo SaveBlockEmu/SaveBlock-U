@@ -47,11 +47,11 @@ android {
     compileSdk = 36
     ndkVersion = "29.0.14206865"
     defaultConfig {
-        // Fractal Warp has its own package, data folder and name, so it installs next to the official Fractal instead of
+        // SaveBlock U has its own package, data folder and name, so it installs next to the official Fractal instead of
         // replacing it. FRACTAL_TEST_BUILD=1: a release build for testers that installs next to both
         val testBuild = System.getenv("FRACTAL_TEST_BUILD") == "1"
-        applicationId = if (testBuild) "dev.dfd.fractal.warp.teste" else "dev.dfd.fractal.warp"
-        manifestPlaceholders["appLabel"] = if (testBuild) "Fractal Warp Teste" else "Fractal Warp"
+        applicationId = if (testBuild) "io.github.crisply2404.saveblock.u.test" else "io.github.crisply2404.saveblock.u"
+        manifestPlaceholders["appLabel"] = if (testBuild) "SaveBlock U Test" else "SaveBlock U"
         minSdk = 30
         targetSdk = 35
         versionName = getVersionName()
