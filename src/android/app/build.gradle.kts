@@ -47,11 +47,11 @@ android {
     compileSdk = 36
     ndkVersion = "29.0.14206865"
     defaultConfig {
-        // FRACTAL_TEST_BUILD=1: a release build for testers that installs next to the official app (own package, data
-        // folder and name), so a test version never replaces the one people play on
+        // Fractal Warp has its own package, data folder and name, so it installs next to the official Fractal instead of
+        // replacing it. FRACTAL_TEST_BUILD=1: a release build for testers that installs next to both
         val testBuild = System.getenv("FRACTAL_TEST_BUILD") == "1"
-        applicationId = if (testBuild) "dev.dfd.fractal.teste" else "dev.dfd.fractal"
-        manifestPlaceholders["appLabel"] = if (testBuild) "Fractal Teste" else "@string/app_name"
+        applicationId = if (testBuild) "dev.dfd.fractal.warp.teste" else "dev.dfd.fractal.warp"
+        manifestPlaceholders["appLabel"] = if (testBuild) "Fractal Warp Teste" else "Fractal Warp"
         minSdk = 30
         targetSdk = 35
         versionName = getVersionName()
