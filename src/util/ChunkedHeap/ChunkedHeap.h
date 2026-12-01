@@ -643,6 +643,25 @@ public:
 	uint32 getCurrentBlockOffset() const { return m_currentBlockOffset; }
 	uint8* getCurrentBlockPtr() const { return m_currentBlockPtr; }
 
+	bool hasBlock(const void* blockPtr) const
+	{
+		return std::find(m_allocatedBlocks.begin(), m_allocatedBlocks.end(), blockPtr) != m_allocatedBlocks.end();
+	}
+
+	// Continue allocating at a position this allocator handed out before (save states). Blocks after
+	// it stay allocated and are not reused, so nothing that was ever allocated gets overlapped.
+	// nullptr starts a fresh block on the next allocation
+	bool restoreCursor(uint8* blockPtr, uint32 blockOffset)
+	{
+		if (blockPtr && !hasBlock(blockPtr))
+			return false;
+		if (blockOffset > TChunkSize)
+			return false;
+		m_currentBlockPtr = blockPtr;
+		m_currentBlockOffset = blockPtr ? blockOffset : 0;
+		return true;
+	}
+
 private:
 	void allocateAdditionalChunk()
 	{

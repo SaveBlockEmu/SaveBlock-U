@@ -17,6 +17,7 @@ add_library(CemuAndroid SHARED
         NativeLib.cpp
         NativeLocalization.cpp
         NativeLogging.cpp
+        NativeSaveStates.cpp
         NativeSettings.cpp
         NativeSwkbd.cpp
         WuaConverter.cpp

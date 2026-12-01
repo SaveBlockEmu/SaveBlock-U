@@ -1,5 +1,7 @@
 #include "Cafe/OS/RPL/COSModule.h"
 
+namespace SaveStates { class StateStream; }
+
 namespace TCL
 {
 	enum class TCLTimestampId
@@ -27,6 +29,10 @@ namespace TCL
 	void TCLGPUWaitForWork(uint32 wakeToken, uint32 timeoutUs);
 	void TCLGPUWake(); // new ring buffer data or another job for the GPU thread
 	void TCLGPUNotifyNewRetirementTimestamp();
+
+	// save states
+	bool TCLGPUIsRingBufferEmpty();
+	void TCLDoState(SaveStates::StateStream& s);
 
 	COSModule* GetModule();
 }

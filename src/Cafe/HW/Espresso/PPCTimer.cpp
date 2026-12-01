@@ -4,6 +4,7 @@
 #include "util/highresolutiontimer/HighResolutionTimer.h"
 #include "Cafe/HW/Espresso/PPCState.h"
 #include "Cafe/HW/Latte/Core/LattePerfLog.h"
+#include "Cafe/SaveState/StateStream.h"
 #include <unordered_map>
 #include <dlfcn.h>
 
@@ -198,4 +199,35 @@ uint64 PPCTimer_getFromRDTSC()
 
 	sTimerSpinlock.unlock();
 	return _tickSummary;
+}
+
+void PPCTimer_DoState(SaveStates::StateStream& s)
+{
+	s.DoMarker(SaveStates::kMarkerTIME, "PPCTimer");
+
+	// The emulated timebase is a virtual accumulator rather than a reading of the host
+	// clock, so freezing and restoring these counters resumes emulated time exactly
+	// where it stopped. The guest observes no discontinuity.
+	sTimerSpinlock.lock();
+
+	s.Do(_tickSummary);
+	s.Do(_rdtscAcc.low);
+	s.Do(_rdtscAcc.high);
+	s.Do(ppcCyclesSince2000);
+	s.Do(ppcCyclesSince2000TimerClock);
+	s.Do(ppcCyclesSince2000_UTC);
+	s.Do(ppcMainThreadDECCycleValue);
+	s.Do(ppcMainThreadDECCycleStart);
+
+	if (s.IsReading())
+	{
+		// _rdtscLastMeasure is a host TSC reading and is meaningless across a restore.
+		// Rebasing it to now makes the next delta start from zero, so the wall-clock time
+		// that elapsed while the state sat on disk is not credited to the guest.
+		_rdtscLastMeasure = PPCTimer_getRawTsc();
+	}
+
+	sTimerSpinlock.unlock();
+
+	s.DoMarker(SaveStates::kMarkerTIME, "PPCTimer-end");
 }

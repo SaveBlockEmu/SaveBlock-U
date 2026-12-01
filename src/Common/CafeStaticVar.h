@@ -23,6 +23,8 @@ public:
 	bool IsAllocated() const { return m_allocation != nullptr; }
 
 	static bool HasAnyAllocations();
+	// guest address and size of every allocated block, sorted by address (save state compatibility)
+	static std::vector<std::pair<MPTR, uint32>> GetAllocationLayout();
 private:
 	friend class CafeStaticVarBase;
 	std::vector<CafeStaticVarBase*>* m_vars{}; // pointer to make this class constinit compatible

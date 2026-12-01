@@ -92,6 +92,9 @@ import dev.dfd.fractal.emulation.menu.SurfaceRef
 import dev.dfd.fractal.emulation.menu.UpscalingFilterChoices
 import dev.dfd.fractal.emulation.menu.emulationMenuColor
 import dev.dfd.fractal.emulation.menu.scalingFilterName
+import dev.dfd.fractal.emulation.savestates.SaveStateActions
+import dev.dfd.fractal.emulation.savestates.SaveStatesDialog
+import dev.dfd.fractal.nativeinterface.NativeSaveStates
 import dev.dfd.fractal.nativeinterface.NativeSettings
 
 @Composable
@@ -118,6 +121,7 @@ fun EmulationScreen(
     var pausedBeforeEditing by remember { mutableStateOf(false) }
     var pausedBeforeGameSettings by remember { mutableStateOf(false) }
     var showEmulatedUSBDevices by remember { mutableStateOf(false) }
+    var showSaveStates by remember { mutableStateOf(false) }
     val overlayController = remember { InputOverlayController() }
     var overlayDialog by remember { mutableStateOf<OverlayDialogState?>(null) }
     var panel by remember { mutableStateOf<EmulationPanel?>(null) }
@@ -238,6 +242,14 @@ fun EmulationScreen(
                     scope,
                     tr("Upscale filter: {0}", scalingFilterName(viewModel.displayOptions.value.upscaleFilter)),
                 )
+            }
+
+            HotkeyAction.QUICK_SAVE_STATE -> scope.launch {
+                snackbarHostState.showMessage(scope, SaveStateActions.save(NativeSaveStates.QUICK_SLOT, mainSurface.view))
+            }
+
+            HotkeyAction.QUICK_LOAD_STATE -> scope.launch {
+                snackbarHostState.showMessage(scope, SaveStateActions.load(NativeSaveStates.QUICK_SLOT))
             }
         }
     }
@@ -380,6 +392,9 @@ fun EmulationScreen(
             }
             override fun setPaused(paused: Boolean) = viewModel.setPaused(paused)
             override fun takeScreenshot() = captureScreenshot()
+            override fun saveStates() {
+                showSaveStates = true
+            }
             override fun quit() {
                 showQuitConfirmationDialog = true
                 closeDrawer()
@@ -552,6 +567,19 @@ fun EmulationScreen(
     if (showEmulatedUSBDevices) {
         EmulatedUSBDevicesDialog(
             onDismiss = { showEmulatedUSBDevices = false },
+        )
+    }
+
+    if (showSaveStates) {
+        SaveStatesDialog(
+            surface = mainSurface,
+            onDismiss = { showSaveStates = false },
+            onMessage = { snackbarHostState.showMessage(scope, it) },
+            onLoaded = {
+                // back to the game that was just loaded
+                showSaveStates = false
+                closeDrawer()
+            },
         )
     }
 

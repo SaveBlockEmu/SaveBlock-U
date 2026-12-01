@@ -218,16 +218,47 @@ namespace coreinit
 	static std::vector<IOSDevHandle> s_openIOSHandles;
 	static uint32 s_pendingOpenClose{0};
 	static uint32 s_activeReplyDeliveries{0}; // replies already being delivered to coreinit
+	static uint32 s_commandsInFlight{0}; // submitted to IOSU, reply not delivered to coreinit yet
+	static std::vector<IPCCommandBody*> s_inFlightCommands; // the same commands, for diagnostics
 	static std::atomic_bool s_ipcShutdown{false};
 
 	static void IPCSubmitFromKernel(uint32 coreIndex, IPCCommandBody* command)
 	{
-		if (command->cmdId == IPCCommandId::IOS_OPEN || command->cmdId == IPCCommandId::IOS_CLOSE)
 		{
 			std::lock_guard lock(s_ipcKernelLock);
-			++s_pendingOpenClose;
+			if (command->cmdId == IPCCommandId::IOS_OPEN || command->cmdId == IPCCommandId::IOS_CLOSE)
+				++s_pendingOpenClose;
+			++s_commandsInFlight;
+			s_inFlightCommands.push_back(command);
 		}
 		iosu::kernel::IPCSubmitFromCOS(coreIndex, command);
+	}
+
+	bool IPCDriver_IsIdle()
+	{
+		std::lock_guard lock(s_ipcKernelLock);
+		return s_commandsInFlight == 0 && s_activeReplyDeliveries == 0;
+	}
+
+	std::string IPCDriver_DescribeInFlight()
+	{
+		std::lock_guard lock(s_ipcKernelLock);
+		std::string text;
+		for (IPCCommandBody* command : s_inFlightCommands)
+		{
+			if (!text.empty())
+				text.append(", ");
+			text.append(fmt::format("handle {} command {} request {:#x}", (uint32)command->devHandle.value(), (uint32)command->cmdId.value(), (uint32)command->args[0]));
+		}
+		return text;
+	}
+
+	static void _IPCForgetInFlight(IPCCommandBody** responseArray, uint32 numResponses)
+	{
+		cemu_assert(s_commandsInFlight >= numResponses);
+		s_commandsInFlight -= numResponses;
+		for (uint32 i = 0; i < numResponses; i++)
+			std::erase(s_inFlightCommands, responseArray[i]);
 	}
 
 	void _IPCDriver_SubmitCmdAllQueued(IPCDriver& ipcDriver)
@@ -347,7 +378,10 @@ namespace coreinit
 			}
 		}
 		if (s_ipcShutdown.load())
+		{
+			_IPCForgetInFlight(responseArray, numResponses);
 			return;
+		}
 		++s_activeReplyDeliveries;
 		// reply delivery acquires the scheduler lock, so release the IPC lock first
 		lock.unlock();
@@ -360,6 +394,9 @@ namespace coreinit
 
 		lock.lock();
 		--s_activeReplyDeliveries;
+		// counted down only once the reply is in guest memory, so an idle driver means IOSU
+		// holds no request and writes nothing into guest memory on its behalf
+		_IPCForgetInFlight(responseArray, numResponses);
 	}
 
 	// closes all IOS handles after PPC execution has stopped
@@ -564,6 +601,9 @@ namespace coreinit
 		{
 			std::lock_guard lock(s_ipcKernelLock);
 			cemu_assert(s_pendingOpenClose == 0 && s_activeReplyDeliveries == 0);
+			// requests the previous title left unanswered at shutdown do not belong to this one
+			s_commandsInFlight = 0;
+			s_inFlightCommands.clear();
 			s_openIOSHandles.clear();
 			s_ipcShutdown.store(false);
 		}

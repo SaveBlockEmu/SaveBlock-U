@@ -4,6 +4,7 @@
 #include "Cafe/OS/libs/coreinit/coreinit_Alarm.h"
 #include "Cafe/OS/libs/coreinit/coreinit_Time.h"
 #include "util/helpers/fspinlock.h"
+#include "Cafe/SaveState/StateStream.h"
 
 namespace coreinit
 {
@@ -352,23 +353,81 @@ namespace coreinit
 		OSWakeupThread(&cond->threadQueue);
 	}
 
+	// Lock count a thread waiting in OSWaitCond or OSFastCond_Wait gave up, by guest thread address.
+	//
+	// The waits release the mutex before blocking and take it back with the old count after waking.
+	// The count used to live only on the host stack, which a save state cannot carry: a state load
+	// restarts every blocked wait from the beginning (see __OSRestartHLEBlockedThreadsAfterStateLoad),
+	// and the restarted call must neither release the mutex a second time nor forget the count. Kept
+	// here, serialized with the state, a restarted wait finds its count and goes straight to waiting.
+	// Guarded by the scheduler lock.
+	static std::unordered_map<MPTR, sint32> s_condWaitLockCount;
+
+	static void __OSRememberCondWaitLockCount(OSThread_t* thread, sint32 lockCount)
+	{
+		s_condWaitLockCount[MEMPTR<OSThread_t>(thread).GetMPTR()] = lockCount;
+	}
+
+	// The count a restarted wait gave up before the state was taken, if this is one
+	static std::optional<sint32> __OSTakeCondWaitLockCount(OSThread_t* thread)
+	{
+		auto it = s_condWaitLockCount.find(MEMPTR<OSThread_t>(thread).GetMPTR());
+		if (it == s_condWaitLockCount.end())
+			return std::nullopt;
+		sint32 lockCount = it->second;
+		s_condWaitLockCount.erase(it);
+		return lockCount;
+	}
+
+	void CondWaitDoState(SaveStates::StateStream& s)
+	{
+		s.DoMarker(SaveStates::kMarkerCNDW, "condition waits");
+		struct Entry
+		{
+			MPTR thread;
+			sint32 lockCount;
+		};
+		std::vector<Entry> entries;
+		for (auto& [thread, lockCount] : s_condWaitLockCount)
+			entries.push_back({thread, lockCount});
+		s.DoPODVector(entries);
+		if (s.IsReading() && !s.HasError())
+		{
+			s_condWaitLockCount.clear();
+			for (const Entry& e : entries)
+				s_condWaitLockCount[e.thread] = e.lockCount;
+		}
+		s.DoMarker(SaveStates::kMarkerCNDW, "condition waits-end");
+	}
+
 	void OSWaitCond(OSCond* cond, OSMutex* mutex)
 	{
 		// seen in Bayonetta 2
 		// releases the mutex while waiting for the condition to be signaled
 		__OSLockScheduler();
 		OSThread_t* currentThread = OSGetCurrentThread();
-		cemu_assert_debug(mutex->owner == currentThread);
-		sint32 prevLockCount = mutex->lockCount;
-		// unlock mutex
-		mutex->lockCount = 0;
-		currentThread->mutexQueue.removeMutex(mutex);
-		mutex->owner = nullptr;
-		__OSUpdateThreadEffectivePriority(currentThread); // the waiters of this mutex no longer lend their priority
-		if (!mutex->threadQueue.isEmpty())
-			mutex->threadQueue.wakeupEntireWaitQueue(false);
+		sint32 prevLockCount;
+		if (mutex->owner != currentThread && s_condWaitLockCount.contains(MEMPTR<OSThread_t>(currentThread).GetMPTR()))
+		{
+			// restarted by a state load: the mutex was released before the state was taken
+			prevLockCount = s_condWaitLockCount[MEMPTR<OSThread_t>(currentThread).GetMPTR()];
+		}
+		else
+		{
+			cemu_assert_debug(mutex->owner == currentThread);
+			prevLockCount = mutex->lockCount;
+			// unlock mutex
+			mutex->lockCount = 0;
+			currentThread->mutexQueue.removeMutex(mutex);
+			mutex->owner = nullptr;
+			__OSUpdateThreadEffectivePriority(currentThread); // the waiters of this mutex no longer lend their priority
+			if (!mutex->threadQueue.isEmpty())
+				mutex->threadQueue.wakeupEntireWaitQueue(false);
+			__OSRememberCondWaitLockCount(currentThread, prevLockCount);
+		}
 		// wait on condition
 		cond->threadQueue.queueAndWait(currentThread);
+		__OSTakeCondWaitLockCount(currentThread);
 		// reacquire mutex
 		OSLockMutexInternal(mutex);
 		mutex->lockCount = prevLockCount;
@@ -604,15 +663,27 @@ namespace coreinit
 	{
 		// releases the mutex while waiting for the condition to be signaled
 		__OSLockScheduler();
-		cemu_assert_debug(fastMutex->owner == OSGetCurrentThread());
-		sint32 prevLockCount = fastMutex->lockCount;
-		// unlock mutex
-		fastMutex->lockCount = 0;
-		fastMutex->owner = nullptr;
-		if (!fastMutex->threadQueueSmall.isEmpty())
-			fastMutex->threadQueueSmall.wakeupEntireWaitQueue(false);
+		OSThread_t* currentThread = OSGetCurrentThread();
+		sint32 prevLockCount;
+		if (fastMutex->owner != currentThread && s_condWaitLockCount.contains(MEMPTR<OSThread_t>(currentThread).GetMPTR()))
+		{
+			// restarted by a state load: the mutex was released before the state was taken
+			prevLockCount = s_condWaitLockCount[MEMPTR<OSThread_t>(currentThread).GetMPTR()];
+		}
+		else
+		{
+			cemu_assert_debug(fastMutex->owner == currentThread);
+			prevLockCount = fastMutex->lockCount;
+			// unlock mutex
+			fastMutex->lockCount = 0;
+			fastMutex->owner = nullptr;
+			if (!fastMutex->threadQueueSmall.isEmpty())
+				fastMutex->threadQueueSmall.wakeupEntireWaitQueue(false);
+			__OSRememberCondWaitLockCount(currentThread, prevLockCount);
+		}
 		// wait on condition
-		fastCond->threadQueue.queueAndWait(OSGetCurrentThread());
+		fastCond->threadQueue.queueAndWait(currentThread);
+		__OSTakeCondWaitLockCount(currentThread);
 		// reacquire mutex
 		__OSUnlockScheduler();
 		OSFastMutex_LockInternal(fastMutex);

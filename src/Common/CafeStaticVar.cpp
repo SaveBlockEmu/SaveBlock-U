@@ -111,6 +111,21 @@ void CafeStaticData::Deallocate()
 	s_iosuStaticDataBlocks.erase(this);
 }
 
+std::vector<std::pair<MPTR, uint32>> CafeStaticData::GetAllocationLayout()
+{
+	std::unique_lock _l(s_cafeStaticDataMutex);
+	std::vector<std::pair<MPTR, uint32>> layout;
+	for (CafeStaticData* block : s_iosuStaticDataBlocks)
+	{
+		uint32 size = 0;
+		for (auto& var : *block->m_vars)
+			size = AlignOffset(size, var->m_alignment) + var->m_size;
+		layout.emplace_back(MEMPTR<void>(block->m_allocation).GetMPTR(), size);
+	}
+	std::sort(layout.begin(), layout.end());
+	return layout;
+}
+
 CafeStaticData::~CafeStaticData()
 {
 	std::unique_lock _l(s_cafeStaticDataMutex);

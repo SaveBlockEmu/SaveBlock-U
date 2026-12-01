@@ -5,6 +5,9 @@ namespace coreinit
 {
 	void IPCDriver_NotifyResponses(uint32 ppcCoreIndex, IPCCommandBody** responseArray, uint32 numResponses);
 	void IPCCloseAllHandles();
+	// No request is waiting for IOSU and no reply is being written into guest memory (save states)
+	bool IPCDriver_IsIdle();
+	std::string IPCDriver_DescribeInFlight();
 
 	IOSDevHandle IOS_Open(const char* devicePath, uint32 flags);
 	IOS_ERROR IOS_Close(IOSDevHandle devHandle);

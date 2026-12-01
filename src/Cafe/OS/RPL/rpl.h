@@ -55,6 +55,34 @@ void RPLLoader_ReleaseCodeCaveMem(MEMPTR<void> addr);
 
 uint32 RPLLoader_MakePPCCallable(void(*ppcCallableExport)(struct PPCInterpreter_t* hCPU));
 
+// save states
+
+namespace SaveStates
+{
+	class StateStream;
+}
+
+// Where the loader put things in guest memory. A state's guest memory only makes sense in a world
+// whose modules sit at the same addresses, so this travels in the state header and is compared
+// before anything is restored.
+struct RPLLoaderLayout
+{
+	struct Module
+	{
+		std::string name;
+		MPTR textBase{};
+		MPTR dataBase{};
+		bool operator==(const Module&) const = default;
+	};
+	std::vector<Module> modules;
+	// block the trampoline allocator was filling; it must exist in the loading world too
+	MPTR trampolineBlock{};
+};
+
+RPLLoaderLayout RPLLoader_GetLayout();
+bool RPLLoader_OwnsTrampolineBlock(MPTR blockAddress);
+void RPLLoader_CallableExportsDoState(SaveStates::StateStream& s);
+
 // elf loader
 
 uint32 ELF_LoadFromMemory(uint8* elfData, sint32 size, const char* name);

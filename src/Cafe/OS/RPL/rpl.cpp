@@ -14,7 +14,9 @@
 #include "util/crypto/crc32.h"
 #include "config/ActiveSettings.h"
 #include "Cafe/OS/libs/coreinit/coreinit_DynLoad.h"
+#include "Cafe/SaveState/StateStream.h"
 #include "COSModule.h"
+#include <dlfcn.h>
 
 class PPCCodeHeap : public VHeap
 {
@@ -730,18 +732,133 @@ void _calculateMappedImportNameHash(const char* rplName, const char* funcName, u
 	*h2Out = h2;
 }
 
+// HLE index of every callable export ever registered in this process. Kept apart from
+// g_map_callableExports because a save state load replaces the trampoline map but an HLE index,
+// once registered, stays valid for the rest of the process
+std::map<void(*)(PPCInterpreter_t* hCPU), HLEIDX> g_map_callableExportIndex;
+
+static HLEIDX _RPLLoader_GetCallableExportIndex(void(*ppcCallableExport)(PPCInterpreter_t* hCPU))
+{
+	if (auto it = g_map_callableExportIndex.find(ppcCallableExport); it != g_map_callableExportIndex.end())
+		return it->second;
+	HLEIDX functionIndex = PPCInterpreter_registerHLECall(ppcCallableExport, fmt::format("PPCCallback{:x}", (uintptr_t)ppcCallableExport));
+	g_map_callableExportIndex[ppcCallableExport] = functionIndex;
+	return functionIndex;
+}
+
 uint32 RPLLoader_MakePPCCallable(void(*ppcCallableExport)(PPCInterpreter_t* hCPU))
 {
 	auto it = g_map_callableExports.find(ppcCallableExport);
 	if (it != g_map_callableExports.end())
 		return it->second;
-	// get HLE function index
-	sint32 functionIndex = PPCInterpreter_registerHLECall(ppcCallableExport, fmt::format("PPCCallback{:x}", (uintptr_t)ppcCallableExport));
+	HLEIDX functionIndex = _RPLLoader_GetCallableExportIndex(ppcCallableExport);
 	MPTR codeAddr = memory_getVirtualOffsetFromPointer(RPLLoader_AllocateTrampolineCodeSpace(4));
 	uint32 opcode = (1 << 26) | functionIndex;
 	memory_write<uint32>(codeAddr, opcode);
 	g_map_callableExports[ppcCallableExport] = codeAddr;
 	return codeAddr;
+}
+
+/* save states */
+
+// Callable exports are created lazily, the first time host code needs a guest address for a host
+// function, so both the HLE index and the trampoline address depend on what the session did
+// before. A state carries its trampolines in guest memory; what it needs from the host is that
+// each trampoline names the right function in this process and that the trampoline allocator
+// does not hand the same addresses out again.
+//
+// Functions are identified by their offset in the emulator's shared library: the same build
+// loaded at another address puts the same function at the same offset, and states only load into
+// the same build (see SaveStates::StateFingerprint).
+static uintptr_t _RPLLoader_GetLibraryBase()
+{
+	Dl_info info{};
+	cemu_assert(dladdr((void*)&RPLLoader_MakePPCCallable, &info) != 0 && info.dli_fbase);
+	return (uintptr_t)info.dli_fbase;
+}
+
+static uint64 _RPLLoader_CallableToOffset(void(*ppcCallableExport)(PPCInterpreter_t* hCPU))
+{
+	Dl_info info{};
+	cemu_assert(dladdr((void*)ppcCallableExport, &info) != 0);
+	// every callable export is code of the emulator itself
+	cemu_assert((uintptr_t)info.dli_fbase == _RPLLoader_GetLibraryBase());
+	return (uint64)((uintptr_t)ppcCallableExport - (uintptr_t)info.dli_fbase);
+}
+
+RPLLoaderLayout RPLLoader_GetLayout()
+{
+	RPLLoaderLayout layout;
+	for (RPLModule* module : s_rplModuleList)
+	{
+		RPLLoaderLayout::Module m;
+		m.name = module->moduleName;
+		m.textBase = module->regionMappingBase_text.GetMPTR();
+		m.dataBase = module->regionMappingBase_data;
+		layout.modules.push_back(std::move(m));
+	}
+	uint8* trampolineBlock = g_heapTrampolineArea.getCurrentBlockPtr();
+	layout.trampolineBlock = trampolineBlock ? memory_getVirtualOffsetFromPointer(trampolineBlock) : MPTR_NULL;
+	return layout;
+}
+
+bool RPLLoader_OwnsTrampolineBlock(MPTR blockAddress)
+{
+	if (blockAddress == MPTR_NULL)
+		return true;
+	return g_heapTrampolineArea.hasBlock(memory_getPointerFromVirtualOffset(blockAddress));
+}
+
+void RPLLoader_CallableExportsDoState(SaveStates::StateStream& s)
+{
+	s.DoMarker(SaveStates::kMarkerRPLL, "RPL loader");
+
+	struct SavedExport
+	{
+		uint64 offset;
+		uint32 codeAddr;
+	};
+	std::vector<SavedExport> exports;
+	uint32 trampolineBlock = MPTR_NULL;
+	uint32 trampolineOffset = 0;
+	if (!s.IsReading())
+	{
+		for (auto& [func, codeAddr] : g_map_callableExports)
+			exports.push_back({_RPLLoader_CallableToOffset(func), codeAddr});
+		uint8* block = g_heapTrampolineArea.getCurrentBlockPtr();
+		trampolineBlock = block ? memory_getVirtualOffsetFromPointer(block) : MPTR_NULL;
+		trampolineOffset = g_heapTrampolineArea.getCurrentBlockOffset();
+	}
+	s.DoPODVector(exports);
+	s.Do(trampolineBlock);
+	s.Do(trampolineOffset);
+	if (s.HasError() || !s.IsReading())
+	{
+		s.DoMarker(SaveStates::kMarkerRPLL, "RPL loader-end");
+		return;
+	}
+
+	// guest memory is the state's at this point: point each of its trampolines at the function it
+	// named when the state was taken, using this process' HLE index for that function
+	const uintptr_t libraryBase = _RPLLoader_GetLibraryBase();
+	std::map<void(*)(PPCInterpreter_t* hCPU), uint32> restored;
+	for (const SavedExport& e : exports)
+	{
+		auto func = (void(*)(PPCInterpreter_t*))(libraryBase + (uintptr_t)e.offset);
+		HLEIDX functionIndex = _RPLLoader_GetCallableExportIndex(func);
+		memory_write<uint32>(e.codeAddr, (1 << 26) | functionIndex);
+		restored[func] = e.codeAddr;
+	}
+	g_map_callableExports = std::move(restored);
+	// new trampolines continue after the state's last one. The fingerprint check guarantees the
+	// block exists in this process
+	if (!g_heapTrampolineArea.restoreCursor(trampolineBlock == MPTR_NULL ? nullptr : (uint8*)memory_getPointerFromVirtualOffset(trampolineBlock), trampolineOffset))
+	{
+		s.SetError(fmt::format("Trampoline block {:08x} is not owned by the RPL loader", trampolineBlock));
+		return;
+	}
+	cemuLog_log(LogType::Force, "Save state: relinked {} callable exports", exports.size());
+	s.DoMarker(SaveStates::kMarkerRPLL, "RPL loader-end");
 }
 
 uint32 rpl_mapHLEImport(RPLModule* rplLoaderContext, const char* rplName, const char* funcName, bool functionMustExist)
