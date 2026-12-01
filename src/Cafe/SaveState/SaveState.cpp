@@ -16,6 +16,7 @@
 #include "Cafe/OS/RPL/rpl.h"
 #include "Cafe/GraphicPack/GraphicPack2.h"
 #include "Common/CafeStaticVar.h"
+#include "Common/version.h"
 #include "Cemu/Logging/CemuLogging.h"
 
 #include <zstd.h>
@@ -31,6 +32,9 @@ namespace SaveStates
 
 	std::string StateFingerprint::GetIncompatibilityReason(const StateFingerprint& current) const
 	{
+		if (buildCommit != current.buildCommit)
+			return fmt::format("State was made by another build of the emulator ({}, this one is {}). A state loads only in the build that made it",
+							   buildCommit, current.buildCommit);
 		if (titleId != current.titleId)
 			return fmt::format("State belongs to title {:016x}, currently running {:016x}", titleId, current.titleId);
 		if (titleVersion != current.titleVersion)
@@ -124,6 +128,7 @@ namespace SaveStates
 	StateFingerprint BuildCurrentFingerprint()
 	{
 		StateFingerprint fp;
+		fp.buildCommit = _XSTRINGFY(EMULATOR_HASH);
 		fp.titleId = (uint64)CafeSystem::GetForegroundTitleId();
 		fp.titleVersion = CafeSystem::GetForegroundTitleVersion();
 		fp.isMulticoreMode = coreinit::__CemuIsMulticoreMode() ? 1 : 0;
@@ -395,7 +400,7 @@ namespace SaveStates
 		if (fileHeader.magic != kStateFileMagic)
 			return OperationResult::Fail("Not a Cemu save state file");
 		if (fileHeader.formatVersion != kStateFormatVersion)
-			return OperationResult::Fail(fmt::format("State was made by a different Cemu build (format {}, this build uses {})",
+			return OperationResult::Fail(fmt::format("State was made by another build of the emulator (state format {}, this build uses {}). A state loads only in the build that made it",
 													 fileHeader.formatVersion, kStateFormatVersion));
 
 		std::vector<uint8> headBuffer(fileHeader.headSize);
