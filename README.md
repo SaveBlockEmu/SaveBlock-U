@@ -1,3 +1,45 @@
+# Fractal Warp
+
+**An unofficial build of [Fractal](https://github.com/dfdx047/Fractal) with save states.** It is maintained in this fork
+and is not made or supported by the Fractal developers: please report problems with Fractal Warp here, not to Fractal.
+
+## What it adds
+
+- **Save states**: save the whole game at any moment and come back to it later, like in Dolphin or RetroArch. Ten slots
+  per game, each with a picture and the time it was taken, and the last load can be undone. Open them from the game
+  menu (**Save states**).
+- **Quick save and quick load hotkeys**: bind them to a controller combo or put them on the screen as shortcut
+  buttons (**Hotkeys** in the game menu, or the on-screen controls editor). They use the quick slot.
+
+A state loads into the same game, in the same Fractal Warp build, with the same graphic packs that patch the game. A
+state is the game's whole memory, so it takes 100 to 400 MB depending on the game. States are kept in the app's data
+folder, under `savestates/<title id>/`.
+
+## Installing
+
+Download the APK from [Releases](../../releases). Fractal Warp is a separate app (`dev.dfd.fractal.warp`, with its own
+data folder), so it installs next to the official Fractal and does not touch it. Point it at your games folder and
+GPU driver in its settings, like a fresh Fractal.
+
+## Branches
+
+| Branch | Contents |
+|---|---|
+| `main` | Fractal Warp: Fractal with the changes of every branch below, what the releases are built from |
+| `save-states` | Fractal with only the save states, to see or reuse that change on its own |
+
+## Credits
+
+- [Fractal](https://github.com/dfdx047/Fractal) by dfdx047, and [Cemu](https://github.com/cemu-project/Cemu) by the
+  Cemu team.
+- The save state core started from [Matt-Wood-23/Cemu `savestates`](https://github.com/Matt-Wood-23/Cemu/tree/savestates),
+  whose design and findings are in [docs/save-states-design.md](docs/save-states-design.md) and the other
+  `docs/save-states-*` files.
+
+Fractal Warp is licensed under the MPL-2.0, like Fractal. The original Fractal README follows.
+
+---
+
 <p align="center">
   <b>English</b> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.es.md">Español</a>
 </p>
