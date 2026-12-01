@@ -17,7 +17,7 @@ namespace SaveStates
 	// at the first mismatching chunk marker, by which time MEMR has already overwritten
 	// hundreds of megabytes and there is no way back. Refusing is recoverable; corrupting
 	// is not.
-	constexpr uint32 kStateFormatVersion = 1;
+	constexpr uint32 kStateFormatVersion = 2;
 
 	struct StateFileHeader
 	{
@@ -32,26 +32,33 @@ namespace SaveStates
 
 	// Identifies the HLE world a state was taken in.
 	//
-	// A RAM snapshot carries HLE call indices, SysAllocator addresses and graphic-pack
-	// patched code baked into guest memory. Those are only reproducible in an identical
-	// build running an identical title, so loading is gated on all of it. This is
-	// stricter than Dolphin's version check, and it is what makes snapshotting raw guest
-	// RAM sound in an HLE emulator.
+	// A RAM snapshot carries values the host decided baked into guest memory: HLE call
+	// indices patched into guest code, the addresses of HLE static data and of loaded
+	// modules, and graphic pack patches. Loading is gated on each of them being the same in
+	// the running world. The checks are on those values themselves rather than on the build
+	// version, so a state keeps loading across rebuilds that do not change them, and is
+	// refused by one that does even when the version string is the same.
 	struct StateFingerprint
 	{
-		std::string buildVersion;
 		uint64 titleId = 0;
 		uint16 titleVersion = 0;
 		uint8 isMulticoreMode = 0; // scheduler shape differs between 1-core and 3-core
-		uint64 graphicPackPatchHash = 0; // phase 1: hash of applied patch bytes
+		uint64 hleTableHash = 0; // names of the HLE calls registered at startup, in index order
+		uint64 staticDataHash = 0; // address and size of every HLE static data block
+		uint64 moduleLayoutHash = 0; // name and load address of every loaded module
+		uint64 graphicPackPatchHash = 0; // active graphic packs with patches, and their presets
+		uint32 trampolineBlock = 0; // block the callable export trampolines were being taken from
 
 		void DoState(StateStream& s)
 		{
-			s.DoString(buildVersion);
 			s.Do(titleId);
 			s.Do(titleVersion);
 			s.Do(isMulticoreMode);
+			s.Do(hleTableHash);
+			s.Do(staticDataHash);
+			s.Do(moduleLayoutHash);
 			s.Do(graphicPackPatchHash);
+			s.Do(trampolineBlock);
 		}
 
 		// Returns an empty string when compatible, otherwise a user-facing reason.

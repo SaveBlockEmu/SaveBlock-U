@@ -65,6 +65,33 @@ const char* PPCInterpreter_getHLEName(HLEIDX funcIndex)
 	return s_ppcHleNames[funcIndex].c_str();
 }
 
+uint64 PPCInterpreter_getStartupHLETableHash()
+{
+	// Library functions get their indices in registration order and the indices are written into
+	// guest code at link time, so a state only fits a world that registered the same functions at
+	// the same indices. Callable exports are left out: they are registered on first use, their
+	// names contain host addresses, and save states relink their trampolines on load instead.
+	std::unique_lock _l(s_ppcHleTableMutex);
+	uint64 hash = 0xCBF29CE484222325ull;
+	auto add = [&hash](const void* data, size_t size) {
+		for (size_t i = 0; i < size; i++)
+		{
+			hash ^= ((const uint8*)data)[i];
+			hash *= 0x100000001B3ull;
+		}
+	};
+	for (sint32 i = 0; i < s_ppcHleTableWriteIndex; i++)
+	{
+		const std::string& name = s_ppcHleNames[i];
+		if (name.starts_with("PPCCallback"))
+			continue;
+		add(&i, sizeof(i));
+		add(name.data(), name.size());
+		add("", 1);
+	}
+	return hash;
+}
+
 std::mutex s_hleLogMutex;
 
 void PPCInterpreter_virtualHLE(PPCInterpreter_t* hCPU, unsigned int opcode)

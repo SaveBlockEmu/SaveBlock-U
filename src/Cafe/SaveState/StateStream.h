@@ -95,6 +95,7 @@ namespace SaveStates
 	// Chunk markers. Spelled as FourCCs so they are greppable in a hex dump of the
 	// uncompressed body when debugging a desync.
 	constexpr uint32 kMarkerMEMR = 0x4D454D52; // 'MEMR' guest memory
+	constexpr uint32 kMarkerRPLL = 0x52504C4C; // 'RPLL' RPL loader callable exports
 	constexpr uint32 kMarkerCPUS = 0x43505553; // 'CPUS' cpu/scheduler
 	constexpr uint32 kMarkerTIME = 0x54494D45; // 'TIME' emulated timebase
 	constexpr uint32 kMarkerALRM = 0x414C524D; // 'ALRM' host alarms

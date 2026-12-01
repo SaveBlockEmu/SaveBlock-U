@@ -254,6 +254,7 @@ using HLEIDX = sint32;
 HLEIDX PPCInterpreter_registerHLECall(HLECALL hleCall, std::string hleName);
 HLECALL PPCInterpreter_getHLECall(HLEIDX funcIndex);
 const char* PPCInterpreter_getHLEName(HLEIDX funcIndex); // never null; for logs and diagnostics
+uint64 PPCInterpreter_getStartupHLETableHash(); // library function names and indices, for save state compatibility
 
 // HLE scheduler
 

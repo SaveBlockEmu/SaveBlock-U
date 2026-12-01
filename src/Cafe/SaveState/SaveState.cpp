@@ -13,7 +13,9 @@
 #include "Cafe/OS/libs/snd_core/ax.h"
 #include "Cafe/IOSU/fsa/iosu_fsa.h"
 #include "Cafe/HW/Latte/Core/Latte.h"
-#include "Common/version.h"
+#include "Cafe/OS/RPL/rpl.h"
+#include "Cafe/GraphicPack/GraphicPack2.h"
+#include "Common/CafeStaticVar.h"
 #include "Cemu/Logging/CemuLogging.h"
 
 #include <zstd.h>
@@ -29,30 +31,108 @@ namespace SaveStates
 
 	std::string StateFingerprint::GetIncompatibilityReason(const StateFingerprint& current) const
 	{
-		if (buildVersion != current.buildVersion)
-			return fmt::format("State was created by Cemu build '{}', this is '{}'", buildVersion, current.buildVersion);
 		if (titleId != current.titleId)
 			return fmt::format("State belongs to title {:016x}, currently running {:016x}", titleId, current.titleId);
 		if (titleVersion != current.titleVersion)
 			return fmt::format("State was created with title version {}, currently running {}", titleVersion, current.titleVersion);
 		if (isMulticoreMode != current.isMulticoreMode)
 			return "State was created with a different CPU core count";
+		if (hleTableHash != current.hleTableHash)
+			return "State was created by an emulator version with different system functions";
 		if (graphicPackPatchHash != current.graphicPackPatchHash)
 			return "State was created with a different set of graphic pack patches";
+		if (moduleLayoutHash != current.moduleLayoutHash)
+			return "The game had loaded or unloaded libraries when this state was created. Load it at the same point in the game";
+		if (staticDataHash != current.staticDataHash)
+			return "The emulator had set up system memory differently when this state was created. Load it at the same point in the game";
+		if (!RPLLoader_OwnsTrampolineBlock(trampolineBlock))
+			return "State uses emulator code memory this session has not set up yet. Load it at the same point in the game";
 		return {};
+	}
+
+	// FNV-1a. The fingerprint hashes are compared for equality only and never leave this build's
+	// state files, so a simple stable hash is enough.
+	class FingerprintHasher
+	{
+	  public:
+		void Add(const void* data, size_t size)
+		{
+			const uint8* bytes = (const uint8*)data;
+			for (size_t i = 0; i < size; i++)
+			{
+				m_hash ^= bytes[i];
+				m_hash *= 0x100000001B3ull;
+			}
+		}
+		template<typename T>
+		void AddValue(const T& v)
+		{
+			static_assert(std::is_trivially_copyable_v<T>);
+			Add(&v, sizeof(T));
+		}
+		void AddString(std::string_view s)
+		{
+			AddValue((uint64)s.size());
+			Add(s.data(), s.size());
+		}
+		uint64 Get() const { return m_hash; }
+
+	  private:
+		uint64 m_hash = 0xCBF29CE484222325ull;
+	};
+
+	static uint64 HashModuleLayout(const RPLLoaderLayout& layout)
+	{
+		FingerprintHasher h;
+		for (const RPLLoaderLayout::Module& m : layout.modules)
+		{
+			h.AddString(m.name);
+			h.AddValue(m.textBase);
+			h.AddValue(m.dataBase);
+		}
+		return h.Get();
+	}
+
+	static uint64 HashStaticDataLayout()
+	{
+		FingerprintHasher h;
+		for (auto& [address, size] : CafeStaticData::GetAllocationLayout())
+		{
+			h.AddValue(address);
+			h.AddValue(size);
+		}
+		return h.Get();
+	}
+
+	static uint64 HashGraphicPackPatches()
+	{
+		FingerprintHasher h;
+		for (const auto& pack : GraphicPack2::GetActiveGraphicPacks())
+		{
+			if (!pack->HasPatches())
+				continue;
+			h.AddString(pack->GetVirtualPath());
+			for (const auto& preset : pack->GetActivePresets())
+			{
+				h.AddString(preset->category);
+				h.AddString(preset->name);
+			}
+		}
+		return h.Get();
 	}
 
 	StateFingerprint BuildCurrentFingerprint()
 	{
 		StateFingerprint fp;
-		fp.buildVersion = BUILD_VERSION_STRING;
 		fp.titleId = (uint64)CafeSystem::GetForegroundTitleId();
 		fp.titleVersion = CafeSystem::GetForegroundTitleVersion();
 		fp.isMulticoreMode = coreinit::__CemuIsMulticoreMode() ? 1 : 0;
-		// phase 1: hash the applied graphic pack patch bytes. Until then a state taken
-		// with a different set of patches enabled is accepted and may desync. See the
-		// determinism fingerprint section of the design doc.
-		fp.graphicPackPatchHash = 0;
+		fp.hleTableHash = PPCInterpreter_getStartupHLETableHash();
+		fp.staticDataHash = HashStaticDataLayout();
+		const RPLLoaderLayout layout = RPLLoader_GetLayout();
+		fp.moduleLayoutHash = HashModuleLayout(layout);
+		fp.graphicPackPatchHash = HashGraphicPackPatches();
+		fp.trampolineBlock = layout.trampolineBlock;
 		return fp;
 	}
 
@@ -148,6 +228,11 @@ namespace SaveStates
 		MemoryDoState(s);
 		if (s.HasError())
 			return;
+		// Relinks the state's callable export trampolines to this process' HLE indices. Must
+		// follow MEMR, which put the trampolines back into guest memory.
+		RPLLoader_CallableExportsDoState(s);
+		if (s.HasError())
+			return;
 		coreinit::ThreadDoState(s);
 		if (s.HasError())
 			return;
@@ -239,12 +324,36 @@ namespace SaveStates
 		return OperationResult::Ok();
 	}
 
+	// Pausing suspends every guest thread through its guest suspend counter, so a state taken
+	// while paused would come back with the whole game suspended, and a state loaded while
+	// paused would be resumed by a pause that suspended the replaced world. The game runs for
+	// the save or load and is paused again afterwards; the run is the few thousand instructions
+	// each core needs to reach the quiesce barrier.
+	class RunWhilePaused
+	{
+	  public:
+		RunWhilePaused() : m_wasPaused(CafeSystem::IsTitlePaused())
+		{
+			if (m_wasPaused)
+				CafeSystem::ResumeTitle();
+		}
+		~RunWhilePaused()
+		{
+			if (m_wasPaused)
+				CafeSystem::PauseTitle();
+		}
+
+	  private:
+		bool m_wasPaused;
+	};
+
 	OperationResult SaveToFile(const fs::path& path)
 	{
 		std::vector<uint8> body;
 		StateHead head;
 
 		{
+			RunWhilePaused runWhilePaused;
 			QuiesceScope quiesce;
 			if (!quiesce.IsHeld())
 				return OperationResult::Fail(GetQuiesceStatusMessage(quiesce.GetStatus()));
@@ -398,6 +507,7 @@ namespace SaveStates
 	static OperationResult ApplyStateBody(std::vector<uint8>& body)
 	{
 		{
+			RunWhilePaused runWhilePaused;
 			QuiesceScope quiesce;
 			if (!quiesce.IsHeld())
 				return OperationResult::Fail(GetQuiesceStatusMessage(quiesce.GetStatus()));
