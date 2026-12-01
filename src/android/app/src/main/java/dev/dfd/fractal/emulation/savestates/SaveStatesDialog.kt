@@ -60,6 +60,8 @@ fun SaveStatesDialog(
     var slots by remember { mutableStateOf<List<SaveStateSlot>?>(null) }
     var hasUndo by remember { mutableStateOf(false) }
     var isBusy by remember { mutableStateOf(false) }
+    // the outcome of the last operation, shown in the dialog: the snackbar it also goes to is behind the dialog
+    var lastMessage by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
     var confirmation by remember { mutableStateOf<PendingConfirmation?>(null) }
 
@@ -74,6 +76,7 @@ fun SaveStatesDialog(
         scope.launch {
             val message = operation()
             isBusy = false
+            lastMessage = message
             onMessage(message)
             if (reloadsGame) onLoaded() else refresh++
         }
@@ -96,8 +99,9 @@ fun SaveStatesDialog(
             style = MaterialTheme.typography.bodySmall,
             color = FractalTheme.colors.textSecondary,
         )
-        if (isBusy) {
-            Text(tr("Working…"), style = MaterialTheme.typography.bodyMedium, color = FractalTheme.colors.accent)
+        val status = if (isBusy) tr("Working…") else lastMessage
+        if (status != null) {
+            Text(status, style = MaterialTheme.typography.bodyMedium, color = FractalTheme.colors.accent)
         }
         val current = slots
         if (current == null) {
