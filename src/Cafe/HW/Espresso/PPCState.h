@@ -116,6 +116,11 @@ struct PPCInterpreter_t
 	// Kept at the end of the struct: the AArch64 recompiler reaches the fields above with
 	// immediate offsets that have a limited range.
 	uint32 hleEntryStackPointer;
+	// How many guest callbacks host code is running on this thread right now
+	// (PPCCore_executeCallbackInternal). A thread inside one has host frames on its fiber that
+	// a state cannot hold, so save states wait until it is back at zero. Each guest thread has
+	// its own PPCInterpreter_t, which makes this a per-thread count.
+	uint32 ppcCallbackDepth;
 };
 
 // parameter access (legacy C style)
@@ -267,7 +272,6 @@ void PPCCore_switchToScheduler();
 void PPCCore_switchToSchedulerWithLock();
 
 PPCInterpreter_t* PPCCore_executeCallbackInternal(uint32 functionMPTR);
-uint32 PPCCore_getCallbackExitStubAddr(); // stable addr of the guest callback return stub
 void PPCCore_init();
 
 // LLE scheduler
