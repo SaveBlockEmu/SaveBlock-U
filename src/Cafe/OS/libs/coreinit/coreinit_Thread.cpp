@@ -1816,6 +1816,37 @@ namespace coreinit
 		return false;
 	}
 
+	// Where a thread that blocks a capture stands: its instruction, the HLE call it is in, the
+	// return addresses of its guest call chain and what it waits for. Logged when a capture
+	// gives up, so the log names the guest code that kept the game from a capturable point.
+	static std::string __OSDescribeBlockingThreadPosition(OSThread_t* thread)
+	{
+		const uint32 pc = thread->context.srr0;
+		std::string text = fmt::format("pc {:08x}", pc);
+		if (pc != 0 && memory_isAddressRangeAccessible(pc, 4) && (memory_readU32(pc) >> 26) == 1)
+			text += fmt::format(" ({})", PPCInterpreter_getHLEName(memory_readU32(pc) & 0xFFFF));
+		text += fmt::format(" lr {:08x} chain", _swapEndianU32(thread->context.lr));
+		const uint32 stackBase = thread->stackBase.GetMPTR();
+		uint32 frame = _swapEndianU32(thread->context.gpr[1]);
+		for (int depth = 0; depth < 12 && frame != 0 && frame < stackBase && memory_isAddressRangeAccessible(frame, 8); depth++)
+		{
+			text += fmt::format(" {:08x}", memory_readU32(frame + 4));
+			const uint32 next = memory_readU32(frame);
+			if (next <= frame)
+				break;
+			frame = next;
+		}
+		text += fmt::format(" waitq {:08x}", thread->currentWaitQueue.GetMPTR());
+		if (OSMutex* mutex = thread->waitingForMutex.GetPtr())
+		{
+			OSThread_t* owner = mutex->owner.GetPtr();
+			text += fmt::format(" mutex {:08x} owner {}", thread->waitingForMutex.GetMPTR(), owner ? __OSDescribeThread(owner) : std::string("none"));
+		}
+		if (thread->waitingForFastMutex.GetPtr())
+			text += fmt::format(" fastmutex {:08x}", thread->waitingForFastMutex.GetMPTR());
+		return text;
+	}
+
 	// HLE calls a thread may be blocked in when a state is taken. A load restarts such a call from
 	// the beginning (see below), which is only correct when nothing happened before the call
 	// blocked that it would do again: the wait itself is the first thing with an effect, or the
@@ -1858,7 +1889,7 @@ namespace coreinit
 		"erreula.ErrEulaCreate",
 	};
 
-	bool __OSAreThreadsAtRestartableState(std::string& reason)
+	bool __OSAreThreadsAtRestartableState(std::string& reason, std::string& position)
 	{
 		__OSLockScheduler();
 		srwlock_activeThreadList.LockRead();
@@ -1879,6 +1910,7 @@ namespace coreinit
 			if (__OSIsThreadInsidePPCCallback(thread, lr))
 			{
 				reason = fmt::format("{} is inside a callback from the emulator", __OSDescribeThread(thread));
+				position = __OSDescribeBlockingThreadPosition(thread);
 				restartable = false;
 				continue;
 			}
@@ -1891,6 +1923,7 @@ namespace coreinit
 				if (!waiting)
 				{
 					reason = fmt::format("{} is busy in the emulator", __OSDescribeThread(thread));
+					position = __OSDescribeBlockingThreadPosition(thread);
 					restartable = false;
 				}
 				continue;
@@ -1899,6 +1932,7 @@ namespace coreinit
 			if (!waiting || !s_restartableBlockingCalls.contains(name))
 			{
 				reason = fmt::format("{} is in {}", __OSDescribeThread(thread), name);
+				position = __OSDescribeBlockingThreadPosition(thread);
 				restartable = false;
 			}
 		}
