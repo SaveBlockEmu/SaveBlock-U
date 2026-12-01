@@ -88,6 +88,7 @@ import dev.dfd.fractal.emulation.SideMenuState
 import dev.dfd.fractal.emulation.inputoverlay.ui.OverlayChip
 import dev.dfd.fractal.emulation.inputoverlay.ui.OverlaySliderRow
 import dev.dfd.fractal.nativeinterface.NativeFrameGen
+import dev.dfd.fractal.nativeinterface.NativeSaveStates
 import dev.dfd.fractal.nativeinterface.NativeSettings
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -109,6 +110,7 @@ interface EmulationMenuActions {
     fun resume()
     fun setPaused(paused: Boolean)
     fun takeScreenshot()
+    fun saveStates()
     fun quit()
     fun updateMenuState(transform: (SideMenuState) -> SideMenuState)
     fun updateDisplay(transform: (DisplayOptions) -> DisplayOptions)
@@ -210,6 +212,12 @@ fun EmulationMenuContent(
             QuickTile(MenuIcons.Exit, tr("Exit"), actions::quit)
         }
 
+        MenuActionRow(
+            icon = MenuIcons.SaveState,
+            title = tr("Save states"),
+            description = tr("Save the game as it is right now and come back to it, {0} slots per game", NativeSaveStates.getSlotCount()),
+            onClick = actions::saveStates,
+        )
         MenuActionRow(
             icon = FractalIcons.Tune,
             title = tr("Game settings"),
@@ -783,6 +791,12 @@ object MenuIcons {
         moveTo(13f, 4f); lineTo(4f, 4f); lineTo(4f, 20f); lineTo(13f, 20f)
         moveTo(9f, 12f); lineTo(20f, 12f)
         moveTo(16.5f, 8.5f); lineTo(20f, 12f); lineTo(16.5f, 15.5f)
+    }
+
+    val SaveState = icon("save_state") {
+        moveTo(4f, 4f); lineTo(17f, 4f); lineTo(20f, 7f); lineTo(20f, 20f); lineTo(4f, 20f); close()
+        moveTo(8f, 4f); lineTo(8f, 9f); lineTo(15f, 9f); lineTo(15f, 4f)
+        moveTo(7.5f, 20f); lineTo(7.5f, 14f); lineTo(16.5f, 14f); lineTo(16.5f, 20f)
     }
 
     val Swap = icon("swap") {
