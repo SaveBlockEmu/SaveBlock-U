@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -156,45 +157,52 @@ private fun SaveStateSlotRow(
 ) {
     val context = LocalContext.current
     val shape = FractalTheme.shapes.card
-    Column(
+    val description = when (val timestamp = slot.timestamp) {
+        null -> tr("Empty")
+        0L -> tr("Unreadable")
+        else -> {
+            val date = Date(timestamp * 1000)
+            DateFormat.getMediumDateFormat(context).format(date) + " " + DateFormat.getTimeFormat(context).format(date)
+        }
+    }
+    val buttons: @Composable () -> Unit = {
+        if (!slot.isEmpty) DialogTextButton(tr("Delete"), onDelete, enabled = enabled, destructive = true)
+        if (!slot.isEmpty) DialogTextButton(tr("Load"), onLoad, enabled = enabled && slot.canLoad)
+        DialogTextButton(tr("Save here"), onSave, enabled = enabled)
+    }
+    // wide dialogs (landscape) keep each slot on one line, so more slots fit on the screen
+    BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .fractalSurface(shape, FractalTheme.surface)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(
-                Modifier
-                    .width(96.dp)
-                    .height(54.dp)
-                    .clip(FractalTheme.shapes.button)
-                    .background(Color.Black),
-            ) {
-                slot.thumbnail?.let {
-                    Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(54.dp))
-                }
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(saveStateSlotName(slot.slot), style = MaterialTheme.typography.titleSmall, color = FractalTheme.colors.text)
-                val description = when (val timestamp = slot.timestamp) {
-                    null -> tr("Empty")
-                    0L -> tr("Unreadable")
-                    else -> {
-                        val date = Date(timestamp * 1000)
-                        DateFormat.getMediumDateFormat(context).format(date) + " " + DateFormat.getTimeFormat(context).format(date)
+        val wide = maxWidth >= 520.dp
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    Modifier
+                        .width(96.dp)
+                        .height(54.dp)
+                        .clip(FractalTheme.shapes.button)
+                        .background(Color.Black),
+                ) {
+                    slot.thumbnail?.let {
+                        Image(it.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(54.dp))
                     }
                 }
-                Text(description, style = MaterialTheme.typography.bodySmall, color = FractalTheme.colors.textSecondary)
-                slot.incompatibility?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = Color(0xFFFF6B6B))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(saveStateSlotName(slot.slot), style = MaterialTheme.typography.titleSmall, color = FractalTheme.colors.text)
+                    Text(description, style = MaterialTheme.typography.bodySmall, color = FractalTheme.colors.textSecondary)
+                    slot.incompatibility?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = Color(0xFFFF6B6B))
+                    }
                 }
+                if (wide) buttons()
             }
-        }
-        Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-            if (!slot.isEmpty) DialogTextButton(tr("Delete"), onDelete, enabled = enabled, destructive = true)
-            if (!slot.isEmpty) DialogTextButton(tr("Load"), onLoad, enabled = enabled && slot.canLoad)
-            DialogTextButton(tr("Save here"), onSave, enabled = enabled)
+            if (!wide) {
+                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) { buttons() }
+            }
         }
     }
 }
