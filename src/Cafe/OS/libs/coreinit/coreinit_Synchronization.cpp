@@ -382,10 +382,21 @@ namespace coreinit
 	void CondWaitDoState(SaveStates::StateStream& s)
 	{
 		s.DoMarker(SaveStates::kMarkerCNDW, "condition waits");
-		std::vector<std::pair<MPTR, sint32>> entries(s_condWaitLockCount.begin(), s_condWaitLockCount.end());
+		struct Entry
+		{
+			MPTR thread;
+			sint32 lockCount;
+		};
+		std::vector<Entry> entries;
+		for (auto& [thread, lockCount] : s_condWaitLockCount)
+			entries.push_back({thread, lockCount});
 		s.DoPODVector(entries);
 		if (s.IsReading() && !s.HasError())
-			s_condWaitLockCount = std::unordered_map<MPTR, sint32>(entries.begin(), entries.end());
+		{
+			s_condWaitLockCount.clear();
+			for (const Entry& e : entries)
+				s_condWaitLockCount[e.thread] = e.lockCount;
+		}
 		s.DoMarker(SaveStates::kMarkerCNDW, "condition waits-end");
 	}
 
