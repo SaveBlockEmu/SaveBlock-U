@@ -23,6 +23,9 @@ namespace coreinit
 
 	static_assert(sizeof(OSAlarmQueue) == 0x24);
 
+	// save states
+	void AlarmDoState(SaveStates::StateStream& s);
+
 	struct OSAlarm_t
 	{
 		/* +0x00 */ betype<uint32>  magic;
