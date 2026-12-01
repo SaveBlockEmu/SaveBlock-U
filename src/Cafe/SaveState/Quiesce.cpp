@@ -222,7 +222,9 @@ namespace SaveStates
 		// from (__OSAreThreadsAtRestartableState). A thread that has done part of a call's work
 		// and is about to do the rest, or that runs a callback host code is waiting on, is let
 		// run until it is past that.
-		const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+		const auto start = std::chrono::steady_clock::now();
+		const auto deadline = start + std::chrono::milliseconds(timeoutMs);
+		const auto replaceDeadline = start + std::chrono::milliseconds(kReplaceCaptureWaitMs);
 		std::string notReadyReason;
 		std::string notReadyPosition;
 		// how often each reason kept the world from being captured, for the log when it gives up
@@ -244,7 +246,7 @@ namespace SaveStates
 			if (ipcIdle)
 			{
 				m_threadsRestartable = coreinit::__OSAreThreadsAtRestartableState(notReadyReason, notReadyPosition);
-				if (m_threadsRestartable || purpose == Purpose::Replace)
+				if (m_threadsRestartable || (purpose == Purpose::Replace && std::chrono::steady_clock::now() >= replaceDeadline))
 					break;
 			}
 			if (!ipcIdle)
