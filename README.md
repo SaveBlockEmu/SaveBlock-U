@@ -3,7 +3,7 @@
 **SaveBlock U is an unofficial save states build of [Fractal](https://github.com/dfdx047/Fractal), the Wii U emulator
 for Android.** It is maintained in this fork and is not made or supported by the Fractal developers: please report
 problems with SaveBlock U here, never to Fractal. Its Switch counterpart is
-[SaveBlock NX](https://github.com/Crisply2404/SaveBlock-NX), built on Eden.
+[SaveBlock NX](https://github.com/saveblockemu/SaveBlock-NX), built on Eden.
 
 ## What it adds
 
@@ -19,7 +19,7 @@ folder, under `savestates/<title id>/`.
 
 ## Installing
 
-Download the APK from [Releases](../../releases). SaveBlock U is a separate app (`io.github.crisply2404.saveblock.u`,
+Download the APK from [Releases](../../releases). SaveBlock U is a separate app (`io.github.saveblockemu.u`,
 with its own data folder), so it installs next to the official Fractal and does not touch it. Point it at your games
 folder and GPU driver in its settings, like a fresh Fractal.
 
