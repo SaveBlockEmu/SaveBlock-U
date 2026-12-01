@@ -132,6 +132,8 @@ namespace SaveStates
 			return "Another save state operation is already in progress";
 		case QuiesceStatus::IpcBusy:
 			return "The game is waiting for the system to answer a request. Try again in a moment";
+		case QuiesceStatus::ThreadsBusy:
+			return "The game is in the middle of a system call that a state cannot hold. Try again in a moment";
 		case QuiesceStatus::GpuBusy:
 			return "The graphics thread did not stop in time. Try again in a moment";
 		}
@@ -149,16 +151,20 @@ namespace SaveStates
 	// meant to provide will not drain. We log and continue rather than making saving
 	// impossible, since the failure mode is a torn GPU state rather than a broken snapshot
 	// of guest memory.
-	static bool WaitForIpcIdle(uint32 timeoutMs)
+	// Asks every scheduler core to park at the barrier and waits until they have
+	static bool ParkAllCores(uint32 coreCount, std::chrono::steady_clock::time_point deadline)
 	{
-		const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
-		while (!coreinit::IPCDriver_IsIdle())
 		{
-			if (std::chrono::steady_clock::now() >= deadline)
-				return false;
-			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+			std::unique_lock lock(s_barrierMutex);
+			cemu_assert_debug(s_parkedCoreCount == 0);
+			s_quiesceRequested.store(true, std::memory_order_relaxed);
 		}
-		return true;
+		// A core sitting in g_coreRunQueueThreadCount[].waitUntilNonZero() has no
+		// runnable thread and would never reach the barrier on its own. This is the
+		// same wake-up trick OSSchedulerEnd() uses to shut the scheduler down.
+		coreinit::__OSQuiesceWakeCores();
+		std::unique_lock lock(s_barrierMutex);
+		return s_barrierCv.wait_until(lock, deadline, [coreCount] { return s_parkedCoreCount >= coreCount; });
 	}
 
 	static void DrainGpuRingBuffer(uint32 timeoutMs)
@@ -175,7 +181,7 @@ namespace SaveStates
 		}
 	}
 
-	QuiesceScope::QuiesceScope(uint32 timeoutMs)
+	QuiesceScope::QuiesceScope(Purpose purpose, uint32 timeoutMs)
 	{
 		if (!coreinit::OSIsSchedulerActive())
 		{
@@ -203,44 +209,49 @@ namespace SaveStates
 			return;
 		}
 
+		// The cores are parked, then the world is checked; if it is not at a point a state can be
+		// taken from, the cores run on briefly and the check repeats.
+		//
+		// IOSU runs on host threads of its own and writes each reply into guest memory, and its
+		// side of a request lives in host memory a state does not contain. So no request may be
+		// waiting for IOSU: then nothing writes into guest memory while it is captured or
+		// replaced, and no restored thread waits for a reply that will never come.
+		//
+		// Every guest thread inside an HLE call must also be at a point a load can restart it
+		// from (__OSAreThreadsAtRestartableState). A thread that has done part of a call's work
+		// and is about to do the rest, or that runs a callback host code is waiting on, is let
+		// run until it is past that.
+		const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
+		std::string notReadyReason;
+		while (true)
 		{
-			std::unique_lock lock(s_barrierMutex);
-			cemu_assert_debug(s_parkedCoreCount == 0);
-			s_quiesceRequested.store(true, std::memory_order_relaxed);
-		}
-
-		// A core sitting in g_coreRunQueueThreadCount[].waitUntilNonZero() has no
-		// runnable thread and would never reach the barrier on its own. This is the
-		// same wake-up trick OSSchedulerEnd() uses to shut the scheduler down.
-		coreinit::__OSQuiesceWakeCores();
-
-		std::unique_lock lock(s_barrierMutex);
-		const bool allParked = s_barrierCv.wait_for(lock, std::chrono::milliseconds(timeoutMs),
-													[coreCount] { return s_parkedCoreCount >= coreCount; });
-		lock.unlock();
-
-		if (!allParked)
-		{
-			// Abort rather than deadlock. A title spinning with interrupts disabled, or
-			// a stuck IPC request, can keep a core out of the scheduler indefinitely.
+			if (!ParkAllCores(coreCount, deadline))
+			{
+				// Abort rather than deadlock. A title spinning with interrupts disabled can
+				// keep a core out of the scheduler indefinitely.
+				ReleaseAndWaitForCores();
+				s_scopeActive.store(false);
+				m_status = QuiesceStatus::Timeout;
+				return;
+			}
+			const bool ipcIdle = coreinit::IPCDriver_IsIdle();
+			if (ipcIdle)
+			{
+				m_threadsRestartable = coreinit::__OSAreThreadsAtRestartableState(notReadyReason);
+				if (m_threadsRestartable || purpose == Purpose::Replace)
+					break;
+			}
+			if (!ipcIdle)
+				notReadyReason = "IOSU requests pending: " + coreinit::IPCDriver_DescribeInFlight();
 			ReleaseAndWaitForCores();
-			s_scopeActive.store(false);
-			m_status = QuiesceStatus::Timeout;
-			return;
-		}
-
-		// IOSU runs on host threads of its own and writes each reply into guest memory. With
-		// the cores parked no new request can be made, so waiting until every request has been
-		// answered leaves IOSU with nothing to write while guest memory is captured or replaced.
-		// It also means a state never holds a request whose reply would be lost, since IOSU's
-		// side of a request lives in host memory the state does not contain.
-		if (!WaitForIpcIdle(timeoutMs))
-		{
-			cemuLog_log(LogType::Force, "Save state: IOSU requests still pending after {}ms: {}", timeoutMs, coreinit::IPCDriver_DescribeInFlight());
-			ReleaseAndWaitForCores();
-			s_scopeActive.store(false);
-			m_status = QuiesceStatus::IpcBusy;
-			return;
+			if (std::chrono::steady_clock::now() >= deadline)
+			{
+				cemuLog_log(LogType::Force, "Save state: the game did not reach a point a state can be taken from within {}ms: {}", timeoutMs, notReadyReason);
+				s_scopeActive.store(false);
+				m_status = ipcIdle ? QuiesceStatus::ThreadsBusy : QuiesceStatus::IpcBusy;
+				return;
+			}
+			std::this_thread::sleep_for(std::chrono::milliseconds(2));
 		}
 
 		// Cores are parked, so nothing new enters the ring from here on.

@@ -62,6 +62,7 @@ namespace SaveStates
 		CalledFromSchedulerThread, // would self-deadlock
 		Reentrant,                 // another quiesce is already in progress
 		IpcBusy,                   // IOSU did not answer every pending request in time
+		ThreadsBusy,               // a guest thread stayed inside an HLE call a load cannot restart
 		GpuBusy,                   // the GPU thread did not reach its safe point in time
 	};
 
@@ -79,7 +80,14 @@ namespace SaveStates
 	  public:
 		static constexpr uint32 kDefaultTimeoutMs = 2000;
 
-		explicit QuiesceScope(uint32 timeoutMs = kDefaultTimeoutMs);
+		enum class Purpose
+		{
+			// the running world is captured: every guest thread must be where a load can restart it
+			Capture,
+			// the running world is replaced: only IOSU must have nothing left to write into it
+			Replace,
+		};
+		explicit QuiesceScope(Purpose purpose, uint32 timeoutMs = kDefaultTimeoutMs);
 		~QuiesceScope();
 
 		QuiesceScope(const QuiesceScope&) = delete;
@@ -87,6 +95,8 @@ namespace SaveStates
 
 		QuiesceStatus GetStatus() const { return m_status; }
 		bool IsHeld() const { return m_held; }
+		// Whether the parked world could also be captured. Always true for Purpose::Capture
+		bool AreThreadsRestartable() const { return m_threadsRestartable; }
 
 	  private:
 		void ReleaseAndWaitForCores();
@@ -99,5 +109,6 @@ namespace SaveStates
 		QuiesceStatus m_status = QuiesceStatus::SchedulerNotRunning;
 		bool m_held = false;
 		bool m_gpuParked = false;
+		bool m_threadsRestartable = false;
 	};
 } // namespace SaveStates

@@ -1816,6 +1816,97 @@ namespace coreinit
 		return false;
 	}
 
+	// HLE calls a thread may be blocked in when a state is taken. A load restarts such a call from
+	// the beginning (see below), which is only correct when nothing happened before the call
+	// blocked that it would do again: the wait itself is the first thing with an effect, or the
+	// work before it is idempotent or remembered across the restart. Taken from the restart audit
+	// in docs/save-states-hle-restart-audit.md; anything not listed is let run until it leaves the
+	// call before the state is taken.
+	static const std::unordered_set<std::string_view> s_restartableBlockingCalls = {
+		"coreinit.OSWaitEvent",
+		"coreinit.OSWaitEventWithTimeout",
+		"coreinit.OSWaitRendezvous",
+		"coreinit.OSLockMutex",
+		"coreinit.OSWaitSemaphore",
+		"coreinit.OSFastMutex_Lock",
+		"coreinit.OSWaitCond", // the given up lock count is kept in CondWaitDoState
+		"coreinit.OSFastCond_Wait",
+		"coreinit.OSSleepThread",
+		"coreinit.OSSleepTicks",
+		"coreinit.OSYieldThread",
+		"coreinit.OSJoinThread",
+		"coreinit.OSTestThreadCancel",
+		"coreinit.OSReceiveMessage", // waiting to receive: the message is taken only after waking
+		"coreinit.OSSendMessage", // waiting for space: the message is written only after waking
+		"coreinit.OSJamMessage",
+		"coreinit.MPWaitTaskQ",
+		"coreinit.MPWaitTaskQWithTimeout",
+		"coreinit.MPTermTaskQ",
+		"coreinit.IPCBufPoolAllocate",
+		"coreinit.IPCBufPoolFree",
+		"coreinit.__ghs_flock_file",
+		"coreinit.__ghs_mtx_lock",
+		"coreinit.OSFatal",
+		"gx2.GX2WaitForVsync",
+		"gx2.GX2WaitForFlip",
+		"gx2.GX2WaitTimeStamp",
+		"TCL.TCLWaitTimestamp",
+		"snd_core.AXRegisterAppFrameCallback",
+		"snd_core.AXDeregisterAppFrameCallback",
+		"sndcore2.AXRegisterAppFrameCallback",
+		"sndcore2.AXDeregisterAppFrameCallback",
+		"erreula.ErrEulaCreate",
+	};
+
+	bool __OSAreThreadsAtRestartableState(std::string& reason)
+	{
+		__OSLockScheduler();
+		srwlock_activeThreadList.LockRead();
+		bool restartable = true;
+		const sint32 count = activeThreadCount;
+		for (sint32 i = 0; i < count && restartable; i++)
+		{
+			OSThread_t* thread = (OSThread_t*)memory_getPointerFromVirtualOffset(activeThread[i]);
+			if (thread->state == OSThread_t::THREAD_STATE::STATE_NONE || thread->state == OSThread_t::THREAD_STATE::STATE_MORIBUND)
+				continue;
+			const uint32 pc = thread->context.srr0;
+			const bool atHleCall = pc != 0 && memory_isAddressRangeAccessible(pc, 4) && (memory_readU32(pc) >> 26) == 1;
+			const uint32 lr = _swapEndianU32(thread->context.lr);
+			const bool lrAtHleStub = lr != 0 && memory_isAddressRangeAccessible(lr, 4) && (memory_readU32(lr) >> 26) == 1;
+			const bool waiting = thread->state == OSThread_t::THREAD_STATE::STATE_WAITING && thread->currentWaitQueue.GetPtr() != nullptr;
+			// A thread running guest code that host code called (PPCCoreCallback) has host frames
+			// below it that a state cannot hold; a load would return it into nothing.
+			if (__OSIsThreadInsidePPCCallback(thread, lr))
+			{
+				reason = fmt::format("{} is inside a callback from the emulator", __OSDescribeThread(thread));
+				restartable = false;
+				continue;
+			}
+			if (!atHleCall)
+				continue; // in guest code, its whole context is in guest memory
+			if (lrAtHleStub)
+			{
+				// one of the emulator's own service threads, whose body is host code. A load re-runs
+				// the body from the top, which is right only while it waits for its next piece of work
+				if (!waiting)
+				{
+					reason = fmt::format("{} is busy in the emulator", __OSDescribeThread(thread));
+					restartable = false;
+				}
+				continue;
+			}
+			const char* name = PPCInterpreter_getHLEName(memory_readU32(pc) & 0xFFFF);
+			if (!waiting || !s_restartableBlockingCalls.contains(name))
+			{
+				reason = fmt::format("{} is in {}", __OSDescribeThread(thread), name);
+				restartable = false;
+			}
+		}
+		srwlock_activeThreadList.UnlockRead();
+		__OSUnlockScheduler();
+		return restartable;
+	}
+
 	// Restarts every guest thread that was blocked inside an HLE call.
 	//
 	// See docs/save-states-phase0-findings.md section 6. Cemu is an HLE emulator, so a guest

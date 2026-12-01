@@ -637,6 +637,11 @@ namespace coreinit
 	void __OSQuiesceWakeCores();
 	void __OSQuiesceReleaseCores();
 	void ThreadDoState(SaveStates::StateStream& s);
+	void CondWaitDoState(SaveStates::StateStream& s);
+	// Whether every guest thread is somewhere a state can capture and a load can restart: outside
+	// any HLE call, or blocked in one that is safe to re-enter from the beginning. Fills reason
+	// with the first thread that is not. Call with every core parked.
+	bool __OSAreThreadsAtRestartableState(std::string& reason);
 	void __OSRebuildHostThreadsAfterStateLoad();
 	void __OSRestartHLEBlockedThreadsAfterStateLoad();
 	void __OSRebuildRunQueueCountsAfterStateLoad();

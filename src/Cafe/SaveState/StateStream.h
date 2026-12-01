@@ -97,6 +97,7 @@ namespace SaveStates
 	constexpr uint32 kMarkerMEMR = 0x4D454D52; // 'MEMR' guest memory
 	constexpr uint32 kMarkerRPLL = 0x52504C4C; // 'RPLL' RPL loader callable exports
 	constexpr uint32 kMarkerCPUS = 0x43505553; // 'CPUS' cpu/scheduler
+	constexpr uint32 kMarkerCNDW = 0x434E4457; // 'CNDW' lock counts of condition variable waits
 	constexpr uint32 kMarkerTIME = 0x54494D45; // 'TIME' emulated timebase
 	constexpr uint32 kMarkerALRM = 0x414C524D; // 'ALRM' host alarms
 	constexpr uint32 kMarkerFSAH = 0x46534148; // 'FSAH' IOSU file handles

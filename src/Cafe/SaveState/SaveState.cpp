@@ -236,6 +236,9 @@ namespace SaveStates
 		coreinit::ThreadDoState(s);
 		if (s.HasError())
 			return;
+		coreinit::CondWaitDoState(s);
+		if (s.HasError())
+			return;
 		PPCTimer_DoState(s);
 		if (s.HasError())
 			return;
@@ -354,7 +357,7 @@ namespace SaveStates
 
 		{
 			RunWhilePaused runWhilePaused;
-			QuiesceScope quiesce;
+			QuiesceScope quiesce(QuiesceScope::Purpose::Capture);
 			if (!quiesce.IsHeld())
 				return OperationResult::Fail(GetQuiesceStatusMessage(quiesce.GetStatus()));
 
@@ -508,20 +511,27 @@ namespace SaveStates
 	{
 		{
 			RunWhilePaused runWhilePaused;
-			QuiesceScope quiesce;
+			QuiesceScope quiesce(QuiesceScope::Purpose::Replace);
 			if (!quiesce.IsHeld())
 				return OperationResult::Fail(GetQuiesceStatusMessage(quiesce.GetStatus()));
 
-			std::vector<uint8> undoBody;
-			undoBody.reserve(64 * 1024 * 1024);
-			StateStream undoStream = StateStream::MakeWriter(undoBody);
-			DoStateBody(undoStream);
 			// A failed snapshot is not a reason to refuse the load the user asked for, but
 			// it does mean there is nothing to undo to, and silently keeping a stale one
-			// would be worse than having none.
-			const bool undoCaptured = !undoStream.HasError();
-			if (!undoCaptured)
-				cemuLog_log(LogType::Force, "Save state: could not capture undo snapshot: {}", undoStream.GetError());
+			// would be worse than having none. A world with a thread a load could not restart
+			// cannot be captured, so it gets no snapshot either.
+			std::vector<uint8> undoBody;
+			bool undoCaptured = false;
+			if (quiesce.AreThreadsRestartable())
+			{
+				undoBody.reserve(64 * 1024 * 1024);
+				StateStream undoStream = StateStream::MakeWriter(undoBody);
+				DoStateBody(undoStream);
+				undoCaptured = !undoStream.HasError();
+				if (!undoCaptured)
+					cemuLog_log(LogType::Force, "Save state: could not capture undo snapshot: {}", undoStream.GetError());
+			}
+			else
+				cemuLog_log(LogType::Force, "Save state: no undo snapshot, the running game is not at a point it could be captured from");
 
 			StateStream stream = StateStream::MakeReader(body);
 			DoStateBody(stream);
