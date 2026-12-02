@@ -39,7 +39,6 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
 - 2026-12-02 屏幕上的快速存档、读档按钮是可选的，在存档对话框里一键开关。
 - 2026-12-02 图标用像素画风格，走"单一主体、几何形、少而纯的颜色、大面积留白、强对比"的路子，不要场景和角色。定稿是回转时钟方块：组织标志是橙色方块；SaveBlock U 是浅蓝方块，SaveBlock NX 是红色方块，右下角是一台带深色描边的像素主机小图，两台都是 14×8 格，尽量少压住方块；深色屏幕上写 4 像素高的白字，字的高度不小于宽度，不显得扁：Wii U 手柄是白色机身、屏幕四周一圈深色边框、左右各两个点，屏幕上写"U"；Switch 是左蓝右红两个手柄夹着黑屏幕，屏幕上写"NX"，字的四周都留 1 格黑屏幕。两个仓库的 README 最上面显示各自的图标（SaveBlock U 的 `docs/saveblock/saveblock-u.png`，SaveBlock NX 的 `docs/saveblock/saveblock-nx.png`）。图标上不写"Wii U""Switch"这些任天堂的商标。
 - 2026-12-02 聊天记录不写轮数。
-
 ## 做到哪一步
 
 1. ✅ 2026-12-02 SaveBlock U 合并了 Matt-Wood-23/Cemu 的即时存档，并移植到 Fractal 的安卓版：
@@ -59,9 +58,13 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
    - 存档对话框里加了屏幕存读档按钮的开关。
 5. ✅ 2026-12-02 两个仓库转到组织 `saveblockemu` 下，签名密钥跟着仓库一起转了过来。新包名推送到主线：SaveBlock U 提交 ea594a0a，SaveBlock NX 提交 3a5af3938。
 6. ✅ 2026-12-02 图标定稿：[saveblock/saveblock-logo.png](saveblock/saveblock-logo.png)，32×32 格的像素画，深靛蓝底上一块带厚度的橙色方块，正面是回转箭头和时钟指针。由 [saveblock/make_logo.py](saveblock/make_logo.py) 画出来，已经是组织的头像。组织名改成了 `SaveBlockEmu`，两个仓库都离开了分支网络，成为独立仓库。两个应用的新包名都编译成功（SaveBlock U 这次从头编译第三方库，用了 38 分钟）。
+7. ✅ 2026-12-02 简体中文：
+   - SaveBlock U：Fractal 安卓界面的 1,204 句和即时存档界面的 30 句全部翻成简体中文（[translations/zh/fractal.po](../src/android/app/src/main/assets/translations/zh/fractal.po)，提交 77750405）。设置里能选“简体中文”，手机语言是中文时第一次打开就用中文。Cemu 核心部分的文字用上游自带的中文。云端编译通过，APK（dev-5f0f4620）里有 `assets/translations/zh/` 下的 `fractal.po` 和 `cemu.po`。
+   - SaveBlock NX：Eden 的简体中文本来就是全的，需要翻译的 1,133 句都有；另外 142 句是应用名、网址这类不需要翻译的文字。Eden 跟随手机的系统语言显示中文。
 
 ## 还要做的
 
+- **个人主页置顶两个仓库**：用户在组织里的成员身份已经公开（2026-12-02），个人主页的 Organizations 里会显示 SaveBlockEmu。个人主页的 Repositories 只列个人账号的仓库，要让两个项目显示在个人主页上，用户在 Overview 页点 Customize your pins，勾选两个仓库（只能在网页上点）。
 - **应用图标**：用 `make_logo.py` 的 `u`、`nx` 画出两个应用的启动图标，换掉原项目的图标。安卓的启动图标会被裁成圆形等形状，整张图要缩进图标的安全区域里，右下角的字才不会被裁掉。
 
 - **测完修复并合并**：修复分支 `wip/quiesce-diag` 已合并主线，新包名的测试版（dev-12081a2c）已装到手机，原版 Fractal 的数据也复制好了。在同一个编译版本里测完这些，然后把修复整理成正式提交，放进 `save-states` 和 `main`：
@@ -86,9 +89,10 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
 
 ## 要用户定的
 
-- **个人主页上显示这两个项目**：仓库属于组织 `SaveBlockEmu`，个人主页的 Repositories 只列个人账号的仓库；用户在组织里的成员身份是不公开的，个人主页也不显示组织。
-  - 建议：把组织成员身份设成公开（个人主页会出现组织头像，可以用 `gh api` 设置），再在个人主页的 Customize your pins 里把两个仓库置顶（只能在网页上点）。
-  - 等这一条的原因：公开成员身份是账号设置的改动，要用户同意。
+- **要不要大改界面**：用户提出界面要大重构。
+  - 建议：现在不做。Fractal 的作者这两周 305 个提交里有 108 个改安卓界面，大改会和每次上游合并大面积冲突；而且关卡里的即时存档还没测通。用户不满意的地方列出来，在功能分支里逐处改。
+  - 等这一条的原因：这是用户的取舍。
+
 
 - **连接手机的方法**：手机经常关掉无线调试，Wi-Fi 也不稳定。建议：
   - 用 Shizuku 保持 adb 级别的权限，它启动一次就能用到手机重启，无线调试关掉也不影响。命令通过 SSH 连到 Termux，再用 `rish` 执行。
