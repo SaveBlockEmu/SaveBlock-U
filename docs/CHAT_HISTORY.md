@@ -2238,3 +2238,115 @@ The phone is back. Here's what the tests have shown so far:
 - **SaveBlock NX:** the first build failed because adding a game folder needed one more argument. That's fixed and rebuilding. I also fixed the quoting bug in both scripts: they used to put the URI in quotes themselves, on top of the quotes adb now adds.
 
 When the build finishes I'll rerun the save, load, undo and state import/export part of the test script.
+
+**assistant：**
+
+这段时间接着做了下面这些。
+
+在手机上测过、正常的：
+
+- SaveBlock U 换了传文件的方式以后，导出 195 MB 的存档、导入到另一格、读档都正常，游戏以 60 帧继续运行。
+- SaveBlock NX 的命令通道能直接把 `ROMs/Switch` 加成游戏目录，不用系统的文件夹选择器。游戏库列出 13 个游戏，应用界面里也显示出来了；重启应用后目录还在。
+- SaveBlock NX 应用没开着时调用命令通道，原来会崩溃（命令赶在模拟器初始化之前），现在不会了。
+- SaveBlock NX 的扁平屏幕按键：游戏里的按键是纯色、没有渐变。布局文件导出、改动、再导入都生效，导回原文件后和原来一字不差，不是布局文件的会被拒绝。
+
+测出来的问题，已经改好、编译好，等装上实测：
+
+- NES Remix 暂停 8 秒，倒计时少了 6 秒：暂停时游戏的时钟和显卡的垂直同步信号还在走。改成暂停时两者都停住。存档前要暂停，所以这个也影响读档后的计时。
+- Nintendo Land 和 Super Mario Maker 读档后，游戏照常运行，但 3D 画面一直是黑的：游戏用显卡画出来的贴图只在显卡里，存档时没有存下。现在存档时会把这些贴图一起读回、存进存档，读档后放回显卡。新的存档格式是 6；格式 5 的旧存档照样能读，格 1 的常驻存档不受影响。新版本存档时读回了 146 张贴图（约 26 MB），读档效果还没看到。
+- 存档后 adb 断线，命令通道写结果时出错，会让正在运行的游戏崩溃。已修好。
+- SaveBlock NX 从游戏库界面点游戏没有反应。已修好。
+- SaveBlock U 的扁平按键和布局文件导入导出已写好，还没装机看效果。
+
+现在手机电量 19%，开着省电模式，刚才每次存档后无线调试都断开；前台是你在用的 Claude 应用，所以我先停下了。手机充上电以后告诉我一声，我装上新版本把上面这些测完。
+
+**用户：**
+
+我暂时要出去吃饭，用不了手机，请你先做好要做的所有事情，回来我再测试。请先证明你知道我在说什么，要做什么，然后按照一步到位做出成品的标准要求自己
+
+**assistant：**
+
+我明白你的意思：你去吃饭这段时间手机不能用，我要把**不用手机**的工作全部做完；凡是要在手机上测的，等你回来一次测完。
+
+**等你回来要在手机上测的（新版本已经编译好，还没装）：**
+- SaveBlock U：
+  - NES Remix 暂停时游戏时钟是否停住。
+  - Nintendo Land 和 Super Mario Maker 读档后 3D 画面是否恢复。
+  - 3D World 常驻存档 1（旧格式）还能不能读。
+  - 扁平按键的样子和按键布局文件的界面。
+- SaveBlock NX：
+  - 点游戏库里的游戏能不能启动。
+  - 设置里的扁平开关、布局导出导入两个选项。
+- NSZ 和 NSP 读取速度对比，这个也要用手机。
+
+**现在不用手机就能做的：**
+- 复查还没测的代码，提前找出问题。
+- 准备好合并到 main 和 master 的提交，你测完就能推送。
+- 写 v1 的发布说明。
+- 把聊天记录和 PLAN 更新到最新。
+- 从头设计并实现 SaveBlock NX 的即时存档（save states），编译通过，等你回来测。
+
+现在开始做。
+
+**用户：**
+
+你plan.md的都做完了？还有我们报错会显示fractal以及仓库地址，是不是应该检查清楚这些地方然后全部一并改成我们的saveblock？包括nx版？
+
+![Super Mario Maker 标题菜单上的屏幕按键和 Load、Save 按钮](chat-assets/2026-12-02-super-mario-maker-overlay.jpg)
+
+![游戏库上弹出的“Fractal closed unexpectedly”，让人到 github.com/dfdx047/Fractal/issues 反馈](chat-assets/2026-12-02-fractal-closed-dialog.jpg)
+
+**assistant：**
+
+PLAN 里的事还没做完。还没做的有：
+- 另外三个 Wii U 游戏读档后画面和计时一样，等你回来测。
+- 两个应用的扁平按键还要在界面上测，然后合并。
+- NX 游戏库点游戏启动，修好了，等你测。
+- NSZ 和 NSP 速度对比。
+- SaveBlock NX 的即时存档。
+- v1 发布。
+
+报错弹窗里写 Fractal 和 `github.com/dfdx047/Fractal/issues`，应该改，NX 也一样。PLAN 里定过“写明这是非官方改版，有问题来这里反馈”。现在崩溃报告会让人去 Fractal 的仓库提 issue，可问题可能出在我们改的代码上，这样也会打扰原作者。两个应用里凡是用这个名字称呼“这个应用”的地方，都要换成 SaveBlock U / SaveBlock NX，问题反馈地址换成我们的仓库。“关于”页面里写明基于 Fractal、Cemu、Eden 的说明照样保留。这件事我现在接着做，算在 v1 发布要做的事里。
+
+另外，你截图里的“Fractal closed unexpectedly”可能是我之前测试时那次崩溃：存档后 adb 断线，命令通道写结果出错，游戏就崩溃了。新版本已经修好。等手机能用，我会从这次的调试报告里确认。
+
+**assistant：**
+
+你不在的这段时间做完了这些，都还没装到手机上：
+
+**名字和反馈地址换成我们的**
+- SaveBlock U：界面上所有称呼这个应用的 Fractal 都显示成 SaveBlock U，四种语言都换了。崩溃提示的反馈地址改成 `github.com/SaveBlockEmu/SaveBlock-U/issues`。
+  - “关于”页面写明这是 Fractal 的非官方改版，问题到我们的仓库反馈，并给出两个仓库的链接。
+  - 截图存进 `Pictures/SaveBlock U`；自己选数据目录时，新建的子文件夹也叫 SaveBlock U，和官方 Fractal 分开。
+- SaveBlock NX：编译时把 23 种语言的界面文字里称呼这个应用的 Eden 换成 SaveBlock NX，通知栏也一样。
+  - Eden 主题、Eden 贡献者这类指 Eden 本身的名字保留。
+  - “关于”页面写明这是 Eden 的非官方改版、问题到哪里反馈。原来通往 Eden 的 Discord、Stoat、X、官网、代码仓库的按钮，换成一个打开我们仓库的按钮。
+- 两边的界面文字和翻译文件都保持上游原样，名字在显示时或编译时才换，以后合并上游不会起冲突。
+
+**合并和编译**
+- 能合并的都在本地合并进了主线：SaveBlock U 的 `main` 合进了存档、扁平按键、命令通道和中文翻译；SaveBlock NX 的 `master` 合进了游戏库路径、扁平按键和布局命令。
+- 两份主线推到 `wip/v1` 分支，在云端编译成功，安装包已下载到电脑。我检查过安装包里的文字：NX 里原来的 “Eden is Running”“Open Eden folder” 都没有了，换成了 SaveBlock NX；U 里应用名是 SaveBlock U，新翻译也在。
+- `main` 和 `master` 还没推送，等你测完再推。
+
+**文档**
+- 写好了 SaveBlock U 的 v1 发布说明。两个 README 加上了扁平按键、布局文件、游戏库路径和新分支。SaveBlock U 的 README 原来写“存档只能在同一个编译版本里读”，已改成现在的情况。
+- SaveBlock NX 的即时存档写好了设计文档（`docs/saveblock/SAVE_STATES_DESIGN.md`），代码还没开始写。
+  - Eden 的线程、服务、显卡状态都在主机上，所以存档前要让 CPU、服务线程、显卡都停在能完整描述的位置。
+  - 显卡画的内容先写回游戏内存再存。
+  - 游戏用到了还不支持存档的服务时，拒绝存档并写明是哪个服务。
+- 在 PLAN 里定了：SaveBlock U 测完就发 v1；SaveBlock NX 的 v1 等即时存档做好再发。没有即时存档的话，它只是换了包名的 Eden。
+
+**你回来后在手机上测（装 `wip/v1` 这两个新安装包）**
+- SaveBlock U：
+  - NES Remix 暂停时计时是否停住。
+  - Nintendo Land 和 Super Mario Maker 读档后 3D 画面是否回来。
+  - 3D World 常驻存档还能不能读。
+  - 扁平按键和布局文件界面。
+  - “关于”页面和崩溃提示里的名字和地址。
+- SaveBlock NX：
+  - 点游戏库里的游戏能不能启动。
+  - 设置里的扁平开关、布局导出导入。
+  - “关于”页面。
+- NSZ 和 NSP 读取速度对比。
+
+这些测完，我推送主线、发布 SaveBlock U v1，然后开始写 SaveBlock NX 即时存档的代码。

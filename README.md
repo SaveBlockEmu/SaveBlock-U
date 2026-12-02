@@ -16,10 +16,15 @@ with SaveBlock U here, never to Fractal. Its Switch counterpart is
   menu (**Save states**).
 - **Quick save and quick load hotkeys**: bind them to a controller combo or put them on the screen as shortcut
   buttons (**Hotkeys** in the game menu, or the on-screen controls editor). They use the quick slot.
+- **Flat on-screen controls**: solid buttons with a thin rim, on by default. **Flat or raised** in the on-screen
+  controls settings switches back to the raised look.
+- **Controls layout files**: export the whole on-screen controls setup to a file and import it again, on the same
+  phone or another one.
 
-A state loads into the same game, in the same SaveBlock U build, with the same graphic packs that patch the game. A
-state is the game's whole memory, so it takes 100 to 400 MB depending on the game. States are kept in the app's data
-folder, under `savestates/<title id>/`.
+A state loads into the same game with the same graphic packs that patch the game, in the SaveBlock U build that made
+it or a later one. When a build cannot load a state, it says why and leaves the running game alone. A state is the
+game's whole memory plus the textures the game drew on the GPU, so it takes 100 to 400 MB depending on the game.
+States are kept in the app's data folder, under `savestates/<title id>/`.
 
 ## Installing
 
@@ -36,6 +41,7 @@ Everything else, from supported devices and GPU drivers to game compatibility, i
 |---|---|
 | `main` | SaveBlock U: Fractal with the changes of every branch below, what the releases are built from |
 | `save-states` | Fractal with only the save states, to see or reuse that change on its own |
+| `flat-overlay` | Fractal with only the flat on-screen controls and the controls layout files |
 
 ## Credits
 
