@@ -5,9 +5,12 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
 import android.os.Binder
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelFileDescriptor
 import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 
 /**
@@ -54,6 +57,7 @@ abstract class AgentProvider : ContentProvider() {
         if (caller != SHELL_UID && caller != ROOT_UID) throw SecurityException("the agent channel only takes calls from adb shell, not uid $caller")
         val command = requireNotNull(uri.lastPathSegment) { "no command in $uri" }
         require(mode == "r") { "unsupported mode $mode" }
+        awaitAppStartup()
         val bytes = when (val reply = handle(command, uri)) {
             is Reply.Json -> (reply.json.toString() + "\n").toByteArray()
             is Reply.Data -> reply.bytes
@@ -64,6 +68,14 @@ abstract class AgentProvider : ContentProvider() {
             ParcelFileDescriptor.AutoCloseOutputStream(write).use { it.write(bytes) }
         }
         return read
+    }
+
+    // 安卓先发布 provider，再执行 Application.onCreate（应用在那里初始化）。命令把进程拉起时，
+    // 它会在 binder 线程上赶在初始化之前到达；主线程跑完启动代码才处理消息，等它处理一条空消息
+    private fun awaitAppStartup() {
+        val started = CountDownLatch(1)
+        Handler(Looper.getMainLooper()).post { started.countDown() }
+        started.await()
     }
 
     override fun onCreate() = true
