@@ -247,7 +247,7 @@ androidComponents {
         val task = tasks.register<GenerateCallableSymbolsTask>("generate${name}CallableSymbols") {
             dependsOn("merge${name}NativeLibs")
             nativeLibs.set(layout.buildDirectory.dir("intermediates/merged_native_libs/${variant.name}/merge${name}NativeLibs/out/lib"))
-            nm.set(File(android.ndkDirectory, "toolchains/llvm/prebuilt/$hostTag/bin/llvm-nm"))
+            nm.set(sdkComponents.ndkDirectory.map { it.file("toolchains/llvm/prebuilt/$hostTag/bin/llvm-nm") })
         }
         variant.sources.assets?.addGeneratedSourceDirectory(task, GenerateCallableSymbolsTask::outputDir)
     }
