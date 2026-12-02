@@ -84,9 +84,12 @@ namespace SaveStates
 		{
 			// the running world is captured: every guest thread must be where a load can restart it
 			Capture,
-			// the running world is replaced: only IOSU must have nothing left to write into it
+			// the running world is replaced: only IOSU must have nothing left to write into it. The
+			// scope still waits up to kReplaceCaptureWaitMs for a world that could also be captured,
+			// so the load can keep the world it replaces to undo to
 			Replace,
 		};
+		static constexpr uint32 kReplaceCaptureWaitMs = 500;
 		explicit QuiesceScope(Purpose purpose, uint32 timeoutMs = kDefaultTimeoutMs);
 		~QuiesceScope();
 
