@@ -4,10 +4,12 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import dev.dfd.fractal.emulation.AgentGameHost
 import dev.dfd.fractal.emulation.captureSurface
 import dev.dfd.fractal.emulation.savestates.SaveStateActions
 import dev.dfd.fractal.emulation.savestates.SaveStateOutcome
+import dev.dfd.fractal.nativeinterface.NativeAgent
 import dev.dfd.fractal.nativeinterface.NativeEmulation
 import dev.dfd.fractal.nativeinterface.NativeSaveStates
 import kotlinx.coroutines.Dispatchers
@@ -54,8 +56,28 @@ class AgentGameProvider : AgentProvider() {
                 Reply.Data(png.toByteArray())
             }
 
+            "input" -> input(host, requireNotNull(uri.getQueryParameter("script")) { "parameter script is missing" })
+
             else -> refused("unknown command $command")
         }
+    }
+
+    /** 排进按帧输入，等游戏把它读完再返回。 */
+    private fun input(host: AgentGameHost, text: String): Reply {
+        if (host.isPaused) return refused("the game is paused and does not read the GamePad")
+        val parsed = AgentInputScript.parse(text)
+        val script = parsed.script ?: return refused(requireNotNull(parsed.error))
+        NativeAgent.queueInput(script.buttons, script.sticks, script.touches, script.frames)
+        val total = script.totalFrames
+        // 游戏最慢按每秒 MIN_FPS 帧读 GamePad 算，再加上读档、过场这类停顿
+        val deadline = SystemClock.uptimeMillis() + total * 1000 / MIN_FPS + INPUT_SLACK_MS
+        while (NativeAgent.pendingInputFrames() > 0 && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(POLL_MS)
+        val pending = NativeAgent.pendingInputFrames()
+        if (pending > 0) {
+            NativeAgent.clearInput()
+            return refused("the game read the GamePad for ${total - pending} of $total frames before the time ran out; the rest was dropped")
+        }
+        return ok { put("frames", total) }
     }
 
     private fun outcome(outcome: SaveStateOutcome): Reply =
@@ -78,5 +100,8 @@ class AgentGameProvider : AgentProvider() {
 
     private companion object {
         const val EXIT_DELAY_MS = 300L
+        const val MIN_FPS = 15
+        const val INPUT_SLACK_MS = 10_000L
+        const val POLL_MS = 16L
     }
 }

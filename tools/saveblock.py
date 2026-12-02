@@ -82,6 +82,7 @@ def main():
     for name in ("save", "load", "delete"):
         sub.add_parser(name).add_argument("slot", type=int)
     sub.add_parser("screenshot").add_argument("file")
+    sub.add_parser("input").add_argument("script")
     args = parser.parse_args()
 
     if args.command == "status":
@@ -94,6 +95,8 @@ def main():
         result = screenshot(args.file)
     elif args.command in ("save", "load", "delete"):
         result = call_game(args.command, slot=args.slot)
+    elif args.command == "input":
+        result = call_game("input", script=args.script)
     else:
         result = call_game(args.command)
 

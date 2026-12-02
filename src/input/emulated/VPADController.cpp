@@ -6,6 +6,7 @@
 #include "Cafe/HW/Latte/Core/Latte.h"
 #include "Cafe/CafeSystem.h"
 #include "Cafe/HW/Latte/Core/LattePerfLog.h"
+#include "input/AgentInput.h"
 
 enum ControllerVPADMapping2 : uint32
 {
@@ -163,6 +164,30 @@ void VPADController::VPADRead(VPADStatus_t& status, const BtnRepeat& repeat)
 		}
 	}
 
+	// SaveBlock: 命令通道的按帧输入，每次读 GamePad 前进一帧（input/AgentInput.h）
+	AgentInput::Step agent;
+	const bool agentActive = AgentInput::NextFrame(agent);
+	if (agentActive)
+	{
+		status.hold |= agent.hold;
+		if (agent.leftStick)
+		{
+			status.leftStick.x = agent.lx;
+			status.leftStick.y = agent.ly;
+			status.hold &= ~(VPAD_STICK_L_LEFT | VPAD_STICK_L_RIGHT | VPAD_STICK_L_UP | VPAD_STICK_L_DOWN);
+			if (agent.lx <= -kAxisThreshold) status.hold |= VPAD_STICK_L_LEFT; else if (agent.lx >= kAxisThreshold) status.hold |= VPAD_STICK_L_RIGHT;
+			if (agent.ly <= -kAxisThreshold) status.hold |= VPAD_STICK_L_DOWN; else if (agent.ly >= kAxisThreshold) status.hold |= VPAD_STICK_L_UP;
+		}
+		if (agent.rightStick)
+		{
+			status.rightStick.x = agent.rx;
+			status.rightStick.y = agent.ry;
+			status.hold &= ~(VPAD_STICK_R_LEFT | VPAD_STICK_R_RIGHT | VPAD_STICK_R_UP | VPAD_STICK_R_DOWN);
+			if (agent.rx <= -kAxisThreshold) status.hold |= VPAD_STICK_R_LEFT; else if (agent.rx >= kAxisThreshold) status.hold |= VPAD_STICK_R_RIGHT;
+			if (agent.ry <= -kAxisThreshold) status.hold |= VPAD_STICK_R_DOWN; else if (agent.ry >= kAxisThreshold) status.hold |= VPAD_STICK_R_UP;
+		}
+	}
+
 	// Fractal: perf/tuning.txt input_record=1 writes what the player pressed as an input script (input_rec.txt in the
 	// session folder), so a scene played once by hand can be replayed without anyone at the controls
 	static const bool s_record = PerfLog::Tunable("input_record", 0) != 0;
@@ -233,6 +258,16 @@ void VPADController::VPADRead(VPADStatus_t& status, const BtnRepeat& repeat)
 
 	// touch
 	update_touch(status);
+	if (agentActive && agent.touch)
+	{
+		// 和性能测试脚本的触屏一样换算到 GamePad 触屏的坐标
+		status.tpData.touch = kTpTouchOn;
+		status.tpData.validity = kTpValid;
+		status.tpData.x = (uint16)(agent.tx * 3883.0f + 92.0f);
+		status.tpData.y = (uint16)(4095.0f - agent.ty * 3694.0f - 254.0f);
+		status.tpProcessed1 = status.tpData;
+		status.tpProcessed2 = status.tpData;
+	}
 
 	// motion
 	status.dir.x = {1, 0, 0};

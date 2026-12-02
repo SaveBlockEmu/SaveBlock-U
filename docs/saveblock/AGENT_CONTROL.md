@@ -62,16 +62,16 @@ adb shell content read --uri 'content://io.github.saveblockemu.u.agent.game/save
 
 ### 按帧输入
 
-`input` 的脚本是一串用逗号隔开的步骤，每一步写“按住什么、多少帧”：
+`input` 的脚本是一串用空格隔开的步骤，每一步写“按住什么*多少帧”：
 
-```
-A*2,_*30,LRIGHT+B*60,TOUCH(0.5,0.5)*10
+```bash
+python3 tools/saveblock.py input 'A*2 _*30 LRIGHT+B*60 TOUCH(0.5,0.5)*10'
 ```
 
 - `_` 表示什么都不按。
-- 按键：`A B X Y L R ZL ZR PLUS MINUS UP DOWN LEFT RIGHT`，摇杆推到底：`LUP LDOWN LLEFT LRIGHT RUP RDOWN RLEFT RRIGHT`，摇杆任意位置：`LS(x,y)`、`RS(x,y)`（-1 到 1）。
+- 按键：`A B X Y L R ZL ZR PLUS MINUS UP DOWN LEFT RIGHT`，摇杆推到底：`LUP LDOWN LLEFT LRIGHT RUP RDOWN RLEFT RRIGHT`（`LUP+LRIGHT` 是斜方向），摇杆任意位置：`LS(x,y)`、`RS(x,y)`（-1 到 1）。
 - GamePad 触屏：`TOUCH(x,y)`，从屏幕左上角算，0 到 1。
 - 多个同时按用 `+` 连起来。
 - “一帧”是游戏读一次 GamePad：游戏每画一帧读一次，所以按帧数算的输入在快慢不同的设备上效果一样。
-- 命令等脚本执行完才返回，返回执行了多少帧。游戏暂停时不读 GamePad，脚本也不往下走。
+- 命令等脚本执行完才返回，返回执行了多少帧。游戏暂停时不读 GamePad，这时命令直接被拒绝。等待的时间按每秒 15 帧算再加 10 秒，到时没读完的部分丢掉，命令被拒绝并说明读了多少帧。
 - 脚本执行时，屏幕按键和实体手柄的输入照常叠加。
