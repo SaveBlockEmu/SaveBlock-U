@@ -1370,7 +1370,8 @@ namespace coreinit
 	{
 		static const uint64 kMaxUs = (uint64)PerfLog::Tunable("idle_wait_max_us", 100);
 		// paused from the menu: nothing of the game runs, so spinning would only keep a host core at 100%.
-		// 5 ms keeps alarms and system events going; resuming makes threads runnable, which ends the wait at once
+		// 5 ms keeps system events going (alarms wait: the guest clock is frozen while paused, see PPCTimer_setFrozen);
+		// resuming makes threads runnable, which ends the wait at once
 		if (s_activeThreadsSuspended.load(std::memory_order_relaxed))
 			return std::chrono::microseconds(5000);
 		uint64 soonest = OSHostAlarm_GetSoonestAlarmTick();
