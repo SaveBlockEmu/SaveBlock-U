@@ -21,6 +21,8 @@ data class OverlayPalette(
     val base: Int,
     /** Ring around pressed inputs and the stick direction marker. */
     val glow: Int,
+    /** Draw with [dev.dfd.fractal.common.settings.OverlayLook.FLAT]: solid fills, no shadow, sheen or glow. */
+    val flat: Boolean = false,
 ) {
     companion object {
         /** Translucent black and white, close to the look of older versions. */
@@ -140,8 +142,11 @@ class SkinColors {
         private set
     var sheen = 0
         private set
+    var flat = false
+        private set
 
     fun update(alpha: Int, palette: OverlayPalette = Colors.palette) {
+        flat = palette.flat
         val a = alpha.coerceIn(0, 255)
         val pressedAlpha = scaled(a, 1.5f, 80).coerceAtMost(245)
         body = withAlpha(palette.body, scaled(a, 0.8f))

@@ -17,6 +17,16 @@ enum class OverlayStyle {
     CUSTOM,
 }
 
+/** How the on-screen controls are drawn, on top of the colors of [OverlayStyle]. */
+@Serializable
+enum class OverlayLook {
+    /** Solid shapes and a thin outline, without shading. */
+    FLAT,
+
+    /** Gradients, a drop shadow, a sheen and a glow around pressed inputs. */
+    RAISED,
+}
+
 const val DEFAULT_OVERLAY_CUSTOM_COLOR: Int = 0xFF00C8FF.toInt()
 
 /** Colors offered for [OverlayStyle.CUSTOM]. */
