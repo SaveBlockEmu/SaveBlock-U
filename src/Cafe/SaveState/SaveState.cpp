@@ -230,7 +230,8 @@ namespace SaveStates
 	}
 
 	// The single bidirectional pass over every participating subsystem.
-	static void DoStateBody(StateStream& s)
+	// formatVersion：读档时是存档文件的格式版本，写的时候是 kStateFormatVersion
+	static void DoStateBody(StateStream& s, uint32 formatVersion)
 	{
 		MemoryDoState(s);
 		if (s.HasError())
@@ -278,7 +279,7 @@ namespace SaveStates
 			return;
 		// Host-side Latte state, notably the flip handshake counter the vsync handler
 		// needs in order to present anything at all after a restore.
-		Latte_DoState(s);
+		Latte_DoState(s, formatVersion);
 		if (s.HasError())
 			return;
 		s.DoMarker(kMarkerEND, "body-end");
@@ -385,7 +386,7 @@ namespace SaveStates
 			body.reserve(64 * 1024 * 1024);
 
 			StateStream stream = StateStream::MakeWriter(body);
-			DoStateBody(stream);
+			DoStateBody(stream, kStateFormatVersion);
 			if (stream.HasError())
 				return OperationResult::Fail(stream.GetError());
 		}
@@ -410,9 +411,9 @@ namespace SaveStates
 			return OperationResult::Fail("State file is truncated");
 		if (fileHeader.magic != kStateFileMagic)
 			return OperationResult::Fail("Not a Cemu save state file");
-		if (fileHeader.formatVersion != kStateFormatVersion)
-			return OperationResult::Fail(fmt::format("State was made by a build of the emulator with another state format ({}, this build uses {})",
-													 fileHeader.formatVersion, kStateFormatVersion));
+		if (fileHeader.formatVersion < kOldestReadableStateFormatVersion || fileHeader.formatVersion > kStateFormatVersion)
+			return OperationResult::Fail(fmt::format("State was made by a build of the emulator with another state format ({}, this build reads {} to {})",
+													 fileHeader.formatVersion, kOldestReadableStateFormatVersion, kStateFormatVersion));
 
 		std::vector<uint8> headBuffer(fileHeader.headSize);
 		if (fileHeader.headSize > 0)
@@ -464,7 +465,7 @@ namespace SaveStates
 		return info;
 	}
 
-	static OperationResult ApplyStateBody(std::vector<uint8>& body);
+	static OperationResult ApplyStateBody(std::vector<uint8>& body, uint32 formatVersion);
 
 	OperationResult LoadFromFile(const fs::path& path)
 	{
@@ -495,7 +496,7 @@ namespace SaveStates
 		if (decompressedSize != body.size())
 			return OperationResult::Fail("State body size mismatch");
 
-		return ApplyStateBody(body);
+		return ApplyStateBody(body, fileHeader.formatVersion);
 	}
 
 	// The session as it was immediately before the most recent load.
@@ -523,7 +524,7 @@ namespace SaveStates
 	// The world is stopped either way, so the extra cost is one capture into memory instead
 	// of a second stop-the-world -- and taking it here is also the only way to be sure the
 	// snapshot describes exactly the world this load is about to replace.
-	static OperationResult ApplyStateBody(std::vector<uint8>& body)
+	static OperationResult ApplyStateBody(std::vector<uint8>& body, uint32 formatVersion)
 	{
 		{
 			RunWhilePaused runWhilePaused;
@@ -541,7 +542,7 @@ namespace SaveStates
 			{
 				undoBody.reserve(64 * 1024 * 1024);
 				StateStream undoStream = StateStream::MakeWriter(undoBody);
-				DoStateBody(undoStream);
+				DoStateBody(undoStream, kStateFormatVersion);
 				undoCaptured = !undoStream.HasError();
 				if (!undoCaptured)
 					cemuLog_log(LogType::Force, "Save state: could not capture undo snapshot: {}", undoStream.GetError());
@@ -550,7 +551,7 @@ namespace SaveStates
 				cemuLog_log(LogType::Force, "Save state: no undo snapshot, the running game is not at a point it could be captured from");
 
 			StateStream stream = StateStream::MakeReader(body);
-			DoStateBody(stream);
+			DoStateBody(stream, formatVersion);
 			if (stream.HasError())
 			{
 				// Guest memory is partially overwritten at this point. The snapshot taken
@@ -617,6 +618,6 @@ namespace SaveStates
 		}
 		std::vector<uint8> body;
 		body.swap(s_undoBody);
-		return ApplyStateBody(body);
+		return ApplyStateBody(body, kStateFormatVersion);
 	}
 } // namespace SaveStates
