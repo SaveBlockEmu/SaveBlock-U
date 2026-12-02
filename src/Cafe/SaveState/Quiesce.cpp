@@ -8,6 +8,7 @@
 
 #include <chrono>
 #include <condition_variable>
+#include <map>
 #include <mutex>
 #include <thread>
 
@@ -223,8 +224,13 @@ namespace SaveStates
 		// run until it is past that.
 		const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
 		std::string notReadyReason;
+		std::string notReadyPosition;
+		// how often each reason kept the world from being captured, for the log when it gives up
+		std::map<std::string, uint32> notReadyCounts;
+		uint32 attempts = 0;
 		while (true)
 		{
+			attempts++;
 			if (!ParkAllCores(coreCount, deadline))
 			{
 				// Abort rather than deadlock. A title spinning with interrupts disabled can
@@ -237,16 +243,23 @@ namespace SaveStates
 			const bool ipcIdle = coreinit::IPCDriver_IsIdle();
 			if (ipcIdle)
 			{
-				m_threadsRestartable = coreinit::__OSAreThreadsAtRestartableState(notReadyReason);
+				m_threadsRestartable = coreinit::__OSAreThreadsAtRestartableState(notReadyReason, notReadyPosition);
 				if (m_threadsRestartable || purpose == Purpose::Replace)
 					break;
 			}
 			if (!ipcIdle)
+			{
 				notReadyReason = "IOSU requests pending: " + coreinit::IPCDriver_DescribeInFlight();
+				notReadyPosition.clear();
+			}
+			notReadyCounts[notReadyReason]++;
 			ReleaseAndWaitForCores();
 			if (std::chrono::steady_clock::now() >= deadline)
 			{
-				cemuLog_log(LogType::Force, "Save state: the game did not reach a point a state can be taken from within {}ms: {}", timeoutMs, notReadyReason);
+				cemuLog_log(LogType::Force, "Save state: the game did not reach a point a state can be taken from within {}ms ({} attempts): {} [{}]",
+							timeoutMs, attempts, notReadyReason, notReadyPosition);
+				for (const auto& [countedReason, count] : notReadyCounts)
+					cemuLog_log(LogType::Force, "Save state:   {}x {}", count, countedReason);
 				s_scopeActive.store(false);
 				m_status = ipcIdle ? QuiesceStatus::ThreadsBusy : QuiesceStatus::IpcBusy;
 				return;
