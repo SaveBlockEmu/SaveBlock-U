@@ -40,36 +40,37 @@ GLYPH_ROWS = [
 ]
 
 # 每个应用的主机小图，组织标志没有。深色屏幕上写 5 像素高的白字：
-#   Wii U 手柄（14×9）：白色宽机身，屏幕四周一圈深色边框，屏幕左右各两个摇杆和按键的点，屏幕上写"U"
-#   Switch（16×7）：左蓝右红两个手柄夹着黑色屏幕，屏幕上写"NX"，字和手柄之间留 1 格屏幕
+#   两台都是 14×7 格，字 3 像素高，小图矮一些，少压住方块
+#   Wii U 手柄：白色宽机身，屏幕四周一圈深色边框，屏幕左右各两个摇杆和按键的点，屏幕上写"U"
+#   Switch：左蓝右红两个手柄夹着黑色屏幕，屏幕上写"NX"，字的四周都留 1 格黑屏幕
 # w 白色机身，s Wii U 屏幕，n Switch 屏幕，k 摇杆和按键，f 屏幕边框，b 蓝手柄，r 红手柄，t 是字
 LETTERS = {
-    "U": ["X..X", "X..X", "X..X", "X..X", ".XX."],
-    "N": ["X..X", "XX.X", "X.XX", "X..X", "X..X"],
-    "X": ["X...X", ".X.X.", "..X..", ".X.X.", "X...X"],
+    "U": ["X..X", "X..X", ".XX."],
+    "N": ["XX.X", "X.XX", "X..X"],
+    "X": ["X.X", ".X.", "X.X"],
 }
 
 
 def screen_text(text, ink, paper):
     # 一行一行拼出屏幕上的字，字母之间隔 1 格
-    return [paper.join(LETTERS[ch][i] for ch in text).replace("X", ink).replace(".", paper) for i in range(5)]
+    return [paper.join(LETTERS[ch][i] for ch in text).replace("X", ink).replace(".", paper) for i in range(3)]
 
 
 def wii_u_gamepad():
     # 屏幕四周都有深色边框，白字才不会和白色机身连在一起
     rows = [".wwwwwwwwwwww.", "wwwffffffffwww"]
     for i, text in enumerate(screen_text("U", "t", "s")):
-        side = "wkw" if i in (1, 3) else "www"
+        side = "wkw" if i in (0, 2) else "www"
         rows.append(side + "fs" + text + "sf" + side[::-1])
     rows += ["wwwffffffffwww", ".wwwwwwwwwwww."]
     return rows
 
 
 def switch():
-    rows = [".bnnnnnnnnnnnnr."]
+    rows = [".bnnnnnnnnnnr.", "bbnnnnnnnnnnrr"]
     for text in screen_text("NX", "t", "n"):
         rows.append("bbn" + text + "nrr")
-    rows.append(".bnnnnnnnnnnnnr.")
+    rows += ["bbnnnnnnnnnnrr", ".bnnnnnnnnnnr."]
     return rows
 
 

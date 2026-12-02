@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/saveblock/saveblock-u.png" alt="SaveBlock U icon" width="128" height="128"></p>
+
 # SaveBlock U
 
 **SaveBlock U is an unofficial save states build of [Fractal](https://github.com/dfdx047/Fractal), the Wii U emulator
