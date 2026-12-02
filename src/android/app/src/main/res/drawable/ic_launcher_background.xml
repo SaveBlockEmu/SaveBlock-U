@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fractal: Sierpinski triangle, 3 levels. MPL-2.0, Copyright (c) 2026 DFD -->
+<!-- SaveBlock U icon background, the deep indigo of docs/saveblock/make_logo.py -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#100F16" />
+    <solid android:color="#24215A" />
 </shape>

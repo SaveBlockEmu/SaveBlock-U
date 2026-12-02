@@ -57,6 +57,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import dev.dfd.fractal.common.ui.fractal.SaveBlockMark
+import dev.dfd.fractal.common.ui.fractal.SaveBlockWordmark
 import dev.dfd.fractal.common.ui.theme.FractalPalette
 import dev.dfd.fractal.common.ui.theme.FractalTheme
 import dev.dfd.fractal.common.ui.theme.FractalThemeId
@@ -76,7 +78,7 @@ private const val SETUP_MS = 3000
 fun introAnimationsDisabled(): Boolean = !ValueAnimator.areAnimatorsEnabled()
 
 /**
- * Polygons assembling into the Sierpinski mark and the FRACTAL wordmark, drawn in the current theme.
+ * 标志的像素格飞到各自的位置拼成 SaveBlock 方块，然后出现应用名字，按当前主题的风格画。
  * Skips on touch, on any key (consumed by [introKeyFilter]) or back.
  */
 @Composable
@@ -161,27 +163,19 @@ fun introKeyFilter(playing: () -> Boolean, skip: () -> Unit): (androidx.compose.
 
 // region geometry
 
-private const val H = 0.8660254f
+// 标志是正方形：高和宽的比
+private const val H = 1f
 
-/** One of the 27 triangles of the 3-level mark, in a unit box (width 1, height [H]). */
-private class Facet(val a: Offset, val b: Offset, val c: Offset, val index: Int) {
-    val centroid = Offset((a.x + b.x + c.x) / 3f, (a.y + b.y + c.y) / 3f)
+/** 标志的一格像素，在边长 1 的方框里；[index] 按从上到下、从左到右的顺序。 */
+private class Facet(val corners: List<Offset>, val index: Int, val color: Color) {
+    val centroid = Offset(corners.sumOf { it.x.toDouble() }.toFloat() / corners.size, corners.sumOf { it.y.toDouble() }.toFloat() / corners.size)
 }
 
-private val Facets: List<Facet> = buildList {
-    fun tri(a: Offset, b: Offset, c: Offset, depth: Int) {
-        if (depth == 0) {
-            add(Facet(a, b, c, size))
-            return
-        }
-        val ab = (a + b) / 2f
-        val bc = (b + c) / 2f
-        val ca = (c + a) / 2f
-        tri(a, ab, ca, depth - 1)
-        tri(ab, b, bc, depth - 1)
-        tri(ca, bc, c, depth - 1)
-    }
-    tri(Offset(0.5f, 0f), Offset(1f, H), Offset(0f, H), 3)
+private val Facets: List<Facet> = SaveBlockMark.cells.mapIndexed { i, cell ->
+    val unit = 1f / SaveBlockMark.size
+    val x0 = cell.x * unit
+    val y0 = cell.y * unit
+    Facet(listOf(Offset(x0, y0), Offset(x0 + unit, y0), Offset(x0 + unit, y0 + unit), Offset(x0, y0 + unit)), i, cell.color)
 }
 
 /** Deterministic start state of each facet. */
@@ -194,7 +188,7 @@ private val Scatters: List<Scatter> = Facets.map { f ->
         distance = 0.8f + r.nextFloat() * 1.2f,
         rotation = r.nextFloat() * 360f - 180f,
         scale = 0.3f + r.nextFloat() * 1.4f,
-        delay = (f.index / 27f) * 0.7f + r.nextFloat() * 0.3f,
+        delay = (f.index.toFloat() / Facets.size) * 0.7f + r.nextFloat() * 0.3f,
     )
 }
 
@@ -231,10 +225,11 @@ private fun facetPath(
         return center + Offset(d.x * c - d.y * sn, d.x * sn + d.y * c)
     }
     return Path().apply {
-        val a = place(f.a)
-        val b = place(f.b)
-        val cc = place(f.c)
-        moveTo(a.x, a.y); lineTo(b.x, b.y); lineTo(cc.x, cc.y); close()
+        f.corners.forEachIndexed { i, corner ->
+            val p = place(corner)
+            if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
+        }
+        close()
     }
 }
 
@@ -256,7 +251,7 @@ private fun DrawScope.drawMark(theme: FractalThemeId, scheme: ColorScheme, t: Fl
             if (p <= 0f) return@forEach
             val dir = if (f.index % 2 == 0) Offset(-1f, -1f) else Offset(1f, 1f)
             val home = origin + f.centroid * side
-            drawPath(facetPath(f, side, origin, p, home + dir * (0.5f * side * spread), 0f, 1f), FractalPalette.Magenta)
+            drawPath(facetPath(f, side, origin, p, home + dir * (0.5f * side * spread), 0f, 1f), f.color)
         }
 
         FractalThemeId.LIQUID_GLASS -> {
@@ -278,8 +273,9 @@ private fun DrawScope.drawMark(theme: FractalThemeId, scheme: ColorScheme, t: Fl
                 if (e <= 0f) return@forEach
                 val path = facetPath(f, side, origin, e, scatteredFrom(f, side, origin, spread), sc.rotation, sc.scale)
                 drawPath(path, glass, alpha = e)
-                if (settle > 0f) drawPath(path, FractalPalette.Magenta, alpha = settle * 0.9f)
-                drawPath(path, Color.White.copy(alpha = 0.55f * e), style = Stroke(width = 1.2.dp.toPx()))
+                if (settle > 0f) drawPath(path, f.color, alpha = settle)
+                // 玻璃的亮边在像素归位后淡出，最后只剩标志本身
+                drawPath(path, Color.White.copy(alpha = 0.55f * e * (1f - settle)), style = Stroke(width = 1.dp.toPx()))
             }
         }
 
@@ -288,24 +284,22 @@ private fun DrawScope.drawMark(theme: FractalThemeId, scheme: ColorScheme, t: Fl
             val p = FastOutSlowInEasing.transform(facetProgress(t, f.index) * 0.6f + segment(t, 0f, 0.62f) * 0.4f)
             val home = origin + f.centroid * side
             val from = home + Offset(cos(Scatters[f.index].angle), sin(Scatters[f.index].angle)) * (0.25f * side * spread)
-            drawPath(facetPath(f, side, origin, p, from, 0f, 2.2f), FractalPalette.Magenta, alpha = p)
+            drawPath(facetPath(f, side, origin, p, from, 0f, 2.2f), f.color, alpha = p)
         }
 
         FractalThemeId.MATERIAL_YOU -> {
             val tones = listOf(scheme.primary, scheme.secondary, scheme.tertiary, scheme.primaryContainer)
             val unify = segment(t, 0.62f, 0.8f)
-            val round = Stroke(width = side * 0.025f, join = StrokeJoin.Round)
             Facets.forEach { f ->
-                // tonal shapes bloom in place with a springy overshoot
+                // tonal shapes bloom in place with a springy overshoot, then take the mark's own colors
                 val p = facetProgress(t, f.index)
                 if (p <= 0f) return@forEach
                 val e = Overshoot.transform(p)
                 val home = origin + f.centroid * side
-                val color = lerp(tones[f.index % tones.size], scheme.primary, unify)
+                val color = lerp(tones[f.index % tones.size], f.color, unify)
                 // progress 0 keeps the facet at "from" (its home) with the given rotation and scale
                 val path = facetPath(f, side, origin, 0f, home, -25f * (1f - e), e.coerceAtLeast(0f))
                 drawPath(path, color, style = Fill)
-                drawPath(path, color, style = round)
             }
         }
 
@@ -315,16 +309,16 @@ private fun DrawScope.drawMark(theme: FractalThemeId, scheme: ColorScheme, t: Fl
                 start = origin,
                 end = origin + Offset(side, side * H),
             )
+            val settle = segment(t, 0.6f, 0.82f)
             Facets.forEach { f ->
-                // neon outlines dropping in from above
+                // neon outlines dropping in from above, lit up in the mark's own colors once in place
                 val e = FastOutSlowInEasing.transform(facetProgress(t, f.index))
                 if (e <= 0f) return@forEach
                 val home = origin + f.centroid * side
                 val path = facetPath(f, side, origin, e, home - Offset(0f, side * 1.4f * spread), 0f, 1f)
-                drawPath(path, neon, alpha = 0.12f * e, style = Stroke(width = 9.dp.toPx(), join = StrokeJoin.Round))
-                drawPath(path, neon, alpha = 0.30f * e, style = Stroke(width = 4.dp.toPx(), join = StrokeJoin.Round))
-                drawPath(path, neon, alpha = e, style = Stroke(width = 1.5.dp.toPx(), join = StrokeJoin.Round))
-                drawPath(path, neon, alpha = 0.18f * e)
+                drawPath(path, neon, alpha = 0.30f * e * (1f - settle), style = Stroke(width = 3.dp.toPx(), join = StrokeJoin.Round))
+                drawPath(path, neon, alpha = e * (1f - settle), style = Stroke(width = 1.dp.toPx(), join = StrokeJoin.Round))
+                drawPath(path, lerp(FractalPalette.Magenta, f.color, settle), alpha = 0.18f * e + 0.82f * settle)
             }
         }
     }
@@ -432,7 +426,7 @@ private fun Wordmark(theme: FractalThemeId, scheme: ColorScheme, t: Float) {
     val base = WordmarkStyle.copy(fontSize = 30.sp)
     when (theme) {
         FractalThemeId.SOLID -> Text(
-            "FRACTAL",
+            SaveBlockWordmark,
             style = base,
             color = FractalPalette.Text,
             modifier = Modifier.drawWithContent {
@@ -446,14 +440,14 @@ private fun Wordmark(theme: FractalThemeId, scheme: ColorScheme, t: Float) {
         )
 
         FractalThemeId.LIQUID_GLASS -> Text(
-            "FRACTAL",
+            SaveBlockWordmark,
             style = base.copy(letterSpacing = (0.9f - 0.55f * FastOutSlowInEasing.transform(reveal)).em),
             color = Color.White,
             modifier = Modifier.graphicsLayer { alpha = reveal },
         )
 
         FractalThemeId.BLUR -> Text(
-            "FRACTAL",
+            SaveBlockWordmark,
             style = base,
             color = FractalPalette.Text,
             modifier = Modifier
@@ -462,7 +456,7 @@ private fun Wordmark(theme: FractalThemeId, scheme: ColorScheme, t: Float) {
         )
 
         FractalThemeId.MATERIAL_YOU -> Text(
-            "FRACTAL",
+            SaveBlockWordmark,
             style = base,
             color = scheme.onBackground,
             modifier = Modifier.graphicsLayer {
@@ -472,7 +466,7 @@ private fun Wordmark(theme: FractalThemeId, scheme: ColorScheme, t: Float) {
         )
 
         FractalThemeId.SYNTHWAVE -> Text(
-            "FRACTAL",
+            SaveBlockWordmark,
             style = base.merge(
                 TextStyle(
                     brush = Brush.horizontalGradient(listOf(FractalPalette.Magenta, FractalPalette.Purple, FractalPalette.Cyan)),

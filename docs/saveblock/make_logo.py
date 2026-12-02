@@ -83,14 +83,19 @@ def hex_color(h):
     return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def draw(name):
+def grid(name, with_console=True):
+    # 返回 32×32 的颜色表和每格属于哪一层："disc" 背后的圆，"block" 方块（含轮廓和图案），
+    # "console" 主机小图（含描边）；不在表里的格子是底色。with_console 为 False 时不画主机小图
     depth, front, inner, shine = BLOCK_COLORS[name]
-    console = CONSOLES.get(name)
+    console = CONSOLES.get(name) if with_console else None
     px = [[BG] * N for _ in range(N)]
+    layer = {}
+    current = ["disc"]
 
     def put(x, y, c):
         if 0 <= x < N and 0 <= y < N:
             px[y][x] = c
+            layer[(x, y)] = current[0]
 
     def rect(x0, y0, x1, y1, c, cut=False):
         # cut 时去掉四个角上的像素，方块的角就是圆的
@@ -118,6 +123,7 @@ def draw(name):
         for x in range(N):
             if (x + 0.5 - 16) ** 2 + (y + 0.5 - 16) ** 2 <= 14.6 ** 2:
                 put(x, y, DISC)
+    current[0] = "block"
     rect(8, 7, 27, 26, depth, cut=True)
     rect(6, 5, 25, 24, front, cut=True)
     rect(8, 7, 23, 22, inner)
@@ -132,6 +138,7 @@ def draw(name):
 
     if console:
         # 右下角的主机小图，离边 1 格。先把它周围一圈（含斜角）涂成描边色，再画小图
+        current[0] = "console"
         x0, y0 = N - 1 - len(console[0]), N - 1 - len(console)
         cells = {(x0 + dx, y0 + dy): CONSOLE_COLORS[ch]
                  for dy, row in enumerate(console) for dx, ch in enumerate(row) if ch != "."}
@@ -142,7 +149,11 @@ def draw(name):
                         put(nx, ny, EDGE)
         for (cx, cy), c in cells.items():
             put(cx, cy, c)
+    return px, layer
 
+
+def draw(name):
+    px, _ = grid(name)
     img = Image.new("RGB", (N, N))
     for y in range(N):
         for x in range(N):

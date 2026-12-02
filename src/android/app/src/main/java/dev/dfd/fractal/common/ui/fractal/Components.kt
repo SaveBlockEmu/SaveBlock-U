@@ -39,7 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -214,28 +213,14 @@ fun StatusChip(text: String, modifier: Modifier = Modifier, icon: ImageVector? =
     }
 }
 
-/** Three level Sierpinski triangle in a solid color, the app's mark. */
+/** 应用的标志（SaveBlock U 的像素方块）。[color] 为 null 时用标志本来的颜色，否则画成这个颜色的单色剪影。 */
 @Composable
-fun SierpinskiMark(modifier: Modifier = Modifier, color: Color = FractalTheme.colors.accent) {
+fun SierpinskiMark(modifier: Modifier = Modifier, color: Color? = null) {
     Canvas(modifier) {
-        val h = size.minDimension * 0.866f
-        val side = size.minDimension
-        val top = Offset(size.width / 2f, (size.height - h) / 2f)
-        val path = Path()
-        fun tri(a: Offset, b: Offset, c: Offset, depth: Int) {
-            if (depth == 0) {
-                path.moveTo(a.x, a.y); path.lineTo(b.x, b.y); path.lineTo(c.x, c.y); path.close()
-                return
-            }
-            val ab = (a + b) / 2f
-            val bc = (b + c) / 2f
-            val ca = (c + a) / 2f
-            tri(a, ab, ca, depth - 1)
-            tri(ab, b, bc, depth - 1)
-            tri(ca, bc, c, depth - 1)
-        }
-        tri(top, Offset(top.x + side / 2f, top.y + h), Offset(top.x - side / 2f, top.y + h), 3)
-        drawPath(path, color)
+        val cell = size.minDimension / SaveBlockMark.size
+        val side = cell * SaveBlockMark.size
+        val topLeft = Offset((size.width - side) / 2f, (size.height - side) / 2f)
+        with(SaveBlockMark) { drawMark(topLeft, cell, color) }
     }
 }
 
@@ -244,6 +229,6 @@ fun FractalWordmark(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         SierpinskiMark(Modifier.size(26.dp))
         Spacer(Modifier.width(12.dp))
-        Text("FRACTAL", style = WordmarkStyle, color = FractalTheme.colors.text)
+        Text(SaveBlockWordmark, style = WordmarkStyle, color = FractalTheme.colors.text)
     }
 }
