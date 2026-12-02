@@ -229,6 +229,8 @@ uint64 PPCTimer_tscToMicroseconds(uint64 us);
 uint64 PPCTimer_getRawTsc();
 
 void PPCTimer_start();
+// 冻结时游戏时钟不前进；解冻后从冻结时的值接着走，冻结的时长不算进游戏时间
+void PPCTimer_setFrozen(bool frozen);
 
 namespace SaveStates
 {

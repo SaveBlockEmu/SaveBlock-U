@@ -848,6 +848,7 @@ namespace CafeSystem
 
 		sTitlePaused = true;
 
+		PPCTimer_setFrozen(true);
 		coreinit::SuspendActiveThreads();
 	}
 
@@ -860,6 +861,7 @@ namespace CafeSystem
 
 		sTitlePaused = false;
 
+		PPCTimer_setFrozen(false);
 		coreinit::ResumeActiveThreads();
 	}
 
