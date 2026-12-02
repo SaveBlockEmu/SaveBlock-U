@@ -39,10 +39,10 @@ GLYPH_ROWS = [
     ".....gggg....",
 ]
 
-# 每个应用的主机小图，组织标志没有。屏幕上写 5 像素高的字，字用那台主机标志的颜色：
-#   Wii U 手柄（14×7）：白色宽机身，深色边框和屏幕，屏幕左右各两个摇杆和按键的点，屏幕上写浅蓝的"U"
-#   Switch（16×7）：左蓝右红两个手柄夹着黑色屏幕，屏幕上写红色的"NX"，字和手柄之间留 1 格屏幕
-# w 白色机身，s Wii U 屏幕，n Switch 屏幕，k 摇杆和按键，f 屏幕边框，b 蓝手柄，r 红手柄，u 和 x 是字
+# 每个应用的主机小图，组织标志没有。深色屏幕上写 5 像素高的白字：
+#   Wii U 手柄（14×9）：白色宽机身，屏幕四周一圈深色边框，屏幕左右各两个摇杆和按键的点，屏幕上写"U"
+#   Switch（16×7）：左蓝右红两个手柄夹着黑色屏幕，屏幕上写"NX"，字和手柄之间留 1 格屏幕
+# w 白色机身，s Wii U 屏幕，n Switch 屏幕，k 摇杆和按键，f 屏幕边框，b 蓝手柄，r 红手柄，t 是字
 LETTERS = {
     "U": ["X..X", "X..X", "X..X", "X..X", ".XX."],
     "N": ["X..X", "XX.X", "X.XX", "X..X", "X..X"],
@@ -56,17 +56,18 @@ def screen_text(text, ink, paper):
 
 
 def wii_u_gamepad():
-    rows = [".wwwwwwwwwwww."]
-    for i, text in enumerate(screen_text("U", "u", "s")):
+    # 屏幕四周都有深色边框，白字才不会和白色机身连在一起
+    rows = [".wwwwwwwwwwww.", "wwwffffffffwww"]
+    for i, text in enumerate(screen_text("U", "t", "s")):
         side = "wkw" if i in (1, 3) else "www"
         rows.append(side + "fs" + text + "sf" + side[::-1])
-    rows.append(".wwwwwwwwwwww.")
+    rows += ["wwwffffffffwww", ".wwwwwwwwwwww."]
     return rows
 
 
 def switch():
     rows = [".bnnnnnnnnnnnnr."]
-    for text in screen_text("NX", "x", "n"):
+    for text in screen_text("NX", "t", "n"):
         rows.append("bbn" + text + "nrr")
     rows.append(".bnnnnnnnnnnnnr.")
     return rows
@@ -74,7 +75,7 @@ def switch():
 
 CONSOLES = {"u": wii_u_gamepad(), "nx": switch()}
 CONSOLE_COLORS = {"w": "#F4F4F4", "s": "#1B2A3A", "n": "#1E1E24", "k": "#3A3A40", "f": "#2E2E33",
-                  "b": "#18B4E8", "r": "#FF4554", "u": "#3FC1F0", "x": "#FF3B4A"}
+                  "b": "#18B4E8", "r": "#FF4554", "t": "#FFFFFF"}
 
 
 def hex_color(h):
