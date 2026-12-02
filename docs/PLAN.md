@@ -109,6 +109,6 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
 
 
 - **连接手机的方法**：手机锁屏时会关掉无线调试，Wi-Fi 也不稳定。建议：
-  - Mac 通过局域网 SSH 连到手机的 Termux（已经能连），在 Termux 里执行 `settings put global adb_wifi_enabled 1` 打开无线调试，再找出端口用 adb 连上。Termux 的安装包里申请了修改系统安全设置的权限（WRITE_SECURE_SETTINGS），现在没有授予；用 adb 执行一次 `pm grant com.termux android.permission.WRITE_SECURE_SETTINGS` 就授予了，手机重启后仍然有效。这一步还没在手机上试过。
+  - 做一个只有一个功能的小应用：收到 Termux 发来的请求，就把系统设置里的无线调试开关（`adb_wifi_enabled`）打开。它持有修改系统安全设置的权限（WRITE_SECURE_SETTINGS），用 adb 授予一次，手机重启后仍然有效；用自己的签名密钥，在 GitHub Actions 上编译。Mac 通过局域网 SSH 连到手机的 Termux（已经能连），让它通知这个小应用，再找出端口用 adb 连上。Termux 里的 `settings` 命令不能用：它走系统的命令接口，还要求查询和切换手机用户的权限，普通应用拿不到（2026-12-02 在手机上试过，授予 Termux 的权限已收回）。锁屏时无线调试会被关掉，锁屏状态下打开以后能不能保持住，还没试过。
   - 在 Termux 里以"用户态"模式运行 Tailscale，这样手机只有流量时 Mac 也能连上。它不占安卓的 VPN 位置，不会和 Clash 冲突。这一步还没在手机上验证过。
-  - 等这一条的原因：授予这个权限是修改手机的安全设置，授予后，Termux 和在 Termux 里运行的任何程序都能改系统的安全设置，要用户同意。Tailscale 要用户注册账号，并在 Mac 上装 Tailscale。
+  - 等这一条的原因：新做一个应用、给它修改系统安全设置的权限，要用户同意。Tailscale 要用户注册账号，并在 Mac 上装 Tailscale。
