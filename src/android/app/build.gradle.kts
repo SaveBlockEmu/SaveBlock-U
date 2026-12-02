@@ -228,15 +228,20 @@ abstract class GenerateCallableSymbolsTask : DefaultTask() {
             .start()
         val lines = process.inputStream.bufferedReader().readLines()
         check(process.waitFor() == 0) { "llvm-nm failed on $library" }
-        // "<地址> <类型> <符号>"：只要代码段里的函数（t、T），符号里带 PPCInterpreter_t
+        // "<地址> <类型> <符号>"：只要代码段里的函数，符号里带 PPCInterpreter_t。
+        // 类型 t、T 是普通函数，w、W 是弱符号（类里定义的成员函数、模板实例常是这种）
         val table = lines.map { it.split(' ', limit = 3) }
-            .filter { it.size == 3 && (it[1] == "t" || it[1] == "T") && it[2].contains("PPCInterpreter_t") }
+            .filter { it.size == 3 && it[1] in CODE_SYMBOL_TYPES && it[2].contains("PPCInterpreter_t") }
             .distinctBy { it[0] }
             .joinToString("") { "${it[0].trimStart('0').ifEmpty { "0" }} ${it[2]}\n" }
         check(table.isNotEmpty()) { "no callable symbols in $library; was it stripped?" }
         val out = outputDir.get().asFile
         out.mkdirs()
         out.resolve("callable_symbols.txt").writeText(table)
+    }
+
+    private companion object {
+        val CODE_SYMBOL_TYPES = setOf("t", "T", "w", "W")
     }
 }
 
