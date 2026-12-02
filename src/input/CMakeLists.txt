@@ -26,6 +26,8 @@ add_library(CemuInput
 	emulated/WPADController.cpp
 	emulated/WPADController.h
 	emulated/WiimoteController.h
+	AgentInput.cpp
+	AgentInput.h
 	emulated/VPADController.cpp
 	emulated/WiimoteController.cpp
 	emulated/VPADController.h
