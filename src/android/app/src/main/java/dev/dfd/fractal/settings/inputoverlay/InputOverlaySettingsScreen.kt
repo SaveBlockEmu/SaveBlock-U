@@ -1,5 +1,8 @@
 package dev.dfd.fractal.settings.inputoverlay
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.MaterialTheme
@@ -10,6 +13,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -45,8 +49,14 @@ import dev.dfd.fractal.emulation.inputoverlay.ui.OverlayToggleRow
 import dev.dfd.fractal.emulation.inputoverlay.ui.ProfileList
 import dev.dfd.fractal.emulation.inputoverlay.ui.displayName
 import dev.dfd.fractal.nativeinterface.NativeInput
+import kotlinx.coroutines.launch
 
 private val ControllerIndexChoices = (0..<NativeInput.MAX_CONTROLLERS).toList()
+
+private const val LAYOUT_FILE_NAME = "saveblock-u-controls.json"
+
+// 有些文件管理器给 .json 报的是 text/plain 或 application/octet-stream
+private val LayoutFileMimeTypes = arrayOf("application/json", "text/plain", "application/octet-stream")
 
 /** Order of the visibility switches. */
 private val VisibleInputsOrder = listOf(
@@ -89,6 +99,25 @@ fun InputOverlaySettingsScreen(
     var macroEditing by remember { mutableStateOf<MacroEditing?>(null) }
     var shortcutEditing by remember { mutableStateOf<OverlayShortcut?>(null) }
     var creatingShortcut by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            viewModel.exportLayout(context.contentResolver, uri)
+            Toast.makeText(context, tr("Layout file saved"), Toast.LENGTH_SHORT).show()
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val message = if (viewModel.importLayout(context.contentResolver, uri)) {
+                tr("Layout file loaded")
+            } else {
+                tr("This file is not an on-screen controls layout file")
+            }
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     // follow the type of the controller the overlay drives
     LaunchedEffect(overlaySettings.controllerIndex) {
@@ -140,6 +169,15 @@ fun InputOverlaySettingsScreen(
             onRename = { profile, name -> viewModel.update { it.renameProfile(profile.id, name) } },
             onDelete = { profile -> viewModel.update { it.deleteProfile(layoutType, profile.id) } },
         )
+
+        SectionTitle(tr("Layout file"))
+        Text(
+            tr("Save every on-screen control setting to a file, with all profiles, macros, shortcuts and the look, or replace them with the ones in a file. The file is JSON and can be edited by hand."),
+            style = MaterialTheme.typography.bodySmall,
+            color = FractalTheme.colors.textSecondary,
+        )
+        FractalButton(tr("Export layout file"), onClick = { exportLauncher.launch(LAYOUT_FILE_NAME) }, icon = FractalIcons.Share)
+        FractalButton(tr("Import layout file"), onClick = { importLauncher.launch(LayoutFileMimeTypes) }, icon = FractalIcons.Download)
 
         val activeProfile = overlaySettings.activeProfile(layoutType)
         SectionTitle(tr("Macros"))

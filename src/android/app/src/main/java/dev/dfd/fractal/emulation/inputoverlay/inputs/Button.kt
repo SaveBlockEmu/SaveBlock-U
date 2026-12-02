@@ -239,7 +239,7 @@ class Button(
         pressedShader = LinearGradient(
             0f, bounds.top, 0f, bounds.bottom, colors.bodyPressedTop, colors.bodyPressed, Shader.TileMode.CLAMP,
         )
-        stroke.strokeWidth = rimWidth
+        stroke.strokeWidth = if (colors.flat) rimWidth * FLAT_RIM else rimWidth
         glowPaint.strokeWidth = rimWidth * 2.2f
         glowPaint.color = colors.glow
         sheenPaint.strokeWidth = max(1f * density, size * 0.05f)
@@ -322,6 +322,20 @@ class Button(
 
     override fun draw(canvas: Canvas) {
         val pressed = state
+        if (colors.flat) {
+            // one solid color for the body, a thin outline, no halo, shadow or sheen
+            canvas.save()
+            if (pressed) canvas.scale(PRESS_SCALE, PRESS_SCALE, centerX, centerY)
+            fill.shader = null
+            fill.color = if (pressed) colors.bodyPressed else colors.body
+            drawShape(canvas, fill)
+            stroke.color = if (pressed) colors.glow else colors.rim
+            drawShape(canvas, stroke)
+            drawGlyph(canvas, pressed)
+            canvas.restore()
+            drawBadges(canvas)
+            return
+        }
         if (pressed) {
             // halo around the pressed button
             canvas.save()

@@ -49,7 +49,7 @@ class DPad(
         radius = min(rect.width(), rect.height()) * 0.5f
         radius2 = radius * radius
         val rimWidth = max(1.5f * density, radius * 0.04f)
-        stroke.strokeWidth = rimWidth
+        stroke.strokeWidth = if (colors.flat) rimWidth * FLAT_RIM else rimWidth
 
         val arm = radius * 0.68f
         val armHalfWidth = radius * 0.3f
@@ -211,15 +211,18 @@ class DPad(
         stroke.color = colors.baseRim
         canvas.drawCircle(centerX, centerY, radius - stroke.strokeWidth, stroke)
 
-        // cross with its shadow
-        fill.color = colors.shadow
-        canvas.save()
-        canvas.translate(0f, stroke.strokeWidth * 1.5f)
+        // cross: raised has a shadow and gradients, flat solid colors
+        val flat = colors.flat
+        if (!flat) {
+            fill.color = colors.shadow
+            canvas.save()
+            canvas.translate(0f, stroke.strokeWidth * 1.5f)
+            canvas.drawPath(crossPath, fill)
+            canvas.restore()
+        }
+        if (flat) fill.color = colors.body else fill.shader = crossShader
         canvas.drawPath(crossPath, fill)
-        canvas.restore()
-        fill.shader = crossShader
-        canvas.drawPath(crossPath, fill)
-        fill.shader = pressedShader
+        if (flat) fill.color = colors.bodyPressed else fill.shader = pressedShader
         for (i in 0 until 4) {
             if ((dpadState and DIRECTION_BITS[i]) != 0) canvas.drawPath(armPaths[i], fill)
         }
@@ -231,8 +234,10 @@ class DPad(
             arrowPaint.color = if ((dpadState and DIRECTION_BITS[i]) != 0) colors.glyphPressed else colors.glyph
             canvas.drawPath(arrowPaths[i], arrowPaint)
         }
-        fill.color = colors.shadow
-        canvas.drawCircle(centerX, centerY, dimpleRadius, fill)
+        if (!flat) {
+            fill.color = colors.shadow
+            canvas.drawCircle(centerX, centerY, dimpleRadius, fill)
+        }
     }
 
     companion object {

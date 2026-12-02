@@ -9,6 +9,9 @@ import dev.dfd.fractal.common.settings.NormalizedRect
 import dev.dfd.fractal.common.settings.OverlayInputConfig
 import dev.dfd.fractal.emulation.inputoverlay.SkinColors
 
+/** Outline width of the flat look, relative to the raised one. */
+internal const val FLAT_RIM = 0.55f
+
 /**
  * Something drawn on the overlay. Geometry, paints and shaders are prepared in [configure],
  * which runs only when bounds, opacity or colors change; [draw] and touch handling don't allocate.

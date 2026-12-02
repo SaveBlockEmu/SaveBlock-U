@@ -46,6 +46,7 @@ import dev.dfd.fractal.common.settings.InputOverlaySettings
 import dev.dfd.fractal.common.settings.OverlayButtonShape
 import dev.dfd.fractal.common.settings.OverlayCustomColors
 import dev.dfd.fractal.common.settings.OverlayInputStyle
+import dev.dfd.fractal.common.settings.OverlayLook
 import dev.dfd.fractal.common.settings.OverlayShortcut
 import dev.dfd.fractal.common.settings.OverlayStyle
 import dev.dfd.fractal.common.ui.localization.tr
@@ -61,13 +62,14 @@ import kotlin.math.roundToInt
 @Composable
 fun overlayPaletteFor(settings: InputOverlaySettings): OverlayPalette {
     val colors = FractalTheme.colors
-    return remember(settings.style, settings.customColor, colors) {
-        OverlayPalette.forStyle(settings.style, settings.customColor) ?: OverlayPalette.fromTheme(
+    return remember(settings.style, settings.customColor, settings.look, colors) {
+        val palette = OverlayPalette.forStyle(settings.style, settings.customColor) ?: OverlayPalette.fromTheme(
             accent = colors.accent.toArgb(),
             onAccent = colors.onAccent.toArgb(),
             background = colors.background.toArgb(),
             text = colors.text.toArgb(),
         )
+        palette.copy(flat = settings.look == OverlayLook.FLAT)
     }
 }
 
@@ -77,6 +79,11 @@ fun OverlayStyle.displayName(): String = when (this) {
     OverlayStyle.DARK -> tr("Dark")
     OverlayStyle.LIGHT -> tr("Light")
     OverlayStyle.CUSTOM -> tr("Custom color")
+}
+
+fun OverlayLook.displayName(): String = when (this) {
+    OverlayLook.FLAT -> tr("Flat")
+    OverlayLook.RAISED -> tr("Raised")
 }
 
 /** Style chips, color swatches for the custom style and a small preview. */
@@ -93,6 +100,17 @@ fun OverlayStyleOptions(
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        Text(tr("Flat or raised"), style = MaterialTheme.typography.titleSmall, color = FractalTheme.colors.text)
+        Text(
+            tr("Flat draws solid shapes with a thin outline. Raised adds shading, a shadow and a glow when pressed."),
+            style = MaterialTheme.typography.bodySmall,
+            color = FractalTheme.colors.textSecondary,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (look in OverlayLook.entries) {
+                OverlayChip(look.displayName(), settings.look == look, { onUpdate { it.copy(look = look) } })
+            }
+        }
         Text(tr("Style"), style = MaterialTheme.typography.titleSmall, color = FractalTheme.colors.text)
         Text(
             tr("Colors of the on-screen controls. Follow app theme uses the accent of the theme you picked in Appearance."),
@@ -130,22 +148,25 @@ fun OverlayStylePreview(palette: OverlayPalette, alpha: Int) {
     Canvas(Modifier.fillMaxWidth().height(72.dp)) {
         val r = size.height * 0.36f
         val cy = size.height / 2f
-        val rim = 2.dp.toPx()
+        val flat = colors.flat
+        val rim = if (flat) 1.2.dp.toPx() else 2.dp.toPx()
         // stick: well, gate chevrons and knob
         val stickX = r * 1.4f
         drawCircle(Color(colors.base), r * 1.25f, Offset(stickX, cy))
         drawCircle(Color(colors.baseRim), r * 1.25f, Offset(stickX, cy), style = Stroke(rim))
         drawCircle(Color(colors.body), r * 0.6f, Offset(stickX + r * 0.3f, cy - r * 0.2f))
         drawCircle(Color(colors.rim), r * 0.6f, Offset(stickX + r * 0.3f, cy - r * 0.2f), style = Stroke(rim))
-        // idle and pressed buttons
-        drawPreviewButton(Color(colors.bodyTop), Color(colors.body), Color(colors.rim), Offset(stickX + r * 3.4f, cy), r, rim)
-        drawCircle(Color(colors.glow), r * 1.1f, Offset(stickX + r * 5.8f, cy), style = Stroke(rim * 2f))
-        drawPreviewButton(Color(colors.bodyPressedTop), Color(colors.bodyPressed), Color(colors.glow), Offset(stickX + r * 5.8f, cy), r * 0.94f, rim)
+        // idle and pressed buttons; flat fills both ends of the gradient with one color
+        val idleTop = if (flat) colors.body else colors.bodyTop
+        val pressedTop = if (flat) colors.bodyPressed else colors.bodyPressedTop
+        drawPreviewButton(Color(idleTop), Color(colors.body), Color(colors.rim), Offset(stickX + r * 3.4f, cy), r, rim)
+        if (!flat) drawCircle(Color(colors.glow), r * 1.1f, Offset(stickX + r * 5.8f, cy), style = Stroke(rim * 2f))
+        drawPreviewButton(Color(pressedTop), Color(colors.bodyPressed), Color(colors.glow), Offset(stickX + r * 5.8f, cy), r * 0.94f, rim)
         // trigger
         val left = stickX + r * 7.8f
         val top = cy - r * 0.6f
         drawRoundRect(
-            Brush.verticalGradient(listOf(Color(colors.bodyTop), Color(colors.body)), top, top + r * 1.2f),
+            Brush.verticalGradient(listOf(Color(idleTop), Color(colors.body)), top, top + r * 1.2f),
             Offset(left, top), Size(r * 3f, r * 1.2f), CornerRadius(r * 0.6f),
         )
         drawRoundRect(Color(colors.rim), Offset(left, top), Size(r * 3f, r * 1.2f), CornerRadius(r * 0.6f), style = Stroke(rim))
