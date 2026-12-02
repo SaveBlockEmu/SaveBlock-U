@@ -85,7 +85,7 @@ fun setLanguage(languageCode: String, context: Context) {
 
 fun trNoop(text: String) = text
 
-fun tr(text: String): String = Strings[text] ?: text
+fun tr(text: String): String = Branding.apply(Strings[text] ?: text)
 
 fun tr(text: String, vararg args: Any): String = MessageFormat.format(tr(text), *args)
 

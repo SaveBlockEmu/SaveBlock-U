@@ -2097,6 +2097,9 @@ msgstr "Versão"
 msgid "Version: {0}"
 msgstr "Versão: {0}"
 
+msgid "{0} is an unofficial build of {1}, with save states. Report problems with {0} at {2}, not to {1}."
+msgstr "{0} é uma versão não oficial do {1}, com save states. Relate os problemas do {0} em {2}, não ao {1}."
+
 msgid "Vibrate"
 msgstr "Vibrar"
 

@@ -10,6 +10,7 @@ import android.os.Looper
 import android.provider.MediaStore
 import android.view.PixelCopy
 import android.view.SurfaceView
+import dev.dfd.fractal.common.ui.localization.Branding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -37,14 +38,15 @@ suspend fun captureSurface(view: SurfaceView): Bitmap? {
     }
 }
 
-/** Saves [bitmap] as a PNG in Pictures/Fractal; returns its uri or null on failure. */
+/** Saves [bitmap] as a PNG in Pictures/SaveBlock U; returns its uri or null on failure. */
 suspend fun saveScreenshot(context: Context, bitmap: Bitmap): Uri? = withContext(Dispatchers.IO) {
     val resolver = context.contentResolver
-    val name = "Fractal_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date()) + ".png"
+    val name = "SaveBlockU_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date()) + ".png"
     val values = ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME, name)
         put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-        put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Fractal")
+        // 界面提示写的是 "Pictures/Fractal"，显示时被换成 Pictures/SaveBlock U（见 Branding），和这里一致
+        put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/" + Branding.APP_NAME)
         put(MediaStore.Images.Media.IS_PENDING, 1)
     }
     val uri = runCatching { resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) }.getOrNull()

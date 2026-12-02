@@ -8,6 +8,7 @@ import android.os.StatFs
 import android.os.storage.StorageManager
 import android.provider.DocumentsContract
 import android.provider.Settings
+import dev.dfd.fractal.common.ui.localization.Branding
 import java.io.File
 
 /**
@@ -24,8 +25,11 @@ object DataFolder {
     private const val PREFS = "data_folder"
     private const val KEY_PATH = "path"
 
-    /** Subfolder created inside a folder the user picks, unless that folder already holds Fractal data. */
-    const val SUBFOLDER_NAME = "Fractal"
+    /**
+     * Subfolder created inside a folder the user picks, unless that folder already holds Fractal data.
+     * 用本应用自己的名字，和并排安装的官方 Fractal 分开放
+     */
+    const val SUBFOLDER_NAME = Branding.APP_NAME
 
     /**
      * Set once the data was moved and the app is about to restart: this process still points at the old folder, so it

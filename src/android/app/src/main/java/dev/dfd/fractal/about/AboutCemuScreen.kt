@@ -40,6 +40,7 @@ import com.mikepenz.aboutlibraries.ui.compose.util.author
 import dev.dfd.fractal.BuildConfig
 import dev.dfd.fractal.R
 import dev.dfd.fractal.common.ui.components.ScreenContentLazy
+import dev.dfd.fractal.common.ui.localization.Branding
 import dev.dfd.fractal.common.ui.localization.tr
 import dev.dfd.fractal.common.ui.localization.trNoop
 
@@ -96,6 +97,15 @@ private fun LazyListScope.aboutCemuSection() {
             )
             Text(
                 text = tr(
+                    "{0} is an unofficial build of {1}, with save states. Report problems with {0} at {2}, not to {1}.",
+                    Branding.APP_NAME, Branding.UPSTREAM_NAME, Branding.ISSUES_URL,
+                ),
+                fontSize = 18.sp,
+            )
+            WebLink(Branding.REPOSITORY_URL)
+            WebLink(Branding.UPSTREAM_URL)
+            Text(
+                text = tr(
                     "Cemu original authors: {0}",
                     stringResource(R.string.cemu_original_authors)
                 ),
@@ -105,7 +115,7 @@ private fun LazyListScope.aboutCemuSection() {
                 text = tr("Fractal is based on Cemu and on the Cemu Android port by SSimco."),
                 fontSize = 18.sp,
             )
-            CemuWebsite()
+            WebLink(stringResource(R.string.cemu_website))
         }
     }
 }
@@ -182,12 +192,12 @@ private fun LazyListScope.kotlinLibrariesSection(
 }
 
 @Composable
-private fun CemuWebsite() {
+private fun WebLink(url: String) {
     Text(
         buildAnnotatedString {
             withLink(
                 LinkAnnotation.Url(
-                    stringResource(R.string.cemu_website),
+                    url,
                     TextLinkStyles(
                         style = SpanStyle(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -196,7 +206,7 @@ private fun CemuWebsite() {
                     )
                 )
             ) {
-                append(stringResource(R.string.cemu_website))
+                append(url)
             }
         }
     )

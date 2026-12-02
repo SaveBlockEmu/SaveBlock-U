@@ -2146,6 +2146,9 @@ msgstr "版本"
 msgid "Version: {0}"
 msgstr "版本：{0}"
 
+msgid "{0} is an unofficial build of {1}, with save states. Report problems with {0} at {2}, not to {1}."
+msgstr "{0} 是 {1} 的非官方改版，加了即时存档。{0} 的问题请到 {2} 反馈，不要报给 {1}。"
+
 msgid "Vibrate"
 msgstr "振动"
 
