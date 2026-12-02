@@ -235,7 +235,8 @@ class AgentAppProvider : AgentProvider() {
     }
 
     private fun games(): JSONArray = JSONArray().apply {
-        for (titleId in NativeGameTitles.getInstalledGamesTitleIds()) {
+        // 同一个游戏可能被列出不止一次（比如游戏本体和更新各算一次）
+        for (titleId in NativeGameTitles.getInstalledGamesTitleIds().distinct()) {
             val game = NativeGameTitles.getGame(titleId) ?: continue
             put(JSONObject().apply {
                 put("titleId", "%016x".format(game.titleId))
