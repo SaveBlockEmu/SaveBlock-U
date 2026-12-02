@@ -2018,3 +2018,30 @@ ok
 - 用你的签名密钥，在 GitHub Actions 上编译。
 
 做好以后，无线调试关着时，我通过局域网 SSH 连到 Termux，让它通知这个小应用打开无线调试，再找到端口连上，不用你再动手。还有一点没试过：手机锁屏时会关掉无线调试，锁屏状态下再打开能不能保持住。这一条和你的同意一起记在方案的“要用户定的”里。
+
+**用户：**
+
+Yes, build it
+
+**assistant：**
+
+小应用的源码写好了，放在你的私有仓库 [Crisply2404/adb-wifi-switch](https://github.com/Crisply2404/adb-wifi-switch)：
+- **ADB Wi-Fi Switch**：没有界面，只有一个广播接收器。收到广播就把系统设置里的无线调试开关打开，并把开关现在的值作为结果返回。
+- **connect.sh**：在 Mac 上运行。adb 已经连着就直接打印设备名；没连着就通过局域网 SSH 到 Termux 发广播，等 adb 自动连上已配对的手机，再打印设备名。
+- **编译**：只在 GitHub Actions 上编译，用你的签名密钥签名。
+
+第一次云端编译失败了，原因是新仓库还没有签名密钥的 secrets。设置 secrets 这一步要你来做，在 Mac 的终端里运行这三条命令（会把签名密钥交给 GitHub，不会显示在屏幕上）：
+
+```bash
+base64 -i ~/.android-signing/crisply2404/release.jks | gh secret set ANDROID_STORE_FILE_BASE64 -R Crisply2404/adb-wifi-switch
+```
+
+```bash
+gh secret set ANDROID_KEY_STORE_PASSWORD -R Crisply2404/adb-wifi-switch < ~/.android-signing/crisply2404/password.txt
+```
+
+```bash
+gh secret set ANDROID_KEY_ALIAS -R Crisply2404/adb-wifi-switch < ~/.android-signing/crisply2404/alias.txt
+```
+
+运行完告诉我。我会重新编译，装到手机上，用 adb 授予权限，然后实测：关掉无线调试，运行 `connect.sh`，看能不能重新连上；再试锁屏状态下打开能不能保持住。
