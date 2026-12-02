@@ -65,6 +65,9 @@ void PPCRecompiler_recompileAtAddress(uint32 address);
 // this function does never block and can fail if the recompiler lock cannot be acquired immediately
 void PPCRecompiler_visitAddressNoBlock(uint32 enterAddress)
 {
+	// 只用于测试：多一段永远不会执行的代码，让后面的函数在库里的位置移动，检验新版本能不能读旧存档
+	if (enterAddress == 0xFFFFFFFF)
+		cemuLog_log(LogType::Force, "Save state cross-build test: impossible address {:08x} {}", enterAddress, std::string(64, 'x'));
 #if PPCREC_FORCE_SYNCHRONOUS_COMPILATION
 	if (ppcRecompilerInstanceData->ppcRecompilerDirectJumpTable[enterAddress / 4] != PPCRecompiler_leaveRecompilerCode_unvisited)
 		return;

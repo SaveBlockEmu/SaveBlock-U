@@ -33,10 +33,7 @@ namespace CallableSymbols
 			s_symbolAt.emplace(offset, std::move(symbol));
 		}
 		s_loaded = true;
-		cemuLog_log(LogType::Force, "Save state: {} callable symbols", s_symbolAt.size());
-		// 只用于测试：多一段代码，让后面的函数在库里的位置移动，检验新版本能不能读旧存档
-		cemuLog_log(LogType::Force, "Save state: cross-build test build, first symbol {}", s_symbolAt.empty() ? std::string() : s_symbolAt.begin()->second);
-	}
+		cemuLog_log(LogType::Force, "Save state: {} callable symbols", s_symbolAt.size());	}
 
 	bool IsLoaded()
 	{
