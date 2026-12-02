@@ -1675,10 +1675,12 @@ namespace coreinit
 	void OSSchedulerBegin(sint32 numCPUEmulationThreads)
 	{
 		std::unique_lock _lock(sSchedulerStateMtx);
-		if (sSchedulerActive.exchange(true))
+		if (sSchedulerActive.load())
 			return;
 		cemu_assert_debug(numCPUEmulationThreads == 1 || numCPUEmulationThreads == 3);
 		g_isMulticoreMode = numCPUEmulationThreads > 1;
+		// 先定下单核还是多核，再标记调度器在运行：即时存档看到调度器在运行，才去读 g_isMulticoreMode
+		sSchedulerActive.store(true);
 		if (numCPUEmulationThreads == 1)
 			sSchedulerThreads.emplace_back(OSSchedulerCoreEmulationThread, (void*)0);
 		else if (numCPUEmulationThreads == 3)

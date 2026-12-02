@@ -143,6 +143,14 @@ namespace SaveStates
 		return fp;
 	}
 
+	// 游戏刚启动、模拟的 CPU 核心还没开始运行时，单核还是多核都还没定，这时比较会给出错误的原因
+	static std::string GetIncompatibilityWithRunningTitle(const StateFingerprint& fingerprint)
+	{
+		if (!coreinit::OSIsSchedulerActive())
+			return "The game is still starting. Try again once it is running";
+		return fingerprint.GetIncompatibilityReason(BuildCurrentFingerprint());
+	}
+
 	// MEMR: every mapped guest memory range.
 	//
 	// No pointer relocation is ever needed here. Guest memory is a flat, fixed-layout
@@ -461,7 +469,7 @@ namespace SaveStates
 			return info;
 		}
 		info.exists = true;
-		info.incompatibility = info.head.fingerprint.GetIncompatibilityReason(BuildCurrentFingerprint());
+		info.incompatibility = GetIncompatibilityWithRunningTitle(info.head.fingerprint);
 		return info;
 	}
 
@@ -476,7 +484,7 @@ namespace SaveStates
 			return headResult;
 
 		// Check compatibility before anything touches the running world.
-		const std::string incompatibility = head.fingerprint.GetIncompatibilityReason(BuildCurrentFingerprint());
+		const std::string incompatibility = GetIncompatibilityWithRunningTitle(head.fingerprint);
 		if (!incompatibility.empty())
 			return OperationResult::Fail(incompatibility);
 
