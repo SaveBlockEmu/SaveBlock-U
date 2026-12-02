@@ -62,7 +62,7 @@ class Joystick(
         radius = min(rect.width(), rect.height()) * 0.5f
         knobRadius = radius * 0.46f
         val rimWidth = max(1.5f * density, radius * 0.03f)
-        stroke.strokeWidth = rimWidth
+        stroke.strokeWidth = if (colors.flat) rimWidth * FLAT_RIM else rimWidth
         markerPaint.strokeWidth = max(3f * density, radius * 0.07f)
         sheenPaint.strokeWidth = max(1f * density, knobRadius * 0.1f)
         sheenPaint.color = colors.sheen
@@ -167,8 +167,9 @@ class Joystick(
         canvas.save()
         canvas.translate(centerX, centerY)
 
-        // well
-        fill.shader = wellShader
+        // well: raised darkens toward the middle, flat is one color
+        val flat = colors.flat
+        if (flat) fill.color = colors.base else fill.shader = wellShader
         canvas.drawCircle(0f, 0f, radius - stroke.strokeWidth, fill)
         fill.shader = null
         stroke.color = colors.baseRim
@@ -189,16 +190,20 @@ class Joystick(
 
         // knob
         canvas.translate(knobX, knobY)
-        if (!pressed) {
+        if (!pressed && !flat) {
             fill.color = colors.shadow
             canvas.drawCircle(0f, knobRadius * 0.12f, knobRadius, fill)
         }
-        fill.shader = if (pressed) knobPressedShader else knobShader
+        if (flat) {
+            fill.color = if (pressed) colors.bodyPressed else colors.body
+        } else {
+            fill.shader = if (pressed) knobPressedShader else knobShader
+        }
         canvas.drawCircle(0f, 0f, knobRadius, fill)
         fill.shader = null
         stroke.color = if (pressed) colors.glow else colors.rim
         canvas.drawCircle(0f, 0f, knobRadius, stroke)
-        if (!pressed) canvas.drawArc(knobSheenRect, 210f, 120f, false, sheenPaint)
+        if (!pressed && !flat) canvas.drawArc(knobSheenRect, 210f, 120f, false, sheenPaint)
         // grip ring
         stroke.color = if (pressed) colors.glyphPressed else colors.baseRim
         canvas.drawCircle(0f, 0f, knobRadius * 0.55f, stroke)

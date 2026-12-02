@@ -115,6 +115,7 @@ data class InputOverlaySettings(
     val style: OverlayStyle = OverlayStyle.THEME,
     /** Color of [OverlayStyle.CUSTOM], ARGB. */
     val customColor: Int = DEFAULT_OVERLAY_CUSTOM_COLOR,
+    val look: OverlayLook = OverlayLook.FLAT,
 )
 
 @Serializable
