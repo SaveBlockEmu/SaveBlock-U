@@ -18,9 +18,9 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
 ## 定下的规则
 
 - 2026-12-02 名字：SaveBlock U 和 SaveBlock NX。发布标签是 `v1`、`v2`……
-- 2026-12-02 两个仓库放在 GitHub 组织 `saveblockemu` 下。包名用这个组织的网址 saveblockemu.github.io 倒过来写：`io.github.saveblockemu.u` 和 `io.github.saveblockemu.nx`。这样包名不会和别人重复，也不带用户自己的名字。
+- 2026-12-02 两个仓库放在 GitHub 组织 `SaveBlockEmu` 下。包名用这个组织的网址 saveblockemu.github.io 倒过来写：`io.github.saveblockemu.u` 和 `io.github.saveblockemu.nx`。这样包名不会和别人重复，也不带用户自己的名字。
 - 2026-12-02 和官方版并排安装，各用各的包名和数据目录。
-- 2026-12-02 两个应用分成两个公开仓库。SaveBlock NX 有被任天堂投诉下架的可能，但仍然公开，让别人也能用。
+- 2026-12-02 两个应用分成两个公开仓库。SaveBlock NX 有被任天堂投诉下架的可能，但仍然公开，让别人也能用；它离开 Eden 镜像的分支网络，做独立仓库，免得 Eden 镜像被投诉时一起被删。SaveBlock U 也离开 Fractal 的分支网络做独立仓库，这样 GitHub 搜索才搜得到它。
 - 2026-12-02 只在 GitHub Actions 上编译，Mac 上只放源码。APK 用 `~/.android-signing/crisply2404/` 里的密钥签名，以后自己编译的安卓应用都用它。
 - 2026-12-02 仓库结构：
   - 主线分支是默认分支（SaveBlock U 是 `main`，SaveBlock NX 是 `master`）。
@@ -28,6 +28,7 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
   - 功能分支合并进主线。
   - `wip/*` 分支只用来在云端试编译。
   - 上游有更新时，先合并进各功能分支，再合并进主线。
+- 2026-12-02 README 只写 SaveBlock 自己的内容，不附原项目的 README，用链接指向 Fractal、Eden 的 README。以后合并上游时 README 起冲突，保留我们自己的。
 - 2026-12-02 发布时要做到：
   - 保留原项目的许可证和版权声明。
   - 写明这是非官方改版，有问题来这里反馈。
@@ -36,9 +37,8 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
 - 2026-12-02 聊天记录和提交按 conversation-and-commits skill 处理。公开仓库里隐去隐私，比如 adb 端口号。
 - 2026-12-02 一个存档只能在制作它的那个编译版本里读取。版本不同时，读档会被拒绝并说明原因。
 - 2026-12-02 屏幕上的快速存档、读档按钮是可选的，在存档对话框里一键开关。
-- 2026-12-02 图标用像素画风格，走"单一主体、几何形、少而纯的颜色、大面积留白、强对比"的路子，不要场景和角色。定稿是回转时钟方块。
+- 2026-12-02 图标用像素画风格，走"单一主体、几何形、少而纯的颜色、大面积留白、强对比"的路子，不要场景和角色。定稿是回转时钟方块：组织标志是橙色方块；SaveBlock U 是浅蓝方块，SaveBlock NX 是红色方块，右下角是一台带深色描边的像素主机小图，两台都是 14×8 格，尽量少压住方块；深色屏幕上写 4 像素高的白字，字的高度不小于宽度，不显得扁：Wii U 手柄是白色机身、屏幕四周一圈深色边框、左右各两个点，屏幕上写"U"；Switch 是左蓝右红两个手柄夹着黑屏幕，屏幕上写"NX"，字的四周都留 1 格黑屏幕。两个仓库的 README 最上面显示各自的图标（SaveBlock U 的 `docs/saveblock/saveblock-u.png`，SaveBlock NX 的 `docs/saveblock/saveblock-nx.png`）。图标上不写"Wii U""Switch"这些任天堂的商标。
 - 2026-12-02 聊天记录不写轮数。
-
 ## 做到哪一步
 
 1. ✅ 2026-12-02 SaveBlock U 合并了 Matt-Wood-23/Cemu 的即时存档，并移植到 Fractal 的安卓版：
@@ -57,15 +57,17 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
    - 存档对话框里显示操作结果。
    - 存档对话框里加了屏幕存读档按钮的开关。
 5. ✅ 2026-12-02 两个仓库转到组织 `saveblockemu` 下，签名密钥跟着仓库一起转了过来。新包名推送到主线：SaveBlock U 提交 ea594a0a，SaveBlock NX 提交 3a5af3938。
-6. ✅ 2026-12-02 图标定稿：[saveblock/saveblock-logo.png](saveblock/saveblock-logo.png)，32×32 格的像素画，深靛蓝底上一块带厚度的橙色方块，正面是回转箭头和时钟指针。由 [saveblock/make_logo.py](saveblock/make_logo.py) 画出来。SaveBlock NX 的新包名编译成功。
+6. ✅ 2026-12-02 图标定稿：[saveblock/saveblock-logo.png](saveblock/saveblock-logo.png)，32×32 格的像素画，深靛蓝底上一块带厚度的橙色方块，正面是回转箭头和时钟指针。由 [saveblock/make_logo.py](saveblock/make_logo.py) 画出来，已经是组织的头像。组织名改成了 `SaveBlockEmu`，两个仓库都离开了分支网络，成为独立仓库。两个应用的新包名都编译成功（SaveBlock U 这次从头编译第三方库，用了 38 分钟）。
+7. ✅ 2026-12-02 简体中文：
+   - SaveBlock U：Fractal 安卓界面的 1,204 句和即时存档界面的 30 句全部翻成简体中文（[translations/zh/fractal.po](../src/android/app/src/main/assets/translations/zh/fractal.po)，提交 77750405）。设置里能选“简体中文”，手机语言是中文时第一次打开就用中文。Cemu 核心部分的文字用上游自带的中文。云端编译通过，APK（dev-5f0f4620）里有 `assets/translations/zh/` 下的 `fractal.po` 和 `cemu.po`。
+   - SaveBlock NX：Eden 的简体中文本来就是全的，需要翻译的 1,133 句都有；另外 142 句是应用名、网址这类不需要翻译的文字。Eden 跟随手机的系统语言显示中文。
 
 ## 还要做的
 
-- **新包名的编译和安装**：SaveBlock U 主线的编译成功；手机上装新包名的 SaveBlock U，重新复制一次原版 Fractal 的数据。
-- **组织头像**：用户在组织设置的网页上传 `saveblock-logo.png`（GitHub 没有上传头像的接口）。
-- **应用图标**：两个应用的启动图标都换成这个图标（v1 发布前要做的"换掉原项目的图标"就是这一条）。
+- **个人主页置顶两个仓库**：用户在组织里的成员身份已经公开（2026-12-02），个人主页的 Organizations 里会显示 SaveBlockEmu。个人主页的 Repositories 只列个人账号的仓库，要让两个项目显示在个人主页上，用户在 Overview 页点 Customize your pins，勾选两个仓库（只能在网页上点）。
+- **应用图标**：用 `make_logo.py` 的 `u`、`nx` 画出两个应用的启动图标，换掉原项目的图标。安卓的启动图标会被裁成圆形等形状，整张图要缩进图标的安全区域里，右下角的字才不会被裁掉。
 
-- **测完修复并合并**：在同一个编译版本里测完这些，然后把修复整理成正式提交，放进 `save-states` 和 `main`：
+- **测完修复并合并**：修复分支 `wip/quiesce-diag` 已合并主线，新包名的测试版（dev-12081a2c）已装到手机，原版 Fractal 的数据也复制好了。在同一个编译版本里测完这些，然后把修复整理成正式提交，放进 `save-states` 和 `main`：
   - 关卡里存档、读档。
   - 重启后读档。
   - 暂停时存档。
@@ -86,6 +88,11 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
 - **SaveBlock NX 的即时存档**：Eden 是完整的系统内核模拟，没有现成的参考代码，从设计开始做。
 
 ## 要用户定的
+
+- **要不要大改界面**：用户提出界面要大重构。
+  - 建议：现在不做。Fractal 的作者这两周 305 个提交里有 108 个改安卓界面，大改会和每次上游合并大面积冲突；而且关卡里的即时存档还没测通。用户不满意的地方列出来，在功能分支里逐处改。
+  - 等这一条的原因：这是用户的取舍。
+
 
 - **连接手机的方法**：手机经常关掉无线调试，Wi-Fi 也不稳定。建议：
   - 用 Shizuku 保持 adb 级别的权限，它启动一次就能用到手机重启，无线调试关掉也不影响。命令通过 SSH 连到 Termux，再用 `rish` 执行。

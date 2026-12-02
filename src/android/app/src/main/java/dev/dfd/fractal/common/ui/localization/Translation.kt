@@ -36,6 +36,7 @@ private val SupportedLanguages = listOf(
     Language("en", "English", Locale.forLanguageTag("en")),
     Language("pt", "Português (Brasil)", Locale.forLanguageTag("pt-BR")),
     Language("es", "Español", Locale.forLanguageTag("es")),
+    Language("zh", "简体中文", Locale.forLanguageTag("zh-CN")),
 )
 
 fun getAvailableLanguages(): List<Language> = SupportedLanguages
@@ -51,6 +52,7 @@ fun deviceLanguage(): String {
     return when (locale.language) {
         "pt" -> "pt"
         "es" -> "es"
+        "zh" -> "zh"
         else -> DEFAULT_LANGUAGE
     }
 }
