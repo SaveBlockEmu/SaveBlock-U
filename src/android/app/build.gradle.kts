@@ -203,6 +203,56 @@ abstract class ComputeCemuDataFilesHashTask : DefaultTask() {
     }
 }
 
+/**
+ * 存档按符号记“游戏会回头调用的模拟器函数”（callable export，见 src/Cafe/SaveState/CallableSymbols.h），
+ * 这样新编译的版本也能读旧版本的存档。这个任务从打包前、还带着符号表的 libCemuAndroid.so 里，
+ * 列出参数带 PPCInterpreter_t 的函数（callable export 都是这样），写成资源 callable_symbols.txt：
+ * 每行“<十六进制位置> <符号>”。
+ */
+abstract class GenerateCallableSymbolsTask : DefaultTask() {
+    @get:InputDirectory
+    abstract val nativeLibs: DirectoryProperty
+
+    @get:InputFile
+    abstract val nm: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val library = nativeLibs.get().asFile.resolve("arm64-v8a/libCemuAndroid.so")
+        check(library.isFile) { "$library is missing" }
+        val process = ProcessBuilder(nm.get().asFile.path, "--defined-only", "--no-demangle", library.path)
+            .redirectError(ProcessBuilder.Redirect.INHERIT)
+            .start()
+        val lines = process.inputStream.bufferedReader().readLines()
+        check(process.waitFor() == 0) { "llvm-nm failed on $library" }
+        // "<地址> <类型> <符号>"：只要代码段里的函数（t、T），符号里带 PPCInterpreter_t
+        val table = lines.map { it.split(' ', limit = 3) }
+            .filter { it.size == 3 && (it[1] == "t" || it[1] == "T") && it[2].contains("PPCInterpreter_t") }
+            .distinctBy { it[0] }
+            .joinToString("") { "${it[0].trimStart('0').ifEmpty { "0" }} ${it[2]}\n" }
+        check(table.isNotEmpty()) { "no callable symbols in $library; was it stripped?" }
+        val out = outputDir.get().asFile
+        out.mkdirs()
+        out.resolve("callable_symbols.txt").writeText(table)
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val name = variant.name.replaceFirstChar { it.uppercase() }
+        val hostTag = if (System.getProperty("os.name").startsWith("Mac")) "darwin-x86_64" else "linux-x86_64"
+        val task = tasks.register<GenerateCallableSymbolsTask>("generate${name}CallableSymbols") {
+            dependsOn("merge${name}NativeLibs")
+            nativeLibs.set(layout.buildDirectory.dir("intermediates/merged_native_libs/${variant.name}/merge${name}NativeLibs/out/lib"))
+            nm.set(File(android.ndkDirectory, "toolchains/llvm/prebuilt/$hostTag/bin/llvm-nm"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(task, GenerateCallableSymbolsTask::outputDir)
+    }
+}
+
 val computeCemuDataFilesHashTask =
     tasks.register<ComputeCemuDataFilesHashTask>("computeCemuDataFilesHash") {
         cemuDataFolder.set(File(cemuDataFilesFolder))

@@ -37,4 +37,8 @@ object NativeSaveStates {
     /** Why the slot's state cannot be loaded into the running game; empty when it can. */
     @JvmStatic
     external fun getSlotIncompatibility(slot: Int): String
+
+    /** 存档用的模拟器函数符号表（资源 callable_symbols.txt 的内容），每个进程启动时交一次。 */
+    @JvmStatic
+    external fun loadCallableSymbols(table: String)
 }
