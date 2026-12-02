@@ -16,11 +16,15 @@ GAME = PACKAGE + ".agent.game"
 LAUNCH_TIMEOUT_S = 120
 
 
-def read(authority, command, **params):
-    # exec-out 原样传回数据，截图的 PNG 不会被终端改坏
+def uri(authority, command, params):
     query = urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
-    uri = f"content://{authority}/{command}" + (f"?{query}" if query else "")
-    result = subprocess.run([ADB, "exec-out", "content", "read", "--uri", f"'{uri}'"], capture_output=True, check=True)
+    return f"content://{authority}/{command}" + (f"?{query}" if query else "")
+
+
+def read(authority, command, **params):
+    # exec-out 原样传回数据，PNG 和存档文件不会被终端改坏；地址放在单引号里，免得手机上的 shell 拆开 & 和 ?
+    result = subprocess.run([ADB, "exec-out", "content", "read", "--uri", f"'{uri(authority, command, params)}'"],
+                            capture_output=True, check=True)
     return result.stdout
 
 
@@ -31,6 +35,16 @@ def call(authority, command, **params):
     except json.JSONDecodeError:
         # 应用里抛出的异常由 content 命令打印成文本，原样报告
         sys.exit(out.decode(errors="replace").strip())
+
+
+def upload(path):
+    # 把本地文件传进应用的上传目录，返回它在那里的名字，之后的命令用 upload=<名字> 引用
+    name = f"{int(time.time() * 1000)}-{os.path.basename(path)}"
+    name = "".join(c if c.isalnum() or c in "._-" else "_" for c in name)
+    with open(path, "rb") as f:
+        subprocess.run([ADB, "exec-in", "content", "write", "--uri", f"'{uri(APP, 'upload', {'name': name})}'"],
+                       stdin=f, check=True)
+    return name
 
 
 def game_running():
@@ -44,17 +58,28 @@ def call_game(command, **params):
     return call(GAME, command, **params)
 
 
+def export_data(data, path):
+    if data.startswith(b"{"):
+        return json.loads(data)
+    with open(path, "wb") as f:
+        f.write(data)
+    return {"ok": True, "file": path, "bytes": len(data)}
+
+
 def screenshot(path):
     if not game_running():
         return {"ok": False, "error": "no game is running"}
     data = read(GAME, "screenshot")
-    if data.startswith(b"{"):
-        return json.loads(data)
-    if not data.startswith(b"\x89PNG"):
+    if not data.startswith(b"{") and not data.startswith(b"\x89PNG"):
         sys.exit(data.decode(errors="replace").strip())
-    with open(path, "wb") as f:
-        f.write(data)
-    return {"ok": True, "file": path, "bytes": len(data)}
+    return export_data(data, path)
+
+
+def slot_file(slot):
+    states = call_game("states")
+    if not states["ok"]:
+        return states
+    return next(s["file"] for s in states["slots"] if s["slot"] == slot)
 
 
 def launch(path):
@@ -71,35 +96,99 @@ def launch(path):
     return {"ok": False, "error": f"the game did not start within {LAUNCH_TIMEOUT_S} s"}
 
 
+def run(args):
+    c = args.command
+    if c in ("status", "games", "settings", "setup", "setup-done", "packs", "packs-download", "drivers"):
+        return call(APP, c)
+    if c == "log":
+        return call(APP, "log", lines=args.lines)
+    if c in ("games-path-add", "games-path-remove"):
+        return call(APP, c, path=args.path)
+    if c == "set-app":
+        return call(APP, "set", scope="app", json=args.json)
+    if c == "set-emulator":
+        return call(APP, "set", scope="emulator", key=args.key, value=args.value)
+    if c == "files":
+        return call(APP, "files", path=args.path)
+    if c == "file-export":
+        return export_data(read(APP, "file-export", path=args.path), args.file)
+    if c == "file-import":
+        return call(APP, "file-import", path=args.path, upload=upload(args.file))
+    if c == "pack":
+        return call(APP, "pack", id=args.id)
+    if c == "pack-set":
+        return call(APP, "pack-set", id=args.id, active=args.active)
+    if c == "pack-preset":
+        return call(APP, "pack-preset", id=args.id, category=args.category, preset=args.preset)
+    if c == "driver-install":
+        return call(APP, "driver-install", upload=upload(args.file))
+    if c == "driver-select":
+        return call(APP, "driver-select", path=args.path)
+    if c == "layout-export":
+        settings = call(APP, "settings")
+        with open(args.file, "w") as f:
+            json.dump(settings["app"]["inputOverlaySettings"], f, ensure_ascii=False, indent=2)
+        return {"ok": True, "file": args.file}
+    if c == "layout-import":
+        with open(args.file) as f:
+            layout = json.load(f)
+        return call(APP, "set", scope="app", json=json.dumps({"inputOverlaySettings": layout}))
+    if c == "launch":
+        return launch(args.path)
+    if c == "screenshot":
+        return screenshot(args.file)
+    if c in ("save", "load", "delete"):
+        return call_game(c, slot=args.slot)
+    if c == "input":
+        return call_game("input", script=args.script)
+    if c == "state-export":
+        path = slot_file(args.slot)
+        return path if isinstance(path, dict) else export_data(read(APP, "file-export", path=path), args.file)
+    if c == "state-import":
+        path = slot_file(args.slot)
+        return path if isinstance(path, dict) else call(APP, "file-import", path=path, upload=upload(args.file))
+    return call_game(c)
+
+
 def main():
-    parser = argparse.ArgumentParser(description="SaveBlock U agent channel")
+    parser = argparse.ArgumentParser(description="SaveBlock U agent channel, see docs/saveblock/AGENT_CONTROL.md")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("status")
-    sub.add_parser("log").add_argument("lines", nargs="?", type=int)
-    sub.add_parser("launch").add_argument("path")
-    for name in ("game", "pause", "resume", "exit", "states", "undo"):
+    for name in ("status", "games", "settings", "setup", "setup-done", "packs", "packs-download", "drivers",
+                 "game", "pause", "resume", "exit", "states", "undo"):
         sub.add_parser(name)
+    sub.add_parser("log").add_argument("lines", nargs="?", type=int)
+    for name in ("games-path-add", "games-path-remove", "launch"):
+        sub.add_parser(name).add_argument("path")
+    sub.add_parser("set-app").add_argument("json")
+    p = sub.add_parser("set-emulator")
+    p.add_argument("key")
+    p.add_argument("value")
+    sub.add_parser("files").add_argument("path", nargs="?", default="")
+    for name in ("file-export", "file-import"):
+        p = sub.add_parser(name)
+        p.add_argument("path")
+        p.add_argument("file")
+    sub.add_parser("pack").add_argument("id")
+    p = sub.add_parser("pack-set")
+    p.add_argument("id")
+    p.add_argument("active", choices=["true", "false"])
+    p = sub.add_parser("pack-preset")
+    p.add_argument("id")
+    p.add_argument("category")
+    p.add_argument("preset")
+    sub.add_parser("driver-install").add_argument("file")
+    sub.add_parser("driver-select").add_argument("path", nargs="?")
+    for name in ("layout-export", "layout-import", "screenshot"):
+        sub.add_parser(name).add_argument("file")
     for name in ("save", "load", "delete"):
         sub.add_parser(name).add_argument("slot", type=int)
-    sub.add_parser("screenshot").add_argument("file")
+    for name in ("state-export", "state-import"):
+        p = sub.add_parser(name)
+        p.add_argument("slot", type=int)
+        p.add_argument("file")
     sub.add_parser("input").add_argument("script")
-    args = parser.parse_args()
 
-    if args.command == "status":
-        result = call(APP, "status")
-    elif args.command == "log":
-        result = call(APP, "log", lines=args.lines)
-    elif args.command == "launch":
-        result = launch(args.path)
-    elif args.command == "screenshot":
-        result = screenshot(args.file)
-    elif args.command in ("save", "load", "delete"):
-        result = call_game(args.command, slot=args.slot)
-    elif args.command == "input":
-        result = call_game("input", script=args.script)
-    else:
-        result = call_game(args.command)
-
+    result = run(parser.parse_args())
     print(json.dumps(result, ensure_ascii=False, indent=2))
     sys.exit(0 if result["ok"] else 1)
 

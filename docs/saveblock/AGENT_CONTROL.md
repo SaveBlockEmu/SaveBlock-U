@@ -33,17 +33,33 @@ adb shell content read --uri 'content://io.github.saveblockemu.u.agent.game/save
 |---|---|---|
 | `status` | | 应用版本；有没有游戏在运行 |
 | `log` | `lines`（默认 200） | 模拟器日志 `log.txt` 的最后几行。这个文件归应用所有，adb 自己读不到 |
-| `games` | | 游戏库里的游戏：名字、title id、文件路径 |
-| `settings` | | 全部设置和当前的值 |
-| `set` | `key`、`value` | 改一项设置 |
-| `setup` | | 首次设置向导的状态，以及还缺哪些权限、用什么 adb 命令授予 |
+| `games` | | 游戏库里的游戏：名字、title id、文件路径、版本、玩了多久 |
+| `games-path-add` / `games-path-remove` | `path` | 添加、去掉游戏目录，然后重新扫描游戏库 |
+| `settings` | | 全部设置：`app` 是应用自己的设置（界面、屏幕按键布局、快捷键、性能信息），`emulator` 是模拟器的设置（settings.xml） |
+| `set` | `scope=app`、`json` | 把 `json` 里的字段合并进应用设置，没写的字段不变；字段名写错会报错 |
+| `set` | `scope=emulator`、`key`、`value` | 改一项模拟器设置，`key` 用 `settings` 里列出的名字 |
+| `setup` | | 首次设置向导的状态：是否完成、语言、游戏目录、有没有 keys.txt，以及权限和授予它的 adb 命令 |
 | `setup-done` | | 把首次设置向导标记为已完成 |
-| `layout-export` | | 屏幕按键布局（JSON） |
-| `layout-import` | 用 `content write` 传入布局文件 | 导入屏幕按键布局 |
-| `state-export` | `title`、`slot` | 存档文件（二进制） |
-| `state-import` | `title`、`slot`，用 `content write` 传入 | 导入存档文件 |
+| `files` | `path`（默认数据目录本身） | 列出模拟器数据目录里的文件 |
+| `file-export` | `path` | 原样输出数据目录里的一个文件 |
+| `upload` | `name`，用 `content write` 传入 | 把电脑上的文件传进应用，之后的命令用 `upload=<name>` 引用它 |
+| `file-import` | `path`、`upload` | 把传进来的文件放到数据目录里的 `path`，比如 `keys.txt`、存档文件 |
+| `packs` | | 全部图形包：编号、路径、是否打开、适用的游戏 |
+| `pack` | `id` | 一个图形包的名字、说明、是否打开、各类预设 |
+| `pack-set` | `id`、`active` | 打开、关闭一个图形包 |
+| `pack-preset` | `id`、`category`（没有分类时为空）、`preset` | 选一个预设 |
+| `packs-download` | | 下载或更新图形包，等下载完再返回 |
+| `drivers` | | 已安装的显卡驱动和正在用的驱动 |
+| `driver-install` | `upload` | 安装传进来的驱动包（zip） |
+| `driver-select` | `path`（不带就是系统驱动） | 选用一个驱动 |
 
-启动游戏由脚本直接用 `am start` 打开游戏界面（`python3 tools/saveblock.py launch <游戏文件路径>`），然后等游戏画面出现。应用从后台打开界面会被安卓拦住，所以这一步不经过命令通道。
+图形包和驱动的改动，正在运行的游戏要重启后才用上。
+
+脚本还把几件事合成了一条命令：
+- `launch <游戏文件路径>`：用 `am start` 打开游戏界面，再等游戏画面出现。应用从后台打开界面会被安卓拦住，所以这一步不经过命令通道。
+- `layout-export <文件>` / `layout-import <文件>`：屏幕按键布局，就是应用设置里的 `inputOverlaySettings`。
+- `state-export <格> <文件>` / `state-import <格> <文件>`：先用 `states` 查出存档文件的位置，再导出、导入。导入后用 `states` 看它能不能读。
+- `file-import`、`driver-install`：先上传，再引用。
 
 ### 游戏
 
@@ -52,7 +68,7 @@ adb shell content read --uri 'content://io.github.saveblockemu.u.agent.game/save
 | `game` | | 游戏名、title id、帧率、是否暂停 |
 | `pause` / `resume` | | 暂停、继续 |
 | `exit` | | 退出游戏，回到游戏库 |
-| `states` | | 全部存档格：时间、能不能读、不能读的原因 |
+| `states` | | 全部存档格：时间、能不能读、不能读的原因、存档文件在数据目录里的位置 |
 | `save` | `slot`（0 是快速存档格） | 存档 |
 | `load` | `slot` | 读档 |
 | `undo` | | 撤销上一次读档 |
