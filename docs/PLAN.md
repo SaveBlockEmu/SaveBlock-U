@@ -85,17 +85,24 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
    - 命令说明 [saveblock/AGENT_CONTROL.md](saveblock/AGENT_CONTROL.md)，电脑端脚本 `tools/saveblock.py`，skill 是 `saveblock-control`（`~/.agents/skills/saveblock-control/`）。
    - 覆盖：状态、日志、游戏库和游戏目录、全部设置（应用设置按 JSON 合并，模拟器设置按名字）、首次设置向导和权限、数据目录里的文件导入导出、图形包、显卡驱动、屏幕按键布局；游戏的暂停、继续、退出、存档、读档、撤销、删除、存档文件导入导出、只截游戏画面、按帧输入（按住按键、摇杆、触屏若干帧，一帧是游戏读一次 GamePad）。
    - 在手机上跑完了整套测试脚本，全部按预期：读写设置（写错字段名会报错）、布局导出导入、启动游戏、截图、按帧输入、暂停时的输入和写错的输入被拒绝、存档、存档文件导出（160 MB）再导入另一格、读档、撤销、删除。还只用按帧输入从标题画面走进了 1-1。
+   - 要传给应用的文件用 `adb push` 放进应用的外部文件目录（`Android/data/<包名>/files/agent-uploads/`），命令用文件名引用；传文件时不需要应用开着（`main` e13de415）。
 12. ✅ 2026-12-02 存档改成按函数符号记录游戏会回头调用的模拟器函数（`save-states` 提交 6f7f1932、09f1c5c3、f99f9c28），合并进 `main`。编译时从带符号的 `libCemuAndroid.so` 里列出参数带 `PPCInterpreter_t` 的函数（普通符号和弱符号），写成安装包里的 `callable_symbols.txt`，现在有 1959 个；存档时把位置换成符号，读档时按新版本的表换回位置。符号也记在存档的文件头里，新版本缺某个函数时，在改动游戏内存之前就拒绝读取并说明原因。存档格式升到 5。格式 4 的旧存档被拒绝并写明原因。
+   - 实测：常驻存档用测试版 dev-df6d4360 做；另编一个只用于测试的版本（`wip/xbuild-test`，在重编译器代码里加了一段不执行的代码），1959 个函数的位置全部移动，照样读出了这个存档，游戏以 60 帧继续运行。
+13. ✅ 2026-12-02 SaveBlock NX 的命令通道，合并进 SaveBlock NX 的 `master`（2d32ff03d）。命令说明在那个仓库的 `docs/saveblock/AGENT_CONTROL.md`，脚本是那个仓库的 `tools/saveblock.py`，命令名字和 SaveBlock U 一样。
+   - 覆盖：状态、日志、游戏库和游戏目录、全部模拟器设置、首次设置（密钥、固件、权限、标记完成）、用户目录里的文件导入导出；游戏的暂停、继续、退出、只截游戏画面、按帧输入（一帧是游戏画完一帧，走屏幕按键用的虚拟手柄）。存档类命令被拒绝并说明还没有即时存档。
+   - 实测：用命令通道装了密钥（prod.keys、title.keys）和固件 23.0.1，授予了“所有文件访问”，标记首次设置完成；按 `file://` 路径启动《Captain Toad Treasure Tracker》，截图、暂停、继续、退出正常；按住右摇杆 90 帧镜头转动、松开即停，确认输入按帧送到了游戏。
+   - Eden 原来不认 `file://` 启动地址，已在 `GameHelper.getGame` 里补上。
 
 ## 还要做的
 
-- **新版本读旧存档的实测**：常驻存档（格 1，1-1 开头）是用测试版 dev-df6d4360 做的。装上下一个编译版本后读它；读得了才算验证。
+- **SaveBlock U 的新上传方式实测**：`main` 的新编译装上后，用 `state-export` 再 `state-import` 走一遍，确认 `adb push` 上传在 SaveBlock U 上也正常。
 
 - **个人主页置顶两个仓库**：用户在组织里的成员身份已经公开（2026-12-02），个人主页的 Organizations 里会显示 SaveBlockEmu。个人主页的 Repositories 只列个人账号的仓库，要让两个项目显示在个人主页上，用户在 Overview 页点 Customize your pins，勾选两个仓库（只能在网页上点）。
 - **快捷键存读档**：需要实体手柄才能测：adb 模拟的按键会被当成非手柄按键过滤掉。快捷键和屏幕按钮调用同一段存读档代码，只剩组合键识别没测。
 - **另外三个 Wii U 游戏**：NES Remix、Nintendo Land、Super Mario Maker 都能在玩的过程中存档、读档。
 - **v1 发布**：写 `docs/saveblock/RELEASE_NOTES.md`，打 `v1` 标签，Releases 里出现 APK。
-- **SaveBlock NX 的命令通道**：代码在 SaveBlock NX 仓库的 `agent-control` 分支，云端编译通过（`wip/agent-control`），命令说明在那个分支的 `docs/saveblock/AGENT_CONTROL.md`。命令名字和 SaveBlock U 一样；按帧输入的“一帧”是游戏画完一帧（`PerfStats::EndGameFrame` 上的钩子），走屏幕按键用的虚拟手柄。还要在手机上跑测试，通过后合并进 `master`。Eden 加载速度测试（比较 NSZ 和 NSP）也用这套命令完成。
+- **SaveBlock NX 的游戏库**：游戏库扫描的目录要用系统文件夹选择器给的授权，adb 给不了，所以 agent 现在只能按 `file://` 路径启动游戏，`games` 是空的。要么由用户在界面里选一次 ROMs/Switch 目录，要么让游戏库在有“所有文件访问”时也接受普通路径的目录。
+- **Eden 加载速度测试**：比较 NSZ 和 NSP 的读取时间，用命令通道启动、计时。
 - **flat-overlay**：屏幕按键改成 Lemuroid 那样的扁平样式。颜色和透明度可以自定义，布局能导入导出成文件，像 RetroArch 那样。两个应用都做。
 - **SaveBlock NX 的即时存档**：Eden 是完整的系统内核模拟，没有现成的参考代码，从设计开始做。
 

@@ -2208,3 +2208,33 @@ Wi-Fi 断开后自动打开无线调试，这次成功了。手机日志里能�
 改动都推送到了 [Crisply2404/adb-wifi-switch](https://github.com/Crisply2404/adb-wifi-switch)。方案里记下了这件事，也写了我的长期记录：以后我连手机就运行 `connect.sh`，不再找你要端口。
 
 还没试过的：手机重启以后，小应用的服务能不能自己启动。下次你重启手机后，我连上时会顺便确认。
+
+**用户：**
+
+那接着做saveblock要做的事，要紧的先做，比如所有操作agent都能不点屏幕完成
+
+**assistant：**
+
+The test build for the first two batches of commands is still compiling in the cloud. When it finishes I'll install it on the phone and test status, save/load/undo, screenshots and frame-timed input with `tools/saveblock.py`.
+
+**用户：**
+
+之后要做的事情你也做完。请按一步到位做出成品的标准要求自己。
+
+**assistant：**
+
+SaveBlock NX 的命令通道也写好了，正在云端试编译。手机目前不在局域网里，两个应用的命令通道都要等手机回来才能装上实测。
+
+**用户：**
+
+现在手机有连上WiFi啊
+
+**assistant：**
+
+The phone is back. Here's what the tests have shown so far:
+
+- **Passed on SaveBlock U:** status, setup state, reading and writing settings (a wrong field name gets an error), the game list, logs, layout export and import, launching a game, screenshots, frame-timed input, pause and resume. Input while paused and a malformed input script are both refused, as intended.
+- **Failed on SaveBlock U: saving.** The game had made a callable function that is a weak symbol in the library, and the symbol table only collected ordinary function symbols. I now include weak symbols too, and the new test build is compiling.
+- **SaveBlock NX:** the first build failed because adding a game folder needed one more argument. That's fixed and rebuilding. I also fixed the quoting bug in both scripts: they used to put the URI in quotes themselves, on top of the quotes adb now adds.
+
+When the build finishes I'll rerun the save, load, undo and state import/export part of the test script.
