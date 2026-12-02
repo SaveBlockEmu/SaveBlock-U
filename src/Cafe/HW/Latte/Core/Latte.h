@@ -207,9 +207,12 @@ void LatteRenderTarget_updateViewport();
 #define catchOpenGLError()
 
 namespace SaveStates { class StateStream; }
-void Latte_DoState(SaveStates::StateStream& s);
+void Latte_DoState(SaveStates::StateStream& s, uint32 formatVersion);
 // Drops the guest-address-keyed GPU caches after a state load. Latte thread only.
 void Latte_DropCachesForStateLoad();
+// 读回显卡画出来的贴图，供接下来写存档用；世界停住时由显卡线程调用
+void Latte_CaptureGpuTexturesForState();
+void Latte_DiscardCapturedGpuTextures();
 
 // Latte emulation control
 void Latte_Start();

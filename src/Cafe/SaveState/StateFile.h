@@ -17,7 +17,10 @@ namespace SaveStates
 	// at the first mismatching chunk marker, by which time MEMR has already overwritten
 	// hundreds of megabytes and there is no way back. Refusing is recoverable; corrupting
 	// is not.
-	constexpr uint32 kStateFormatVersion = 5;
+	constexpr uint32 kStateFormatVersion = 6;
+	// 从这一版起 LATT 里带着显卡画出来的贴图。更早的 5 只少这一段，照样能读
+	constexpr uint32 kStateFormatGpuTextures = 6;
+	constexpr uint32 kOldestReadableStateFormatVersion = 5;
 
 	struct StateFileHeader
 	{
