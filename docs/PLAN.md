@@ -80,15 +80,14 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
    - 手机上的设置：小应用有修改系统安全设置的权限（adb 授予）；“耗电管理”里打开了“允许唤醒前台”和“允许完全后台行为”。ColorOS 会冻结后台应用并清掉它登记的网络通知，所以必须用前台服务。
    - 还没试过：手机重启后服务能不能自己启动。
    - adb 设备名可能是服务名，也可能是 IP:端口，脚本里用 `connect.sh` 打印的名字。
+10. ✅ 2026-12-02 一眼看出是安卓应用：两个 README 标题下面紧接一行“An Android app”和 Android 标记；仓库简介以“Android”开头（“Android Wii U emulator with save states (unofficial Fractal build)”，Switch 的同理）；主题标签 android、emulator、save-states，加上 wii-u、wiiu-emulator 或 nintendo-switch、switch-emulator。
 
 ## 还要做的
 
 - **个人主页置顶两个仓库**：用户在组织里的成员身份已经公开（2026-12-02），个人主页的 Organizations 里会显示 SaveBlockEmu。个人主页的 Repositories 只列个人账号的仓库，要让两个项目显示在个人主页上，用户在 Overview 页点 Customize your pins，勾选两个仓库（只能在网页上点）。
 - **存档跨版本读取**：存档里记着游戏会回头调用的模拟器函数，记的是函数在模拟器程序文件里的位置。每编译一次，位置都会变，所以现在存档只能在制作它的编译版本里读取，常驻存档也就每个新版都要重做。改成按函数的名字记录。做完是这样：只改界面、图标、屏幕按键、命令通道的新版本，都能读旧版本的存档；改了模拟器核心的版本（HLE 函数表、模块布局、存档格式变了）仍然拒绝读取并说明原因。然后在格 1 做常驻存档，之后的新版直接读它。
 
-- **快捷键存读档**：需要实体手柄才能测：adb 模拟的按键会被当成非手柄按键过滤掉。快捷键和屏幕按钮调用同一段存读档代码，只剩组合键识别没测。
-- **一眼看出是安卓应用**：两个仓库的 README 标题下面紧接一行写明是安卓应用，加 Android 标记；仓库简介以“Android”开头；加主题标签 android、emulator、save-states，以及 wii-u 或 nintendo-switch。
-- **另外三个 Wii U 游戏**：NES Remix、Nintendo Land、Super Mario Maker 都能在玩的过程中存档、读档。
+- **快捷键存读档**：需要实体手柄才能测：adb 模拟的按键会被当成非手柄按键过滤掉。快捷键和屏幕按钮调用同一段存读档代码，只剩组合键识别没测。- **另外三个 Wii U 游戏**：NES Remix、Nintendo Land、Super Mario Maker 都能在玩的过程中存档、读档。
 - **v1 发布**：写 `docs/saveblock/RELEASE_NOTES.md`，打 `v1` 标签，Releases 里出现 APK。
 - **agent-control**：两个应用都提供 adb 命令通道（只接受 adb 调用的 ContentProvider），覆盖应用里的一切操作。电脑端有 `saveblock` 命令行脚本、命令说明和 skill。存档测试写成脚本，在真手机上运行。Eden 加载速度测试（比较 NSZ 和 NSP）也用这套命令完成。命令包括：
   - 查询状态。

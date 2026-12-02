@@ -2,6 +2,8 @@
 
 # SaveBlock U
 
+<p><img alt="Platform: Android" src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android&amp;logoColor=white"> <b>An Android app</b>: a Wii U emulator for Android phones and handhelds. There is no Windows, macOS or Linux version.</p>
+
 **SaveBlock U is an unofficial save states build of [Fractal](https://github.com/dfdx047/Fractal), the Wii U emulator
 for Android.** It is maintained here and is not made or supported by the Fractal developers: please report problems
 with SaveBlock U here, never to Fractal. Its Switch counterpart is
