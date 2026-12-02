@@ -1356,60 +1356,195 @@ Sources:
 **assistant：**
 
 **离开分支网络，Eden 会不会有意见，还能不能跟着 Eden 更新**
-- Eden 不会有意见，也不会收到通知。Eden 的开发不在 GitHub 上，GitHub 上的 `eden-emulator/mirror` 只是一个镜像，离开它的分支网络，只是让镜像页面上的分支数少 1。他们用的 GPL 许可证允许任何人复制和修改代码，和是不是"分支"关系无关。
-- 离开以后照样能用 Eden 的最新版本接着做。我们拉 Eden 的更新，本来就是用 git 从它的仓库地址直接取（本地的 `upstream` 远程），和 GitHub 上的分支关系无关。
-- 离开以后只少两样我们用不到的东西：仓库页面上的"forked from"字样和"Sync fork"按钮，以及向 Eden 的 GitHub 镜像发 PR。我们不提 PR，Eden 的 PR 本来也不在 GitHub 上收。
+- Eden 不会有意见，也不会收到通知。Eden 不在 GitHub 上开发，GitHub 上的 `eden-emulator/mirror` 只是一个镜像。离开它的分支网络，只会让镜像页面上的分支数少 1。他们用的 GPL 许可证允许任何人复制和修改代码，和是不是"分支"关系无关。
+- 离开以后照样能用 Eden 的最新版本接着做。我们拉 Eden 的更新，本来就是用 git 直接从它的仓库地址取（本地的 `upstream` 远程），和 GitHub 上的分支关系无关。
+- 离开以后只少两样我们用不到的东西：
+  - 仓库页面上的"forked from"字样和"Sync fork"按钮；
+  - 向 Eden 的 GitHub 镜像发 PR。我们不提 PR，Eden 本来也不在 GitHub 上收 PR。
 
 **SaveBlock NX 独立**
 
-GitHub 没有提供用命令离开分支网络的接口，要你在网页上点：
+GitHub 没有用命令离开分支网络的接口，要你在网页上点：
 1. 打开 https://github.com/saveblockemu/SaveBlock-NX/settings
 2. 拉到最下面的 Danger Zone，点 **Leave fork network**，按提示确认。
 
-点完以后，仓库页面上不再显示"forked from eden-emulator/mirror"。
+点完以后，仓库页面上就不再显示"forked from eden-emulator/mirror"。
 
 **SaveBlock U 要不要也独立**
 
 我建议也独立：
-- GitHub 搜索默认不显示分支仓库，独立以后，别人搜 Wii U 模拟器、即时存档时才搜得到 SaveBlock U。
-- Fractal 自己就是一个独立仓库，不是 Cemu 的分支，我们跟它的做法一样。
-- 来源和致谢照样写在 README 里，不会因为独立就看不出它来自 Fractal。
+- GitHub 搜索默认不显示分支仓库。独立以后，别人搜 Wii U 模拟器、即时存档时才能搜到 SaveBlock U。
+- Fractal 自己就是一个独立仓库，不是 Cemu 的分支，我们和它做法一样。
+- 来源和致谢照样写在 README 里，独立以后也看得出它来自 Fractal。
 - SaveBlock U 有 43 MB，没被 fork 过，符合 GitHub 的条件。
 
-同样只能在网页上点：https://github.com/saveblockemu/SaveBlock-U/settings ，最下面的 Danger Zone，点 **Leave fork network**。这个操作不能撤回，你决定要做就点。
+同样只能在网页上点：打开 https://github.com/saveblockemu/SaveBlock-U/settings ，拉到最下面的 Danger Zone，点 **Leave fork network**。这个操作不能撤回，你决定要做再点。
 
 **Fractal 是不是自己维护核心部分**
 
 两样都做。我看了 Fractal 的提交记录：
 - 它的大部分代码来自 Cemu：Cemu 的主要开发者 Exzap 有 489 个提交，SSimco（做了 Cemu 的安卓移植）有 262 个。
-- Fractal 的作者 dfdx047 自己有 305 个提交，其中 139 个改的是模拟器核心（`src/Cafe`），108 个是安卓界面。
+- Fractal 的作者 dfdx047 自己有 305 个提交，其中 139 个改的是模拟器核心（`src/Cafe`），108 个改的是安卓界面。
 - 它也在跟 Cemu 的更新：2026-11-08 合并过一次 Cemu 主线的 220 个提交。
 
 **我们是不是看上去更水**
 
-论自己写的代码量，SaveBlock 确实比 Fractal 少：我们自己的提交有 18 个，其中 9 个改的是模拟器核心；即时存档的核心代码大约 1,500 行，最初那部分来自 Matt-Wood-23 的 7 个提交。
+论自己写的代码量，SaveBlock 确实比 Fractal 少。我们自己的提交有 18 个，其中 9 个改的是模拟器核心。即时存档的核心代码大约 1,500 行，最初那部分来自 Matt-Wood-23 的 7 个提交。
 
-但"水不水"不看代码量，看它有没有做成一件别人没做到的事：
-- 安卓上的 Wii U 和 Switch 模拟器，目前都没有即时存档。SaveBlock 做的就是这一件，而且是最难的那一类改动：要让整个模拟的游戏世界安全地停下、整个存下、再整个恢复，改的全是核心。
-- 这次测试里修好的几个问题（关卡里存不了档、新版本读旧存档会退出），都是在真游戏里一个个查出来、在核心里改掉的，不是换皮。
-- 模拟器圈子里，专门做好一件事的分支很常见，也很受重视，比如 Dolphin 的 Slippi（专门做《任天堂明星大乱斗 DX》联机）和 PrimeHack（专门做《密特罗德 Prime》的鼠标操作）。
+但水不水不看代码量，要看它有没有做成一件别人没做到的事：
+- 安卓上的 Wii U 和 Switch 模拟器，目前都没有即时存档。SaveBlock 做的就是这一件，而且是最难的那一类改动：要让整个模拟的游戏世界安全地停下来、整个存下来、再整个恢复，改的全是核心。
+- 这次测试修好的几个问题（关卡里存不了档、新版本读旧存档会退出），都是在真游戏里一个个查出来、在核心里改掉的，不是换个外观。
+- 模拟器圈子里，专门把一件事做好的分支很常见，也很受重视。比如 Dolphin 的 Slippi，专门做《任天堂明星大乱斗 DX》联机；PrimeHack，专门做《密特罗德 Prime》的鼠标操作。
 
-会让人觉得水的，是另外两种情况：把别人的成果说成自己的，或者分支开了以后就不再更新。前一种我们在 README 里写清了 Fractal、Cemu、Matt-Wood-23 各做了什么；后一种靠定期合并上游、按计划做 v1 发布来避免。
+会让人觉得水的是另外两种情况：
+- 把别人的成果说成自己的。这一点我们在 README 里写清了 Fractal、Cemu、Matt-Wood-23 各做了什么。
+- 分支开了以后就不再更新。这一点靠定期合并上游、按计划做 v1 发布来避免。
 
 **图标**
 
-用你选的第一种：方块右下角写像素字，外面一圈深色描边，不再垫深色底。现在 SaveBlock U 是浅蓝方块写"U"，SaveBlock NX 是红色方块写"NX"，组织标志是不写字的橙色方块。定稿图已经发给你了。
+用你选的第一种：方块右下角写像素字，外面一圈深色描边，不再垫深色底。SaveBlock U 是浅蓝方块写"U"，SaveBlock NX 是红色方块写"NX"，组织标志是不写字的橙色方块。定稿已经推送到 SaveBlock U 的 `main`，方案文件和聊天记录也一起提交了。
 
-不建议在图标上写"Wii U"和"Switch"：
-- 这两个都是任天堂的注册商标。写在我们的图标上，看起来像任天堂出的或者认可的，正好和"非官方"相反，还会给任天堂多一个投诉的理由。
-- 图标只有 32×32 格，"SWITCH"六个字母按 5 像素高写，要占将近整个图标的宽度，会把方块盖住；字再缩小，手机上就认不出了。
-- 不用猜也能知道意思：手机桌面上图标下面就写着"SaveBlock U""SaveBlock NX"，两个仓库的 README 第一句也分别写着这是 Wii U 模拟器、Switch 模拟器。"NX"本来也是 Switch 的开发代号，玩模拟器的人都熟悉。
+我不建议在图标上写"Wii U"和"Switch"：
+- 这两个词都是任天堂的注册商标。写在我们的图标上，看起来像是任天堂出的或者认可的，正好和"非官方"相反，还会给任天堂多一个投诉的理由。
+- 图标只有 32×32 格。"SWITCH"六个字母按 5 像素高来写，几乎要占满整个图标的宽度，会把方块盖住；字再缩小，手机上就认不出了。
+- 不用猜也能知道意思：手机桌面上图标下面写着"SaveBlock U""SaveBlock NX"，两个仓库 README 的第一句也分别写着这是 Wii U 模拟器、Switch 模拟器。"NX"本来就是 Switch 的开发代号，玩模拟器的人都熟悉。
 
 **旧包名的东西**
 
 旧包名的 SaveBlock U 已经卸载了，它的数据目录也一起删掉了。手机上还有一个 `io.github.crisply2404.oldbilibili`，那是你另一个应用，和 SaveBlock 无关，我没有动。
 
-即时存档的测试还是等你不用手机的时候再开始，你说一声我就开始。
+即时存档的测试要占用手机一阵子，你不用手机的时候说一声，我就开始。
 
 Sources:
 - [GitHub Docs：Detaching a fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/detaching-a-fork)
+
+SaveBlock U 也离开分支网络吗？回复"也独立"或"保持分支"。
+
+**用户：**
+
+那你还是建议我们在fractal的基础上继续做而不是别的手机能用的wiiu模拟器吗？还有，目前来讲，fractal还是手机上最好的wiiu模拟器吗？为什么？全面对比一下？还有我说的是在图标上弄上wiiu和switch的机器小图标，不知可不可以
+
+**用户：**
+
+saveblock u也独立吧，既然你建议独立了
+
+**assistant：**
+
+**Fractal 现在是不是手机上最好的 Wii U 模拟器**
+
+是。我查了现在（2026 年 12 月）安卓上能玩 Wii U 的几种办法：
+
+| | Fractal | Cemu Android（SapphireRhodonite 版） | Cemu 官方的安卓移植 | 电脑版 Cemu 放进 Winlator 跑 |
+|---|---|---|---|---|
+| 是什么 | 从 Cemu 分出来的安卓专用版 | 在 SSimco 的安卓移植上改的社区版 | SSimco 提给 Cemu 官方的合并请求 | 用 Winlator 在手机上跑 Windows 版 Cemu |
+| 最新版本 | v0.2-beta，2026-11-22 | 0.5.2，2026-07-03 | 2026-05 提交，到现在还没合并，没有官方安装包 | 电脑版 Cemu 2.6（2025-02） |
+| 更新快不快 | 很快：两周出了两版，v0.2 一版就有 118 个提交 | 已经 5 个月没更新 | 官方说先出 Cemu 2.7，之后再考虑合并 | 跟电脑版走 |
+| 专门为手机做的优化 | 最多（见表格下面） | 有安卓界面，支持双屏机、外接屏、存档同步；核心部分的优化少 | 基本是原版 Cemu 搬到安卓 | 没有，还要先把 x86 程序转成 ARM 来跑，最慢 |
+| 游戏修复 | v0.2 修好或改善了约 30 个游戏 | 跟着上游 | 跟着上游 | 电脑版的兼容性 |
+| 谁在做 | 一个人（dfdx047），GitHub 90 星 | 一个人，267 星 | Cemu 官方仓库，1 万多星 | — |
+
+Fractal 专门为手机做的优化包括：
+- 专门调 Adreno 和 Mali 显卡。
+- 用实际运行的数据来优化编译。
+- 用 ARM 指令加快读盘、读游戏和贴图解码。
+- 压缩贴图不解压，省一半显存；内存也省了不少。
+- 模拟的 CPU 固定在大核上。
+- 自带 Turnip、PanVK 等自定义显卡驱动的管理。
+- 有补帧。
+
+所以 Fractal 好在三点：它是唯一一个专门为手机显卡和 ARM 处理器做核心优化的；它更新得最勤；它一直在跟 Cemu 的更新。我们用 SaveBlock U（就是 Fractal 加上即时存档）在你手机上测《超级马力欧 3D 世界》，也是稳定 60 帧。
+
+它的弱点是新：第一版 2026-11-15 才发布，还是测试版，而且只有一个人在做。
+
+**还建议在 Fractal 上继续做吗**
+
+建议。上面三点正是 SaveBlock U 最需要的底子：跑得快、修得勤、手机上的问题有人管。
+
+万一 Fractal 停了，我们也有退路。即时存档几乎全写在 Cemu 的核心部分（`src/Cafe`），而上面这几个安卓版用的都是 Cemu 的核心。所以即时存档能搬到别的 Cemu 安卓版上，比如官方安卓移植合并以后的版本，要改的主要是界面那一层。
+
+**图标上放机器小图**
+
+可以，我已经画好了，和字母版放在一起比对。右下角换成像素画的主机小图，外面同样一圈深色描边：
+- **Switch**：左蓝右红两个手柄夹着黑色屏幕，缩小到 48 像素也一眼认得出。
+- **Wii U 手柄**：白色机身、中间一块屏幕、两侧摇杆。大图里清楚，缩小后只剩一个白色小块，没有 Switch 那么好认。
+
+机器小图比字母更不用猜。但画的是任天堂的机器，比写字母更容易让人联想到任天堂官方。好在用主机的图来区分平台是常见做法，很多模拟器前端（比如 RetroArch）都这样做。
+
+两种画法都在 `make_logo.py` 里，你选哪种，应用图标就用哪种。
+
+**SaveBlock U 也独立**
+
+好。和 SaveBlock NX 一样，要你在网页上点：打开 https://github.com/saveblockemu/SaveBlock-U/settings ，拉到最下面的 Danger Zone，点 **Leave fork network**。方案文件里也记下了两个仓库都独立。
+
+即时存档的测试还是等你不用手机的时候再开始。
+
+Sources:
+- [Fractal 的发布页](https://github.com/dfdx047/Fractal/releases)
+- [Cemu Android（SapphireRhodonite）的发布页](https://github.com/SapphireRhodonite/Cemu/releases)
+- [Cemu 官方仓库：Add Android port #1909](https://github.com/cemu-project/Cemu/pull/1909)
+- [Wii U Emulation on Handhelds in 2026（heldgames）](https://heldgames.com/guides/wii-u-emulation-handheld)
+- [Cemu Android Setup Guide（retrohandheldhq）](https://retrohandheldhq.com/posts/cemu-android-setup-guide/)
+
+应用图标右下角用哪种？回复"字母"或"机器小图"。
+
+**用户：**
+
+![组织页面截图：头像已换成像素方块，显示名 SaveBlockEmu](chat-assets/saveblockemu-org-page.png)
+
+这组织名只能全部小写吗，不能SaveBlockEmu这样大写吗。还有wiiu看上去是单屏还是双屏？你弄的wiiu图标有辨识度吗，比起任天堂或者不是任天堂的其他机器？
+
+**assistant：**
+
+组织头像已经换上了，方案文件里记下了。
+
+**组织名能不能写成 SaveBlockEmu**
+
+能显示成大写，有两层：
+- **显示名**：截图里那行大字"SaveBlockEmu"就是组织的显示名，你已经设成大写了，别人打开组织页面最先看到的就是它。
+- **组织名本身**（网址和左上角那个小写的 saveblockemu）：GitHub 的名字不分大小写，github.com/SaveBlockEmu 和 github.com/saveblockemu 打开的是同一个组织；但它会按你起名时输入的样子显示，比如你的账号就显示成 Crisply2404。
+
+想让组织名本身也显示成 SaveBlockEmu，要在组织设置最下面点 Rename organization，改成 SaveBlockEmu。要注意两点：
+- GitHub 的文档没写明组织只改大小写能不能直接改。个人账号只改大小写是允许的。如果组织不让直接改，就得先改成别的名字、再改回 SaveBlockEmu，中间那一小会儿，saveblockemu 这个名字有被别人抢注的可能。
+- 改大小写不影响别的东西：网址不分大小写，现有的链接照样能打开；包名 `io.github.saveblockemu.u` 按安卓的习惯本来就是全小写，不用跟着改。
+
+**Wii U 小图是单屏还是双屏**
+
+单屏。我画的只是 Wii U 的手柄（GamePad），手柄本身只有一块屏幕。Wii U 的"双屏"是电视一块、手柄一块，图上没有电视。
+
+**它有没有辨识度**
+
+不高：
+- 12×5 格只画得出"白色长方块、中间一块深色屏幕、两边两个点"。手柄真正的特征，比如宽宽的椭圆机身、屏幕两侧上方的摇杆、下面的十字键和按键，在这个大小都画不出来。
+- 剩下的样子，像任何一台带屏幕的掌机或平板：PS Vita、Steam Deck、Switch Lite，甚至普通平板，都能对上。
+- Switch 好认，是因为左蓝右红的手柄是它独有的颜色记号。Wii U 没有这样的颜色记号，它的手柄是白色或黑色，和很多机器一样。
+- 加上电视画成"双屏"更贴近 Wii U，但图标右下角放不下两样东西，缩小后会糊成一团。
+
+另外，两个仓库现在还是分支：Leave fork network 那个按钮还要你在网页上点（SaveBlock-U 和 SaveBlock-NX 各点一次）。
+
+Sources:
+- [GitHub Docs：Renaming an organization](https://docs.github.com/en/organizations/managing-organization-settings/renaming-an-organization)
+- [GitHub Community：Changing username case](https://github.community/t/changing-username-case/898)
+
+应用图标右下角用哪种？回复"字母"或"机器小图"。
+
+**用户：**
+
+机器小图，但更有辨识度？
+
+**assistant：**
+
+用机器小图，我把它画大、画出各自独有的样子，现在两个都认得出了。图已经发给你，下面一排是 48 像素的手机图标大小。
+
+**Wii U 手柄**从 12×5 格放大到 16×9 格，画出了它独有的那套布局：
+- 白色的宽机身，中间一块屏幕。
+- 屏幕两边上方各一个摇杆。
+- 左边摇杆下面是十字键，右边摇杆下面是菱形排列的四个按键。
+- 屏幕用 Wii U 主菜单那种浅蓝色，和 PS Vita、Steam Deck 这些机器的黑屏幕分开。
+
+**Switch** 也画成同样大小：左蓝右红两个手柄夹着黑色屏幕，两个手柄上各点出摇杆和按键，左边摇杆在上、右边摇杆在下，和真机一样。
+
+小图放大以后，会盖住方块右下角的一小块，但方块正面的回转时钟一点没被挡住。
+
+既然定了机器小图，`make_logo.py` 里写字母的那种画法就删掉了，现在它只画这一版：橙色的组织标志、浅蓝方块配 Wii U 手柄、红色方块配 Switch。方案文件也改成了这个定稿。
+
+接下来要做的是把这两张图做成两个应用真正的启动图标，换掉 Fractal 和 Eden 原来的图标。安卓会把启动图标裁成圆形、圆角方形等形状，所以整张图要缩进安全区域，右下角的小图才不会被裁掉。

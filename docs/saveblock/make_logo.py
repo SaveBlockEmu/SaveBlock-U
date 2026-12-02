@@ -6,10 +6,10 @@ from PIL import Image, ImageDraw
 # 深靛蓝底，背后一个浅一点的圆，一块带厚度、深色轮廓和左上亮边的方块，
 # 方块正面是深靛蓝的回转箭头（缺口在左边，箭头尖朝下）和时钟指针。
 # 方块的颜色分三种：org 橙色是组织的标志，u 浅蓝是 SaveBlock U，nx 红色是 SaveBlock NX。
-# 两个应用的图标右下角写像素字"U"或"NX"：方块的浅色，外面一圈深色描边。
+# 两个应用的图标右下角放一台像素画的主机小图（Wii U 手柄或 Switch），外面一圈深色描边。
 # 用法：
 #   python3 make_logo.py <org|u|nx> <输出.png> <放大倍数>，比如放大 32 倍得到 1024×1024 的图
-#   python3 make_logo.py compare <输出.png>   三种并排，下面一排是 48 像素的手机图标大小
+#   python3 make_logo.py compare <输出.png>   三个并排，下面一排是 48 像素的手机图标大小
 
 N = 32
 BG = "#24215A"
@@ -39,14 +39,37 @@ GLYPH_ROWS = [
     ".....gggg....",
 ]
 
-# 像素字母，5 像素高
-LETTERS = {
-    "U": ["X..X", "X..X", "X..X", "X..X", ".XX."],
-    "N": ["X..X", "XX.X", "X.XX", "X..X", "X..X"],
-    "X": ["X...X", ".X.X.", "..X..", ".X.X.", "X...X"],
+# 每个应用的主机小图，16×9 格，组织标志没有：
+#   Wii U 手柄：白色宽机身，中间浅蓝屏幕（Wii U 主菜单的颜色），屏幕两边上方各一个摇杆，
+#               左边摇杆下面是十字键，右边摇杆下面是菱形排列的四个按键
+#   Switch：左蓝右红两个手柄夹着黑色屏幕，左边摇杆在上，右边摇杆在下
+# w 白色机身，s Wii U 屏幕，n Switch 屏幕，k 摇杆和按键，b 蓝手柄，r 红手柄，f 屏幕边框
+CONSOLES = {
+    "u": [
+        ".wwwwwwwwwwwwww.",
+        "wwkwffffffffwkww",
+        "wwwwfssssssfwwww",
+        "wwkwfssssssfwkww",
+        "wkkkfssssssfkwkw",
+        "wwkwfssssssfwkww",
+        "wwwwfssssssfwwww",
+        "wwwwffffffffwwww",
+        ".wwwwwwwwwwwwww.",
+    ],
+    "nx": [
+        ".bbffffffffffrr.",
+        "bbbfnnnnnnnnfrrr",
+        "bkbfnnnnnnnnfrkr",
+        "bbbfnnnnnnnnfrrr",
+        "bbbfnnnnnnnnfrrr",
+        "bkbfnnnnnnnnfrkr",
+        "bbbfnnnnnnnnfrrr",
+        "bbbffffffffffrrr",
+        ".bbffffffffffrr.",
+    ],
 }
-# 每个应用的字；组织标志不写字
-LABELS = {"u": "U", "nx": "NX"}
+CONSOLE_COLORS = {"w": "#F4F4F4", "s": "#7FD3F2", "n": "#1E1E24", "k": "#3A3A40",
+                  "b": "#18B4E8", "r": "#FF4554", "f": "#2E2E33"}
 
 
 def hex_color(h):
@@ -55,7 +78,7 @@ def hex_color(h):
 
 def draw(name):
     depth, front, inner, shine = BLOCK_COLORS[name]
-    label = LABELS.get(name, "")
+    console = CONSOLES.get(name)
     px = [[BG] * N for _ in range(N)]
 
     def put(x, y, c):
@@ -100,24 +123,18 @@ def draw(name):
             if bit == "g":
                 put(9 + dx, 9 + dy, GLYPH)
 
-    if label:
-        # 右下角的字：先把字母周围一圈（含斜角）涂成描边色，再写字
-        width = sum(len(LETTERS[ch][0]) for ch in label) + len(label) - 1
-        cells = set()
-        x = N - 2 - width
-        for ch in label:
-            for dy, row in enumerate(LETTERS[ch]):
-                for dx, bit in enumerate(row):
-                    if bit == "X":
-                        cells.add((x + dx, N - 7 + dy))
-            x += len(LETTERS[ch][0]) + 1
+    if console:
+        # 右下角的主机小图，离边 1 格。先把它周围一圈（含斜角）涂成描边色，再画小图
+        x0, y0 = N - 1 - len(console[0]), N - 1 - len(console)
+        cells = {(x0 + dx, y0 + dy): CONSOLE_COLORS[ch]
+                 for dy, row in enumerate(console) for dx, ch in enumerate(row) if ch != "."}
         for cx, cy in cells:
             for nx in (cx - 1, cx, cx + 1):
                 for ny in (cy - 1, cy, cy + 1):
                     if (nx, ny) not in cells:
                         put(nx, ny, EDGE)
-        for cx, cy in cells:
-            put(cx, cy, inner)
+        for (cx, cy), c in cells.items():
+            put(cx, cy, c)
 
     img = Image.new("RGB", (N, N))
     for y in range(N):
