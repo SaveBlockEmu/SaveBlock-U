@@ -344,6 +344,30 @@ fun InputOverlaySettings.upsertShortcut(type: OverlayControllerType, shortcut: O
         )
     }
 
+private val quickStateActions = setOf(HotkeyAction.QUICK_SAVE_STATE, HotkeyAction.QUICK_LOAD_STATE)
+
+/** Whether the active profile of [type] has a quick save or quick load shortcut button. */
+fun InputOverlaySettings.hasQuickStateButtons(type: OverlayControllerType): Boolean =
+    activeProfile(type).shortcuts.any { it.action in quickStateActions }
+
+/**
+ * Adds a quick save and a quick load shortcut button to the active profile of [type], at the default
+ * shortcut spots, or removes every quick save and quick load button from it.
+ */
+fun InputOverlaySettings.setQuickStateButtons(type: OverlayControllerType, shown: Boolean): InputOverlaySettings =
+    updateActiveProfile(type) { profile ->
+        val existing = profile.shortcuts.filter { it.action in quickStateActions }
+        when {
+            shown && existing.isEmpty() ->
+                profile.copy(shortcuts = profile.shortcuts + quickStateActions.map { OverlayShortcut(action = it) })
+            !shown -> profile.copy(
+                shortcuts = profile.shortcuts - existing.toSet(),
+                styles = profile.styles - existing.map { it.id }.toSet(),
+            )
+            else -> profile
+        }
+    }
+
 fun InputOverlaySettings.deleteShortcut(type: OverlayControllerType, shortcutId: String): InputOverlaySettings =
     updateActiveProfile(type) { profile ->
         profile.copy(shortcuts = profile.shortcuts.filterNot { it.id == shortcutId }, styles = profile.styles - shortcutId)
