@@ -16,7 +16,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
+import dev.dfd.fractal.nativeinterface.NativeActiveSettings
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 /**
  * 命令通道里管正在运行的游戏的那一半。正式版里它和游戏在同一个进程（:EmulationProcess），
@@ -84,9 +86,12 @@ class AgentGameProvider : AgentProvider() {
         outcome.failure?.let(::refused) ?: ok { put("message", outcome.message) }
 
     private fun slots(): JSONArray = JSONArray().apply {
+        val userData = File(NativeActiveSettings.getUserDataPath()).canonicalFile
         for (slot in runBlocking { SaveStateActions.readSlots() }) {
             put(JSONObject().apply {
                 put("slot", slot.slot)
+                // 相对模拟器数据目录的路径，用 file-export / file-import 导出、导入存档文件
+                put("file", File(NativeSaveStates.getSlotPath(slot.slot)).canonicalFile.relativeTo(userData).path)
                 put("quick", slot.slot == NativeSaveStates.QUICK_SLOT)
                 put("empty", slot.isEmpty)
                 slot.timestamp?.let { put("time", it) }
