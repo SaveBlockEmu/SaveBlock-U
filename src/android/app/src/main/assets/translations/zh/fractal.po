@@ -1,0 +1,3894 @@
+# Fractal app strings, Simplified Chinese.
+# The msgid is the English text passed to tr()/trNoop() in the Kotlin sources.
+# Cemu core strings live in cemu.po (generated from upstream Cemu); entries here win over it.
+msgid ""
+msgstr ""
+"Project-Id-Version: Fractal VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-02 01:03+0000\n"
+"PO-Revision-Date: 2026-12-02 01:03+0000\n"
+"Last-Translator: Fractal\n"
+"Language: zh\n"
+"Language-Team: Fractal\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "30 FPS"
+msgstr "30 FPS"
+
+msgid "30 FPS gives steadier frame pacing when the device can't hold 60. Picking a limit enables FPS++."
+msgstr "设备撑不住 60 帧时，30 FPS 的帧间隔更稳定。选择限制会启用 FPS++。"
+
+msgid "60 FPS"
+msgstr "60 FPS"
+
+msgid "About Fractal"
+msgstr "关于 Fractal"
+
+msgid "About title"
+msgstr "关于游戏"
+
+msgid "Above"
+msgstr "上方"
+
+msgid "Account information"
+msgstr "账号信息"
+
+msgid "Account name may not be empty!"
+msgstr "账号名称不能为空！"
+
+msgid "Account settings"
+msgstr "账号设置"
+
+msgid "AccountId missing (The account is not connected to a NNID/PNID)"
+msgstr "缺少 AccountId（这个账号没有关联 NNID/PNID）"
+
+msgid "AccountPasswordCache is empty (The remember password option on your Wii U must be enabled for this account before dumping it)"
+msgstr "AccountPasswordCache 为空（导出之前，必须先在 Wii U 上为这个账号开启“记住密码”）"
+
+msgid "Accurate barriers"
+msgstr "精确屏障"
+
+msgid "Active account"
+msgstr "当前账号"
+
+msgid "Active preset"
+msgstr "当前预设"
+
+msgid "Activity"
+msgstr "活动"
+
+msgid "Add folder"
+msgstr "添加文件夹"
+
+msgid "Add game folder"
+msgstr "添加游戏文件夹"
+
+msgid "Add macro"
+msgstr "添加宏"
+
+msgid "Add step"
+msgstr "添加步骤"
+
+msgid "Add the folder where your Wii U games are. Fractal looks for games in every folder inside it."
+msgstr "添加存放 Wii U 游戏的文件夹。Fractal 会在它里面的每个文件夹里查找游戏。"
+
+msgid "Add to favorites"
+msgstr "加入收藏"
+
+msgid "Advanced"
+msgstr "高级"
+
+msgid "All graphic packs"
+msgstr "全部图形包"
+
+msgid "All set. You can reopen this setup any time from the library options or the settings."
+msgstr "全部设置好了。之后可以随时从游戏库选项或设置里重新打开这个向导。"
+
+msgid "AMD FSR 1"
+msgstr "AMD FSR 1"
+
+msgid "Android always syncs to the display. Triple buffering (mailbox) lets the game run without waiting for the screen; if the driver does not offer it, double buffering is used"
+msgstr "安卓总是跟显示器同步。三重缓冲（mailbox）让游戏不用等待屏幕；驱动不支持时使用双重缓冲"
+
+msgid "Animated"
+msgstr "动态"
+
+msgid "App and console language, GamePad screen position, battery saving"
+msgstr "应用和主机的语言、GamePad 画面位置、省电"
+
+msgid "App language"
+msgstr "应用语言"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "Are you really sure you want to delete the following entry?"
+msgstr "确定要删除下面这一项吗？"
+
+#, python-brace-format
+msgid "Are you sure you want to delete the account {0} with id {1}?"
+msgstr "确定要删除账号 {0}（ID {1}）吗？"
+
+msgid "Are you sure you want to exit?"
+msgstr "确定要退出吗？"
+
+msgid "Async shader compile"
+msgstr "异步编译着色器"
+
+msgid "Audio"
+msgstr "音频"
+
+msgid "Audio output"
+msgstr "音频输出"
+
+msgid "Audio settings"
+msgstr "音频设置"
+
+msgid "Australia"
+msgstr "澳大利亚"
+
+msgid "Auto"
+msgstr "自动"
+
+msgid "Auto (recommended)"
+msgstr "自动（推荐）"
+
+msgid "Available"
+msgstr "可用"
+
+msgid "Axis"
+msgstr "摇杆轴"
+
+msgid "Back"
+msgstr "返回"
+
+msgid "Base"
+msgstr "基础"
+
+msgid "Base game"
+msgstr "游戏本体"
+
+msgid "Below"
+msgstr "下方"
+
+msgid "Bicubic"
+msgstr "双三次"
+
+msgid "Bilinear"
+msgstr "双线性"
+
+msgid "Birthday"
+msgstr "生日"
+
+msgid "Blow mic"
+msgstr "吹麦克风"
+
+msgid "blow mic"
+msgstr "吹麦克风"
+
+msgid "Blur"
+msgstr "模糊"
+
+msgid "Boot sound"
+msgstr "开机声音"
+
+msgid "Bottom center"
+msgstr "底部中间"
+
+msgid "Bottom left"
+msgstr "左下"
+
+msgid "Bottom right"
+msgstr "右下"
+
+msgid "Breathing facets"
+msgstr "呼吸的晶面"
+
+msgid "Button combinations for emulator actions"
+msgstr "执行模拟器操作的按键组合"
+
+msgid "Buttons"
+msgstr "按键"
+
+msgid "Buttons pressed together while the macro is held"
+msgstr "按住宏时一起按下的按键"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Cancel compressing title"
+msgstr "取消压缩游戏"
+
+msgid "Cancel installing title"
+msgstr "取消安装游戏"
+
+msgid "Carousel"
+msgstr "轮播"
+
+#, python-brace-format
+msgid "Cemu original authors: {0}"
+msgstr "Cemu 原作者：{0}"
+
+msgid "Changes apply right away, so this screen is the preview."
+msgstr "改动马上生效，这个画面就是预览。"
+
+msgid "Changes discarded"
+msgstr "已放弃改动"
+
+msgid "Checking the zip…"
+msgstr "正在检查 zip 文件…"
+
+msgid "Checking version..."
+msgstr "正在检查版本..."
+
+msgid "China"
+msgstr "中国"
+
+msgid "Chinese"
+msgstr "中文"
+
+msgid "Choose the language of the app. You can change it later in the settings."
+msgstr "选择应用的语言。之后可以在设置里更改。"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "click"
+msgstr "点按"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Collecting list of files..."
+msgstr "正在收集文件列表..."
+
+msgid "Combo"
+msgstr "组合键"
+
+msgid "coming after device tests"
+msgstr "设备测试之后推出"
+
+msgid "Compensates for a screen that uses the piecewise sRGB curve instead of a pure gamma curve. More accurate dark scenes, but may cause banding"
+msgstr "补偿使用分段 sRGB 曲线（而不是纯伽马曲线）的屏幕。暗部更准确，但可能出现色带"
+
+msgid "Compressing title"
+msgstr "正在压缩游戏"
+
+msgid "Configuration"
+msgstr "配置"
+
+msgid "Configure game"
+msgstr "设置游戏"
+
+msgid "Confirmation"
+msgstr "确认"
+
+msgid "Console language"
+msgstr "主机语言"
+
+msgid "Controller"
+msgstr "手柄"
+
+msgid "Controller has no motion sensors"
+msgstr "手柄没有体感传感器"
+
+msgid "Controller profiles"
+msgstr "手柄配置"
+
+msgid "Controller settings"
+msgstr "手柄设置"
+
+#, python-brace-format
+msgid "Controller {0}"
+msgstr "手柄 {0}"
+
+msgid "Controllers"
+msgstr "手柄"
+
+msgid "Controls"
+msgstr "操作"
+
+msgid "Controls the accuracy of floating point multiplication in shaders"
+msgstr "控制着色器里浮点乘法的精度"
+
+msgid "Convert to WUA"
+msgstr "转换为 WUA"
+
+msgid "Converting files..."
+msgstr "正在转换文件..."
+
+msgid "Copied to clipboard"
+msgstr "已复制到剪贴板"
+
+msgid "Could not decrypt title because title.tik is missing."
+msgstr "无法解密游戏，因为缺少 title.tik。"
+
+msgid "Could not decrypt title. Make sure that keys.txt contains the correct disc key for this title."
+msgstr "无法解密游戏。请确认 keys.txt 里有这个游戏正确的光盘密钥。"
+
+#, python-brace-format
+msgid "Could not load releases: {0}"
+msgstr "无法载入发布列表：{0}"
+
+msgid "Could not open the chosen file"
+msgstr "无法打开所选文件"
+
+msgid "Couldn't create shortcut for game"
+msgstr "无法为游戏创建快捷方式"
+
+msgid "Country"
+msgstr "国家或地区"
+
+msgid "CPU"
+msgstr "CPU"
+
+msgid "CPU mode"
+msgstr "CPU 模式"
+
+msgid "CPU usage"
+msgstr "CPU 占用"
+
+msgid "CPU usage of Fractal in percent"
+msgstr "Fractal 的 CPU 占用百分比"
+
+msgid "Create"
+msgstr "创建"
+
+msgid "Create new account"
+msgstr "新建账号"
+
+msgid "Create shortcut"
+msgstr "创建快捷方式"
+
+msgid "Current"
+msgstr "当前"
+
+msgid "Current choice"
+msgstr "当前选择"
+
+msgid "Custom"
+msgstr "自定义"
+
+msgid "Custom driver"
+msgstr "自定义驱动"
+
+msgid "Custom driver failed"
+msgstr "自定义驱动启动失败"
+
+msgid "Custom drivers"
+msgstr "自定义驱动"
+
+msgid "Custom drivers are not supported on this GPU; the system driver is used"
+msgstr "这块显卡不支持自定义驱动，使用系统驱动"
+
+msgid "D-pad"
+msgstr "十字键"
+
+msgid "Deadzone"
+msgstr "无效区"
+
+msgid "Debug"
+msgstr "调试"
+
+msgid "Default"
+msgstr "默认"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Delete macro"
+msgstr "删除宏"
+
+msgid "Delete profile"
+msgstr "删除配置"
+
+msgid "Delete step"
+msgstr "删除步骤"
+
+#, python-brace-format
+msgid "Delete the macro \"{0}\"?"
+msgstr "删除宏“{0}”？"
+
+#, python-brace-format
+msgid "Delete the profile \"{0}\" with its layout and macros?"
+msgstr "删除配置“{0}”以及它的布局和宏？"
+
+msgid "Deleted title entry"
+msgstr "已删除游戏条目"
+
+msgid "Deletes the shader and pipeline caches of this game; they are rebuilt while playing"
+msgstr "删除这个游戏的着色器和管线缓存；玩的时候会重新生成"
+
+msgid "Deleting"
+msgstr "正在删除"
+
+#, python-brace-format
+msgid "Deleting: {0}"
+msgstr "正在删除：{0}"
+
+msgid "Detecting GPU…"
+msgstr "正在检测显卡…"
+
+msgid "Device controller"
+msgstr "设备自带手柄"
+
+msgid "Device settings"
+msgstr "设备设置"
+
+msgid "Dimensions figure"
+msgstr "Dimensions 人偶"
+
+msgid "Dimensions figure creator"
+msgstr "Dimensions 人偶创建器"
+
+msgid "Dimensions Figure Mover"
+msgstr "Dimensions 人偶移动器"
+
+msgid "Dimensions figures"
+msgstr "Dimensions 人偶"
+
+msgid "Dimensions Toypad"
+msgstr "Dimensions Toypad"
+
+msgid "Disabled"
+msgstr "已关闭"
+
+msgid "Disabling the accurate barriers option will lead to flickering graphics but may improve performance. It is highly recommended to leave it turned on"
+msgstr "关闭精确屏障会导致画面闪烁，但可能提升性能。强烈建议保持开启"
+
+msgid "Display gamma"
+msgstr "显示伽马"
+
+msgid "Displays internal debug information (Vulkan only)"
+msgstr "显示内部调试信息（仅限 Vulkan）"
+
+msgid "Displays the active controller profile when starting a game"
+msgstr "启动游戏时显示正在使用的手柄配置"
+
+msgid "DLC"
+msgstr "DLC"
+
+msgid "Do you really want to cancel compressing the title?"
+msgstr "确定要取消压缩这个游戏吗？"
+
+msgid ""
+"Do you really want to cancel the installation process?\n"
+"\n"
+"Canceling the process will delete the applied files."
+msgstr ""
+"确定要取消安装吗？\n"
+"\n"
+"取消会删除已经写入的文件。"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "down"
+msgstr "下"
+
+#, python-brace-format
+msgid "Download failed: {0}"
+msgstr "下载失败：{0}"
+
+msgid "Download graphic packs"
+msgstr "下载图形包"
+
+msgid "Downloaded latest graphic packs"
+msgstr "已下载最新的图形包"
+
+msgid "Downloading graphic packs..."
+msgstr "正在下载图形包..."
+
+msgid "Downloading…"
+msgstr "正在下载…"
+
+msgid "Downscale filter"
+msgstr "缩小滤镜"
+
+msgid "Drag an input to move it, pinch to resize it. Long press it for its options."
+msgstr "拖动按键可以移动，双指捏合可以缩放。长按打开它的选项。"
+
+msgid "Drag an input to resize it. Long press it for its options."
+msgstr "拖动按键可以调整大小。长按打开它的选项。"
+
+msgid "Draw calls per frame"
+msgstr "每帧绘制调用次数"
+
+msgid "Drifting triangles"
+msgstr "漂移的三角形"
+
+msgid "Driver"
+msgstr "驱动"
+
+msgid "Drivers"
+msgstr "驱动"
+
+msgid "Duplicate"
+msgstr "复制一份"
+
+msgid "Duplicate profile"
+msgstr "复制配置"
+
+msgid "Dutch"
+msgstr "荷兰语"
+
+msgid "Each controller type has its own profiles. Positions, sizes and button options (toggle, turbo) are edited on the overlay: open the menu while playing and choose Edit inputs, then long press an input."
+msgstr "每种手柄类型有各自的配置。位置、大小和按键选项（切换、连发）在屏幕按键上编辑：游戏中打开菜单，选择“编辑按键”，再长按一个按键。"
+
+msgid "Each profile has its own positions, sizes, button options and macros."
+msgstr "每个配置有各自的位置、大小、按键选项和宏。"
+
+msgid "Economy mode"
+msgstr "省电模式"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Edit game profile"
+msgstr "编辑游戏配置"
+
+msgid "Edit input positions"
+msgstr "编辑按键位置"
+
+msgid "Edit macro"
+msgstr "编辑宏"
+
+msgid "Email"
+msgstr "邮箱"
+
+msgid "Emulate Dimensions Toypad"
+msgstr "模拟 Dimensions Toypad"
+
+msgid "Emulate Infinity Base"
+msgstr "模拟 Infinity Base"
+
+msgid "Emulate Skylander Portal"
+msgstr "模拟 Skylander Portal"
+
+msgid "Emulated controller"
+msgstr "模拟的手柄"
+
+#, python-brace-format
+msgid "Emulated controller: {0}"
+msgstr "模拟的手柄：{0}"
+
+msgid "Emulated controllers"
+msgstr "模拟的手柄"
+
+msgid "Emulated controllers, mappings and device motion"
+msgstr "模拟的手柄、按键映射和设备体感"
+
+msgid "Emulated CPU cycles a thread runs before the next one gets a turn"
+msgstr "模拟的 CPU 每个线程运行多少周期后轮到下一个线程"
+
+msgid "Emulated USB Devices"
+msgstr "模拟的 USB 设备"
+
+msgid "Emulated USB devices"
+msgstr "模拟的 USB 设备"
+
+msgid "Emulated USB Devices settings"
+msgstr "模拟的 USB 设备设置"
+
+msgid "Enable audio output for the Wii U Gamepad"
+msgstr "为 Wii U GamePad 开启声音输出"
+
+msgid "Enable audio output for the Wii U TV"
+msgstr "为 Wii U 电视画面开启声音输出"
+
+msgid "Enable input overlay"
+msgstr "开启屏幕按键"
+
+msgid "Enable motion"
+msgstr "开启体感"
+
+msgid "Enable vibrate on touch"
+msgstr "触摸时振动"
+
+msgid "Enabled"
+msgstr "已开启"
+
+msgid ""
+"Enables async shader and pipeline compilation. Reduces stutter at the cost of objects not rendering for a short time.\n"
+"Vulkan only"
+msgstr ""
+"开启着色器和管线的异步编译。减少卡顿，代价是有些物体会短暂不显示。\n"
+"仅限 Vulkan"
+
+msgid "Encrypted games (.wud, .wux)"
+msgstr "加密的游戏（.wud、.wux）"
+
+msgid "English"
+msgstr "英语"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Error installing"
+msgstr "安装出错"
+
+msgid "Error while converting"
+msgstr "转换时出错"
+
+msgid "Europe"
+msgstr "欧洲"
+
+msgid "Exit"
+msgstr "退出"
+
+msgid "Exit confirmation"
+msgstr "退出前确认"
+
+msgid "Experimental"
+msgstr "实验性"
+
+msgid "Experimental: automatic builds, not tested before release"
+msgstr "实验性：自动编译的版本，发布前没有测试"
+
+msgid "Experimental: PanVK and malisx2 drivers for this GPU are listed below. If a driver fails, Fractal goes back to the system driver."
+msgstr "实验性：下面列出了这块显卡可用的 PanVK 和 malisx2 驱动。驱动启动失败时，Fractal 会改回系统驱动。"
+
+msgid "Export save"
+msgstr "导出存档"
+
+msgid "Export shader cache"
+msgstr "导出着色器缓存"
+
+msgid "Exporting save…"
+msgstr "正在导出存档…"
+
+msgid "Exporting shader cache…"
+msgstr "正在导出着色器缓存…"
+
+msgid "Extra"
+msgstr "额外"
+
+msgid "Extracting..."
+msgstr "正在解压..."
+
+msgid "Facets: cyan"
+msgstr "晶面：青色"
+
+msgid "Facets: ink"
+msgstr "晶面：墨色"
+
+msgid "Facets: magenta"
+msgstr "晶面：品红"
+
+msgid "Facets: purple"
+msgstr "晶面：紫色"
+
+msgid "Facets: synthwave"
+msgstr "晶面：合成波"
+
+#, python-brace-format
+msgid "Failed creating renderer: {0}"
+msgstr "无法创建渲染器：{0}"
+
+#, python-brace-format
+msgid "Failed creating surface: {0}"
+msgstr "无法创建绘制表面：{0}"
+
+msgid "Failed to create figure"
+msgstr "无法创建人偶"
+
+msgid "Failed to delete title entry"
+msgstr "无法删除游戏条目"
+
+msgid "Failed to download graphic packs"
+msgstr "无法下载图形包"
+
+msgid "Failed to initialize"
+msgstr "初始化失败"
+
+msgid "Failed to launch title"
+msgstr "无法启动游戏"
+
+msgid "Failed to load figure"
+msgstr "无法载入人偶"
+
+msgid "Failed to open Fractal folder"
+msgstr "无法打开 Fractal 文件夹"
+
+msgid "Failed to create the debug report"
+msgstr "无法生成调试报告"
+
+#, python-brace-format
+msgid "Failed: {0}"
+msgstr "失败：{0}"
+
+msgid "Favorite"
+msgstr "收藏"
+
+msgid "Favorites always stay at the top."
+msgstr "收藏的游戏总在最前面。"
+
+msgid "Female"
+msgstr "女"
+
+msgid "Figure number"
+msgstr "人偶编号"
+
+msgid "Finalizing..."
+msgstr "正在完成..."
+
+msgid "Finished converting"
+msgstr "转换完成"
+
+msgid "Finished installing"
+msgstr "安装完成"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "Folders scanned for games"
+msgstr "查找游戏的文件夹"
+
+msgid "Format"
+msgstr "格式"
+
+msgid "Formats"
+msgstr "格式"
+
+msgid "FPS"
+msgstr "FPS"
+
+msgid "FPS limit"
+msgstr "帧数限制"
+
+msgid "FPS++ (recommended)"
+msgstr "FPS++（推荐）"
+
+msgid "Fractal does not download keys, firmware or games. Decrypted games (.wua, or folders with code/content/meta) work without keys."
+msgstr "Fractal 不下载密钥、固件或游戏。解密过的游戏（.wua，或带 code/content/meta 的文件夹）不需要密钥。"
+
+msgid "Fractal folder"
+msgstr "Fractal 文件夹"
+
+msgid ""
+"Fractal is a Wii U emulator.\n"
+"\n"
+"Wii and Wii U are trademarks of Nintendo.\n"
+"Fractal is not affiliated with Nintendo."
+msgstr ""
+"Fractal 是一个 Wii U 模拟器。\n"
+"\n"
+"Wii 和 Wii U 是任天堂的商标。\n"
+"Fractal 和任天堂没有关系。"
+
+msgid "Fractal is back on the system driver."
+msgstr "Fractal 已经改回系统驱动。"
+
+msgid "Fractal is based on Cemu and on the Cemu Android port by SSimco."
+msgstr "Fractal 基于 Cemu，以及 SSimco 的 Cemu 安卓移植。"
+
+msgid "Fractal looks for games (.wua, .wux, .wud, .iso, .rpx) in these folders and in every folder inside them."
+msgstr "Fractal 会在这些文件夹以及它们里面的每个文件夹里查找游戏（.wua、.wux、.wud、.iso、.rpx）。"
+
+msgid "Fractal RAM usage in MB"
+msgstr "Fractal 的内存占用（MB）"
+
+msgid "Freezes animated wallpapers to save battery"
+msgstr "停住动态壁纸，省电"
+
+msgid "French"
+msgstr "法语"
+
+msgid "Friend list"
+msgstr "好友列表"
+
+msgid "FSR/GSR sharpness"
+msgstr "FSR/GSR 锐化程度"
+
+msgid "Full sync at GX2DrawDone()"
+msgstr "GX2DrawDone() 时完全同步"
+
+msgid "Fullscreen scaling"
+msgstr "全屏缩放"
+
+msgid "Game folder"
+msgstr "游戏文件夹"
+
+msgid "Game folders"
+msgstr "游戏文件夹"
+
+msgid "Game paths"
+msgstr "游戏路径"
+
+msgid "Game settings"
+msgstr "游戏设置"
+
+msgid "Gamepad"
+msgstr "GamePad"
+
+msgid "Gamepad channels"
+msgstr "GamePad 声道"
+
+msgid "GamePad position"
+msgstr "GamePad 画面位置"
+
+msgid "Gamepad volume"
+msgstr "GamePad 音量"
+
+msgid "Gamepad: A plays, Y opens the game's settings, X opens the settings, Start opens the options, L1/R1 change the library view."
+msgstr "手柄：A 开始游戏，Y 打开游戏设置，X 打开设置，Start 打开选项，L1/R1 切换游戏库视图。"
+
+msgid "Games path already added"
+msgstr "这个游戏路径已经添加过了"
+
+msgid "Gamma"
+msgstr "伽马"
+
+msgid "Gender"
+msgstr "性别"
+
+msgid "General settings"
+msgstr "通用设置"
+
+msgid "German"
+msgstr "德语"
+
+msgid "Global"
+msgstr "全局"
+
+msgid "Global driver"
+msgstr "全局驱动"
+
+msgid "Go to library"
+msgstr "前往游戏库"
+
+msgid "GPU driver"
+msgstr "显卡驱动"
+
+msgid "Graphic packs"
+msgstr "图形包"
+
+msgid "Graphic packs are not downloaded yet. The community packs add resolution, frame rate and other options for most games."
+msgstr "还没有下载图形包。社区图形包为大多数游戏加入了分辨率、帧数等选项。"
+
+msgid "Graphic packs change resolution, fix issues and add enhancements per game. They are optional; you can download the community collection from the graphic packs screen."
+msgstr "图形包能改变分辨率、修复问题，也能为每个游戏加入增强。它们是可选的；可以在图形包页面下载社区合集。"
+
+msgid "Graphic packs download"
+msgstr "下载图形包"
+
+msgid "Graphics"
+msgstr "图形"
+
+msgid "Graphics settings"
+msgstr "图形设置"
+
+msgid "Grid"
+msgstr "网格"
+
+msgid "Hermite"
+msgstr "Hermite"
+
+msgid "Hidden inputs can be shown again in the input overlay settings."
+msgstr "隐藏的按键可以在屏幕按键设置里重新显示。"
+
+msgid "Hide"
+msgstr "隐藏"
+
+msgid "Hold to confirm"
+msgstr "按住确认"
+
+msgid "Home"
+msgstr "主页"
+
+msgid "home"
+msgstr "主页"
+
+msgid "Hotkey settings"
+msgstr "快捷键设置"
+
+msgid "Hotkeys"
+msgstr "快捷键"
+
+msgid "ID"
+msgstr "ID"
+
+msgid ""
+"If synchronization is requested by the game, the emulated CPU will wait for the GPU to finish all operations.\n"
+"This is more accurate behavior, but may cause lower performance"
+msgstr ""
+"游戏要求同步时，模拟的 CPU 会等显卡完成全部操作。\n"
+"这样更准确，但可能降低性能"
+
+msgid "Ignores the gamma the game asks for and uses the target gamma alone"
+msgstr "不理会游戏要求的伽马，只用目标伽马"
+
+msgid "Import"
+msgstr "导入"
+
+msgid "Import anyway"
+msgstr "仍然导入"
+
+msgid "Import from file"
+msgstr "从文件导入"
+
+msgid "Import save"
+msgstr "导入存档"
+
+msgid "Import shader cache"
+msgstr "导入着色器缓存"
+
+msgid "Imported from file"
+msgstr "已从文件导入"
+
+msgid "Importing save…"
+msgstr "正在导入存档…"
+
+msgid "Importing shader cache…"
+msgstr "正在导入着色器缓存…"
+
+msgid "In use"
+msgstr "使用中"
+
+msgid "Infinity Base"
+msgstr "Infinity Base"
+
+msgid "Infinity figure"
+msgstr "Infinity 人偶"
+
+msgid "Infinity figure creator"
+msgstr "Infinity 人偶创建器"
+
+msgid "Infinity figures"
+msgstr "Infinity 人偶"
+
+msgid "Initializing emulation"
+msgstr "正在初始化模拟"
+
+msgid "Input binding"
+msgstr "按键绑定"
+
+msgid "Input overlay"
+msgstr "屏幕按键"
+
+msgid "Input overlay profiles"
+msgstr "屏幕按键配置"
+
+msgid "Input overlay settings"
+msgstr "屏幕按键设置"
+
+msgid "Input settings"
+msgstr "输入设置"
+
+msgid "Input text"
+msgstr "输入文字"
+
+msgid "Inputs moved or resized in edit mode line up on a grid"
+msgstr "在编辑模式里移动或调整大小的按键会对齐到网格"
+
+msgid "Inputs opacity"
+msgstr "按键不透明度"
+
+msgid "Inputs size"
+msgstr "按键大小"
+
+msgid "Install"
+msgstr "安装"
+
+msgid "Install GPU drivers and switch between them"
+msgstr "安装显卡驱动并在它们之间切换"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Installed only"
+msgstr "只看已安装"
+
+#, python-brace-format
+msgid "Installed {0}"
+msgstr "已安装 {0}"
+
+msgid "Installing title"
+msgstr "正在安装游戏"
+
+msgid "Interface"
+msgstr "界面"
+
+msgid "Internal storage"
+msgstr "内部存储"
+
+msgid "Intro"
+msgstr "开场动画"
+
+msgid "Invalid title"
+msgstr "无效的游戏"
+
+msgid "IsPasswordCacheEnabled is set to false (The remember password option on your Wii U must be enabled for this account before dumping it)"
+msgstr "IsPasswordCacheEnabled 为 false（导出之前，必须先在 Wii U 上为这个账号开启“记住密码”）"
+
+msgid "It seems that a newer version is already installed, do you still want to install the older version?"
+msgstr "好像已经装了更新的版本，还要安装旧版本吗？"
+
+msgid "It seems that the selected title is already installed, do you want to reinstall it?"
+msgstr "所选的游戏好像已经安装了，要重新安装吗？"
+
+#, python-brace-format
+msgid ""
+"It seems that there is already a title installed at the target location but it has a different type.\n"
+"Currently installed: \"{0}\" Installing: \"{1}\"\n"
+"Do you still want to continue with the installation? It will replace the currently installed title."
+msgstr ""
+"目标位置好像已经装了一个不同类型的游戏。\n"
+"当前已安装：“{0}”　将要安装：“{1}”\n"
+"还要继续安装吗？这会替换当前已安装的游戏。"
+
+msgid "Italian"
+msgstr "意大利语"
+
+msgid "Japan"
+msgstr "日本"
+
+msgid "Japanese"
+msgstr "日语"
+
+msgid "Keep aspect ratio"
+msgstr "保持宽高比"
+
+msgid "Keys and files"
+msgstr "密钥和文件"
+
+msgid "Korea"
+msgstr "韩国"
+
+msgid "Korean"
+msgstr "韩语"
+
+msgid "Kotlin libraries:"
+msgstr "Kotlin 库："
+
+msgid "Label on the button"
+msgstr "按键上的文字"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "Language the games use, if they support it"
+msgstr "游戏使用的语言（游戏支持时）"
+
+msgid "Last played"
+msgstr "最近游玩"
+
+#, python-brace-format
+msgid "Last played: {0}"
+msgstr "最近游玩：{0}"
+
+msgid "Latency"
+msgstr "延迟"
+
+msgid "Latency, volume and channels of the TV and GamePad"
+msgstr "电视和 GamePad 的延迟、音量和声道"
+
+msgid "Layout profiles"
+msgstr "布局配置"
+
+#, python-brace-format
+msgid "Layout profiles: {0}"
+msgstr "布局配置：{0}"
+
+msgid "Layout saved"
+msgstr "布局已保存"
+
+msgid "Left"
+msgstr "左"
+
+msgid "left"
+msgstr "左"
+
+msgid "Left Axis"
+msgstr "左摇杆轴"
+
+msgid "Left joystick"
+msgstr "左摇杆"
+
+msgid "Left stick click"
+msgstr "左摇杆按下"
+
+msgid "Library view"
+msgstr "游戏库视图"
+
+msgid "Liquid Glass"
+msgstr "液态玻璃"
+
+msgid "List"
+msgstr "列表"
+
+msgid "Load libraries from the cafeLibs directory"
+msgstr "从 cafeLibs 文件夹载入库"
+
+msgid "Load shared libraries"
+msgstr "载入共享库"
+
+msgid "Loading graphic packs…"
+msgstr "正在载入图形包…"
+
+msgid "Loading releases…"
+msgstr "正在载入发布列表…"
+
+msgid "Loading…"
+msgstr "正在载入…"
+
+msgid "Location"
+msgstr "位置"
+
+msgid "Locations"
+msgstr "位置"
+
+msgid "No log or game session to report yet"
+msgstr "还没有可以报告的日志或游戏记录"
+
+msgid "Low-poly wave"
+msgstr "低多边形波浪"
+
+#, python-brace-format
+msgid "Macro {0}"
+msgstr "宏 {0}"
+
+msgid "Macros"
+msgstr "宏"
+
+#, python-brace-format
+msgid "Macros of the profile \"{0}\". A macro is an extra overlay button that presses several buttons together or plays a timed sequence."
+msgstr "配置“{0}”的宏。宏是屏幕按键上额外的一个按钮，可以同时按下几个按键，或按时间顺序依次按下。"
+
+msgid "Magenta, purple and cyan gradients"
+msgstr "品红、紫色和青色的渐变"
+
+msgid "Mainline Turnip for Adreno 8xx"
+msgstr "给 Adreno 8xx 用的主线 Turnip"
+
+msgid "Makes the \"show screen\" button toggle between the TV and gamepad screens"
+msgstr "让“显示画面”按钮在电视画面和 GamePad 画面之间切换"
+
+msgid "Male"
+msgstr "男"
+
+msgid "malisx2: Vulkan driver for Mali-G52/G76, G57/G68/G77/G78 and G615/G715"
+msgstr "malisx2：Mali-G52/G76、G57/G68/G77/G78 和 G615/G715 的 Vulkan 驱动"
+
+msgid "Manage list"
+msgstr "管理列表"
+
+msgid "Many"
+msgstr "多"
+
+msgid "Material You"
+msgstr "Material You"
+
+msgid "Mii name"
+msgstr "Mii 名字"
+
+msgid "Minus"
+msgstr "减号"
+
+msgid "Missing certificate and key files:"
+msgstr "缺少证书和密钥文件："
+
+msgid "MLC"
+msgstr "MLC"
+
+msgid "Mono"
+msgstr "单声道"
+
+msgid "More"
+msgstr "更多"
+
+msgid "Motion sensors and rumble of this device"
+msgstr "这台设备的体感传感器和振动"
+
+msgid "Move"
+msgstr "移动"
+
+msgid "Move bar"
+msgstr "移动栏"
+
+msgid "Move down"
+msgstr "下移"
+
+msgid "Move here"
+msgstr "移到这里"
+
+msgid "Move up"
+msgstr "上移"
+
+msgid "Moving a finger from one button onto another releases the first and presses the second"
+msgstr "手指从一个按键滑到另一个按键时，松开前一个，按下后一个"
+
+msgid "Multi-core recompiler"
+msgstr "多核重编译器"
+
+msgid "Multi-core recompiler is the fastest for most games"
+msgstr "对大多数游戏来说，多核重编译器最快"
+
+msgid "Multi-region"
+msgstr "多区域"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Nearest neighbor"
+msgstr "最近邻"
+
+msgid "Network service"
+msgstr "网络服务"
+
+msgid "Never played"
+msgstr "从未玩过"
+
+msgid "New macro"
+msgstr "新建宏"
+
+msgid "New macros appear in the middle of the screen; move them in edit mode."
+msgstr "新建的宏出现在屏幕中间，在编辑模式里移动它们。"
+
+msgid "New profile"
+msgstr "新建配置"
+
+msgid "Next"
+msgstr "下一步"
+
+msgid "Nintendo"
+msgstr "任天堂"
+
+msgid "No"
+msgstr "否"
+
+msgid "No available figures"
+msgstr "没有可用的人偶"
+
+msgid "No compatible releases"
+msgstr "没有兼容的发布版本"
+
+msgid "No controllers available"
+msgstr "没有可用的手柄"
+
+msgid "No emulated USB device is enabled"
+msgstr "没有开启任何模拟的 USB 设备"
+
+msgid "No folders yet."
+msgstr "还没有文件夹。"
+
+#, python-brace-format
+msgid "No games match \"{0}\""
+msgstr "没有游戏符合“{0}”"
+
+msgid "No graphic pack is enabled for this game."
+msgstr "这个游戏没有开启任何图形包。"
+
+msgid "No MSAA support: some games may not start"
+msgstr "不支持 MSAA：有些游戏可能无法启动"
+
+msgid "No persistent id entered!"
+msgstr "没有填写 persistent id！"
+
+msgid "No save found in the zip: it needs a user folder"
+msgstr "zip 里没有找到存档：它需要一个 user 文件夹"
+
+msgid "No shader cache files in the zip"
+msgstr "zip 里没有着色器缓存文件"
+
+msgid "No updates available."
+msgstr "没有可用的更新。"
+
+msgid "None"
+msgstr "无"
+
+msgid "Not enough space"
+msgstr "空间不足"
+
+msgid "Not installed"
+msgstr "未安装"
+
+msgid "Not mapped"
+msgstr "未映射"
+
+msgid "Not set"
+msgstr "未设置"
+
+msgid "Notifications"
+msgstr "通知"
+
+#, python-brace-format
+msgid "Now using {0}"
+msgstr "正在使用 {0}"
+
+msgid "Nunchuck"
+msgstr "双节棍手柄"
+
+msgid "NUS"
+msgstr "NUS"
+
+msgid "Off (game default)"
+msgstr "关（游戏默认）"
+
+msgid "Off (same as double buffering on Android)"
+msgstr "关（在安卓上等同于双重缓冲）"
+
+msgid "Offline"
+msgstr "离线"
+
+#, python-brace-format
+msgid "Offline, showing the saved list ({0})"
+msgstr "离线，显示保存的列表（{0}）"
+
+msgid "OK"
+msgstr "确定"
+
+#, python-brace-format
+msgid "Older versions ({0})"
+msgstr "旧版本（{0}）"
+
+msgid "On, double buffering"
+msgstr "开，双重缓冲"
+
+msgid "On, triple buffering (mailbox)"
+msgstr "开，三重缓冲（mailbox）"
+
+msgid "On-screen controls"
+msgstr "屏幕按键"
+
+msgid "One tap keeps it pressed, the next tap releases it"
+msgstr "点一下保持按住，再点一下松开"
+
+msgid "Online features"
+msgstr "联网功能"
+
+msgid "Online play is not set up. Follow the guide below to get started"
+msgstr "还没有设置联网游玩。按下面的指南开始"
+
+msgid "Online play requirements"
+msgstr "联网游玩的要求"
+
+msgid "Online play tutorial"
+msgstr "联网游玩教程"
+
+msgid "Online status"
+msgstr "联网状态"
+
+msgid "Open Fractal folder"
+msgstr "打开 Fractal 文件夹"
+
+msgid "Open graphic packs"
+msgstr "打开图形包"
+
+msgid "Open repository"
+msgstr "打开代码仓库"
+
+msgid "Operation failed"
+msgstr "操作失败"
+
+msgid "Options"
+msgstr "选项"
+
+msgid "OTP and SEEPROM present but no certificate files were found"
+msgstr "有 OTP 和 SEEPROM，但没有找到证书文件"
+
+msgid "otp.bin is invalid"
+msgstr "otp.bin 无效"
+
+msgid "otp.bin missing in the Fractal folder"
+msgstr "Fractal 文件夹里缺少 otp.bin"
+
+msgid "OTP.bin or SEEPROM.bin is missing"
+msgstr "缺少 OTP.bin 或 SEEPROM.bin"
+
+msgid "Output"
+msgstr "输出"
+
+msgid "Overlay controller"
+msgstr "屏幕按键的手柄类型"
+
+msgid "Overlay options"
+msgstr "屏幕按键选项"
+
+msgid "Overlay settings"
+msgstr "屏幕按键设置"
+
+msgid "Override game gamma"
+msgstr "替换游戏的伽马"
+
+msgid "Own configuration"
+msgstr "单独配置"
+
+msgid "PanVK (Mesa) for Bifrost, Valhall and 5th gen Mali"
+msgstr "PanVK（Mesa），给 Bifrost、Valhall 和第五代 Mali 用"
+
+msgid "PanVK (Mesa) for Mali with the command stream frontend (G610 and newer)"
+msgstr "PanVK（Mesa），给带命令流前端的 Mali 用（G610 及更新的型号）"
+
+msgid "PanVK (Mesa) tuned for Bifrost and Valhall (G57, G68, G77, G78)"
+msgstr "PanVK（Mesa），专门为 Bifrost 和 Valhall 调整（G57、G68、G77、G78）"
+
+msgid "Parsing title content..."
+msgstr "正在读取游戏内容..."
+
+msgid "Path"
+msgstr "路径"
+
+msgid "Performance log"
+msgstr "性能日志"
+
+msgid "Performance overlay"
+msgstr "性能浮窗"
+
+msgid "Performance statistics, notifications and log"
+msgstr "性能统计、通知和日志"
+
+msgid "PersistentId"
+msgstr "PersistentId"
+
+msgid "Pick a date"
+msgstr "选择日期"
+
+msgid "Pick the folder where your Wii U games are (.wua, .wux, .wud, .iso, .rpx). Fractal also looks in the folders inside it."
+msgstr "选择存放 Wii U 游戏的文件夹（.wua、.wux、.wud、.iso、.rpx）。Fractal 也会查找它里面的文件夹。"
+
+msgid "Pick up and place"
+msgstr "拿起再放下"
+
+msgid "Play"
+msgstr "开始游戏"
+
+msgid "Play intro on launch"
+msgstr "启动时播放开场动画"
+
+msgid "Play Set/Power Disc"
+msgstr "Play Set/Power Disc"
+
+msgid "Play time"
+msgstr "游玩时间"
+
+msgid "Player One"
+msgstr "玩家一"
+
+msgid "Player One Ability One"
+msgstr "玩家一 技能一"
+
+msgid "Player One Ability Two"
+msgstr "玩家一 技能二"
+
+msgid "Player Two"
+msgstr "玩家二"
+
+msgid "Player Two Ability One"
+msgstr "玩家二 技能一"
+
+msgid "Player Two Ability Two"
+msgstr "玩家二 技能二"
+
+msgid "Plays the game's boot sound while shaders and pipelines are being loaded"
+msgstr "载入着色器和管线时播放游戏的开机声音"
+
+msgid "Plays the sequence again and again while held or toggled on"
+msgstr "按住或开启时一遍又一遍地重复这串操作"
+
+msgid "Plus"
+msgstr "加号"
+
+msgid "Portuguese"
+msgstr "葡萄牙语"
+
+msgid "Position"
+msgstr "位置"
+
+msgid "Power Disc Three"
+msgstr "Power Disc 三"
+
+msgid "Power Disc Two"
+msgstr "Power Disc 二"
+
+msgid "pre-release"
+msgstr "预发布版"
+
+msgid "Presentation"
+msgstr "画面呈现"
+
+msgid "Preset"
+msgstr "预设"
+
+msgid "Press a button"
+msgstr "按一个按键"
+
+msgid "Press a key combination"
+msgstr "按一个组合键"
+
+#, python-brace-format
+msgid "Presses together: {0}"
+msgstr "同时按下：{0}"
+
+msgid "Pretendo"
+msgstr "Pretendo"
+
+msgid "PrincipalId missing"
+msgstr "缺少 PrincipalId"
+
+msgid "Processing..."
+msgstr "正在处理..."
+
+msgid "Profile options"
+msgstr "配置选项"
+
+#, python-brace-format
+msgid "Profile {0}"
+msgstr "配置 {0}"
+
+#, python-brace-format
+msgid "Put every input of the profile \"{0}\" back in its default position and size?"
+msgstr "把配置“{0}”里的每个按键恢复到默认的位置和大小？"
+
+msgid "put keys.txt in the Fractal folder"
+msgstr "把 keys.txt 放进 Fractal 文件夹"
+
+msgid "put otp.bin and seeprom.bin from your console in the Fractal folder"
+msgstr "把你主机里的 otp.bin 和 seeprom.bin 放进 Fractal 文件夹"
+
+msgid "Quit"
+msgstr "退出"
+
+msgid "RAM usage"
+msgstr "内存占用"
+
+msgid "Range"
+msgstr "范围"
+
+msgid "Ready"
+msgstr "就绪"
+
+msgid "Recommendation"
+msgstr "推荐"
+
+msgid "Recommended"
+msgstr "推荐"
+
+msgid "Recommended for this game"
+msgstr "推荐给这个游戏"
+
+msgid "Record full performance log"
+msgstr "记录完整的性能日志"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Refresh library"
+msgstr "刷新游戏库"
+
+msgid "Refreshing titles"
+msgstr "正在刷新游戏"
+
+msgid "Region"
+msgstr "区域"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Remove from favorites"
+msgstr "取消收藏"
+
+msgid "Remove shader caches"
+msgstr "删除着色器缓存"
+
+#, python-brace-format
+msgid "Remove the shader caches for {0}?"
+msgstr "删除 {0} 的着色器缓存？"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "Rename profile"
+msgstr "重命名配置"
+
+msgid "Rendering"
+msgstr "渲染"
+
+msgid "Repeat"
+msgstr "重复"
+
+msgid "Replaces the save with one from a zip; the current save is backed up first"
+msgstr "用 zip 里的存档替换当前存档；替换前会先备份当前存档"
+
+msgid "Requires Wii U GamePad"
+msgstr "需要 Wii U GamePad"
+
+msgid "Reset"
+msgstr "重置"
+
+msgid "Reset input overlay"
+msgstr "重置屏幕按键"
+
+msgid "Resize"
+msgstr "调整大小"
+
+msgid "Resolution"
+msgstr "分辨率"
+
+msgid "Right"
+msgstr "右"
+
+msgid "right"
+msgstr "右"
+
+msgid "Right Axis"
+msgstr "右摇杆轴"
+
+msgid "Right joystick"
+msgstr "右摇杆"
+
+msgid "Right stick click"
+msgstr "右摇杆按下"
+
+msgid "Rotation"
+msgstr "旋转"
+
+msgid "Rumble"
+msgstr "振动"
+
+msgid "Run the first-use setup again"
+msgstr "重新运行首次使用设置"
+
+msgid "Russian"
+msgstr "俄语"
+
+msgid "Save"
+msgstr "保存"
+
+#, python-brace-format
+msgid "Save exported ({0} files)"
+msgstr "存档已导出（{0} 个文件）"
+
+msgid "Save folder"
+msgstr "存档文件夹"
+
+msgid "Save imported"
+msgstr "存档已导入"
+
+msgid "Saves & cache"
+msgstr "存档和缓存"
+
+#, python-brace-format
+msgid "Every game session already keeps a light log (FPS, frametimes, problems found) for the debug report. This adds GPU timings and recompiler data, which cost a little performance. Folders in Android/data/{0}/files/perf"
+msgstr "每次游玩本来就会为调试报告留一份简单的日志（帧数、帧时间、发现的问题）。这个选项还会记录显卡耗时和重编译器数据，会损失一点性能。文件夹在 Android/data/{0}/files/perf"
+
+msgid "Scale"
+msgstr "缩放"
+
+msgid "Scaling filters"
+msgstr "缩放滤镜"
+
+msgid "Screens"
+msgstr "画面"
+
+msgid "Search"
+msgstr "搜索"
+
+msgid "Search games"
+msgstr "搜索游戏"
+
+msgid "Search graphic packs"
+msgstr "搜索图形包"
+
+msgid "Search titles"
+msgstr "搜索游戏"
+
+msgid "seeprom.bin is invalid"
+msgstr "seeprom.bin 无效"
+
+msgid "seeprom.bin missing in the Fractal folder"
+msgstr "Fractal 文件夹里缺少 seeprom.bin"
+
+msgid "Select"
+msgstr "选择"
+
+msgid "Select a controller"
+msgstr "选择一个手柄"
+
+msgid "Select a figure"
+msgstr "选择一个人偶"
+
+msgid "Selected account is a valid online account"
+msgstr "所选账号是有效的联网账号"
+
+msgid "Selected account is not linked to a NNID or PNID"
+msgstr "所选账号没有关联 NNID 或 PNID"
+
+msgid "Sequence"
+msgstr "按顺序"
+
+#, python-brace-format
+msgid "Sequence of {0} steps"
+msgstr "{0} 个步骤的序列"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Setup all inputs"
+msgstr "设置全部按键"
+
+#, python-brace-format
+msgid "Shader cache exported ({0} files)"
+msgstr "着色器缓存已导出（{0} 个文件）"
+
+msgid "Shader cache imported"
+msgstr "着色器缓存已导入"
+
+msgid "Shader caches removed"
+msgstr "着色器缓存已删除"
+
+msgid "Shader compiler"
+msgstr "着色器编译器"
+
+msgid "Shader multiplication accuracy"
+msgstr "着色器乘法精度"
+
+msgid "Shaders, VSync, scaling filters and gamma"
+msgstr "着色器、垂直同步、缩放滤镜和伽马"
+
+msgid "Share debug report"
+msgstr "分享调试报告"
+
+msgid "Short logo animation in the current theme; any button or touch skips it"
+msgstr "用当前主题播放一段很短的标志动画；按任意键或触摸屏幕可以跳过"
+
+msgid "Short messages shown while playing"
+msgstr "游戏中显示的简短提示"
+
+#, python-brace-format
+msgid "Show all {0} packs"
+msgstr "显示全部 {0} 个图形包"
+
+msgid "Show Emulated USB Devices dialog"
+msgstr "显示模拟的 USB 设备窗口"
+
+msgid "Show fewer versions"
+msgstr "少显示一些版本"
+
+msgid "Show online status"
+msgstr "显示联网状态"
+
+msgid "Show only enabled packs"
+msgstr "只显示已开启的图形包"
+
+msgid "show screen"
+msgstr "显示画面"
+
+msgid "Shown notifications"
+msgstr "显示哪些通知"
+
+msgid "Shown statistics"
+msgstr "显示哪些统计"
+
+msgid "Shows a notification after shaders have been compiled"
+msgstr "着色器编译完成后显示通知"
+
+msgid "Shows friend list related data if online"
+msgstr "联网时显示好友列表相关的数据"
+
+msgid "Sierpinski zoom"
+msgstr "谢尔宾斯基缩放"
+
+msgid "Single-core interpreter"
+msgstr "单核解释器"
+
+msgid "Single-core recompiler"
+msgstr "单核重编译器"
+
+msgid "Skip"
+msgstr "跳过"
+
+msgid "Skip setup"
+msgstr "跳过设置"
+
+msgid "Skylander figure"
+msgstr "Skylander 人偶"
+
+msgid "Skylander figure creator"
+msgstr "Skylander 人偶创建器"
+
+#, python-brace-format
+msgid "Skylander {0}"
+msgstr "Skylander {0}"
+
+msgid "Skylanders figures"
+msgstr "Skylanders 人偶"
+
+msgid "Skylanders Portal"
+msgstr "Skylanders Portal"
+
+msgid "Skylanders portal, Infinity base and Dimensions toypad"
+msgstr "Skylanders Portal、Infinity Base 和 Dimensions Toypad"
+
+msgid "Slide between buttons"
+msgstr "在按键之间滑动"
+
+msgid "Snap to grid"
+msgstr "对齐网格"
+
+msgid "Snapdragon GSR"
+msgstr "Snapdragon GSR"
+
+msgid "Snapdragon GSR EdgeDir"
+msgstr "Snapdragon GSR EdgeDir"
+
+msgid "Solid"
+msgstr "纯色"
+
+msgid "Solid colors, chamfered corners"
+msgstr "纯色，切角边框"
+
+msgid "Sort by"
+msgstr "排序方式"
+
+#, python-brace-format
+msgid "Sort by: {0}"
+msgstr "排序方式：{0}"
+
+msgid "Source"
+msgstr "来源"
+
+msgid "Spanish"
+msgstr "西班牙语"
+
+msgid "sRGB display"
+msgstr "sRGB 显示器"
+
+msgid "Starting..."
+msgstr "正在启动..."
+
+msgid "Static"
+msgstr "静态"
+
+msgid "Statistics drawn over the game"
+msgstr "在游戏画面上显示的统计"
+
+#, python-brace-format
+msgid "Step {0}"
+msgstr "步骤 {0}"
+
+msgid "Steps play one after the other on each press. A step without buttons is a pause."
+msgstr "每按一次，步骤依次执行。没有按键的步骤表示暂停。"
+
+msgid "Stereo"
+msgstr "立体声"
+
+msgid "Sticks and the D-pad have no button options. Drag to move, pinch or use Resize to change the size."
+msgstr "摇杆和十字键没有按键选项。拖动可以移动，双指捏合或用“调整大小”可以改变大小。"
+
+msgid "Storage"
+msgstr "存储"
+
+msgid "Stretch"
+msgstr "拉伸"
+
+msgid "Surround"
+msgstr "环绕声"
+
+msgid "Synthwave"
+msgstr "合成波"
+
+msgid "System"
+msgstr "系统"
+
+msgid "System driver"
+msgstr "系统驱动"
+
+msgid "Taiwan"
+msgstr "台湾"
+
+msgid "Taiwanese"
+msgstr "台湾中文"
+
+msgid "Target gamma"
+msgstr "目标伽马"
+
+msgid "That game's profile is back on the system driver."
+msgstr "那个游戏的配置已经改回系统驱动。"
+
+msgid "The current save is replaced. A backup of it is kept in the Fractal folder (saveBackups)."
+msgstr "当前存档会被替换，Fractal 文件夹里会保留一份备份（saveBackups）。"
+
+msgid "The current shader cache is replaced. A backup of it is kept in the Fractal folder (shaderCacheBackups)."
+msgstr "当前着色器缓存会被替换，Fractal 文件夹里会保留一份备份（shaderCacheBackups）。"
+
+msgid "The custom driver could not be loaded. Using the system driver."
+msgstr "无法载入自定义驱动，使用系统驱动。"
+
+msgid "The driver that came with the device"
+msgstr "设备自带的驱动"
+
+#, python-brace-format
+msgid "The driver {0} could not be loaded, so the game used the system driver."
+msgstr "无法载入驱动 {0}，所以游戏使用了系统驱动。"
+
+msgid "The file is not a valid zip"
+msgstr "这个文件不是有效的 zip"
+
+msgid "The focused game's art as the background"
+msgstr "用选中游戏的图片做背景"
+
+msgid "The following content will be converted to a compressed Wii U archive file (.wua)"
+msgstr "下面的内容会被转换成压缩的 Wii U 归档文件（.wua）"
+
+#, python-brace-format
+msgid "The game closed or showed no image while starting with the driver {0}."
+msgstr "使用驱动 {0} 启动时，游戏关闭了或者没有显示画面。"
+
+msgid "The number of draw calls per frame. Average over last 5 seconds"
+msgstr "每帧的绘制调用次数，取最近 5 秒的平均值"
+
+msgid "The number of frames per second. Average over last 5 seconds"
+msgstr "每秒帧数，取最近 5 秒的平均值"
+
+#, python-brace-format
+msgid "The persistent id must be greater than {0}!"
+msgstr "persistent id 必须大于 {0}！"
+
+#, python-brace-format
+msgid "The persistent id {0} is already in use by account {1}!"
+msgstr "persistent id {0} 已经被账号 {1} 使用了！"
+
+msgid "The recommended packs (FPS++ and Graphics) are not in your graphic packs yet. Download the community graphic packs to get them."
+msgstr "推荐的图形包（FPS++ 和 Graphics）还不在你的图形包里。下载社区图形包就能得到它们。"
+
+msgid "The system driver works on every device. A recommended driver per GPU will be suggested here once testing is done."
+msgstr "系统驱动在所有设备上都能用。测试完成后，这里会给出每种显卡推荐的驱动。"
+
+msgid "The zip holds more than one save"
+msgstr "这个 zip 里不止一份存档"
+
+msgid "Theme"
+msgstr "主题"
+
+msgid "Theme and wallpaper"
+msgstr "主题和壁纸"
+
+msgid "Theme, wallpaper, library view and sounds"
+msgstr "主题、壁纸、游戏库视图和声音"
+
+msgid "There are no graphic packs for this game."
+msgstr "这个游戏没有图形包。"
+
+msgid "This device"
+msgstr "这台设备"
+
+msgid "This file is not a valid driver package"
+msgstr "这个文件不是有效的驱动包"
+
+msgid "This game has no save data yet"
+msgstr "这个游戏还没有存档数据"
+
+msgid "This game has no shader cache yet"
+msgstr "这个游戏还没有着色器缓存"
+
+#, python-brace-format
+msgid "This save was exported from another title ({0}). Saves usually only work in the same game and region."
+msgstr "这份存档是从另一个游戏（{0}）导出的。存档一般只能用在同一个游戏、同一个区域。"
+
+#, python-brace-format
+msgid "This shader cache is for another game ({0})"
+msgstr "这份着色器缓存是另一个游戏（{0}）的"
+
+msgid "Thread quantum"
+msgstr "线程时间片"
+
+msgid "Title"
+msgstr "游戏"
+
+msgid "Title ID"
+msgstr "Title ID"
+
+msgid "Title manager"
+msgstr "游戏管理"
+
+msgid "Title name"
+msgstr "游戏名称"
+
+msgid "To use motion input, the controller type must be set to Wii U GamePad"
+msgstr "要使用体感输入，手柄类型必须设成 Wii U GamePad"
+
+msgid "Today"
+msgstr "今天"
+
+msgid "Toggle"
+msgstr "切换"
+
+msgid "Toggle menu"
+msgstr "打开或关闭菜单"
+
+msgid "Toggle screen"
+msgstr "切换画面"
+
+msgid "Top center"
+msgstr "顶部中间"
+
+msgid "Top left"
+msgstr "左上"
+
+msgid "Top right"
+msgstr "右上"
+
+msgid "Touch buttons shown over the game"
+msgstr "显示在游戏画面上的触摸按键"
+
+#, python-brace-format
+msgid "Transferable cache ({0}): shaders compiled while playing"
+msgstr "可迁移的缓存（{0}）：游玩时编译的着色器"
+
+msgid "Translucent glass over the wallpaper"
+msgstr "壁纸上一层半透明的玻璃"
+
+msgid "Triangle particles"
+msgstr "三角形粒子"
+
+msgid "Trigger"
+msgstr "扳机"
+
+#, python-brace-format
+msgid "Trigger an input to bind it to {0}"
+msgstr "按下一个按键，把它绑定到 {0}"
+
+msgid "Turbo"
+msgstr "连发"
+
+msgid "Turbo rate"
+msgstr "连发速度"
+
+msgid "Turnip (Mesa) builds for adrenotools apps"
+msgstr "给 adrenotools 类应用用的 Turnip（Mesa）"
+
+msgid "Turnip (Mesa) drivers for this GPU are listed below"
+msgstr "下面列出了这块显卡可用的 Turnip（Mesa）驱动"
+
+msgid "Turnip built from Mesa main"
+msgstr "从 Mesa 主线编译的 Turnip"
+
+msgid "Turnip from Mesa main, built every day"
+msgstr "从 Mesa 主线每天编译的 Turnip"
+
+msgid "Turnip only: render in system memory instead of tiles. Faster on Adreno 6xx and avoids GPU hangs in some games. Other drivers ignore it."
+msgstr "仅限 Turnip：在系统内存里渲染，而不是分块渲染。在 Adreno 6xx 上更快，也能避免一些游戏里显卡停止响应。其他驱动会忽略这个选项。"
+
+msgid "Turnip with speed and stability fixes for Adreno 6xx, 7xx and 8xx"
+msgstr "为 Adreno 6xx、7xx 和 8xx 修正了速度和稳定性的 Turnip"
+
+msgid "Turnip: render in system memory"
+msgstr "Turnip：在系统内存里渲染"
+
+msgid "TV"
+msgstr "电视"
+
+msgid "TV channels"
+msgstr "电视声道"
+
+msgid "TV volume"
+msgstr "电视音量"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Types"
+msgstr "类型"
+
+#, python-brace-format
+msgid ""
+"Unable to launch game\n"
+"Path: {0}"
+msgstr ""
+"无法启动游戏\n"
+"路径：{0}"
+
+msgid "Unable to launch game because the base files were not found."
+msgstr "无法启动游戏，因为没有找到游戏本体的文件。"
+
+#, python-brace-format
+msgid "Unexpected file in the zip: {0}. A save zip holds the user and meta folders of one game."
+msgstr "zip 里有意外的文件：{0}。存档 zip 里应该是一个游戏的 user 和 meta 文件夹。"
+
+msgid "Unknown GPU"
+msgstr "未知显卡"
+
+msgid "Unlocks the game's vsync lock. Without it the game waits for a full extra frame whenever a frame takes too long and gets stuck at 20 fps."
+msgstr "解除游戏的垂直同步锁定。不开的话，只要有一帧花的时间太长，游戏就会多等整整一帧，结果停在 20 帧。"
+
+msgid "up"
+msgstr "上"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Update graphic packs"
+msgstr "更新图形包"
+
+msgid "Updated just now"
+msgstr "刚刚更新"
+
+#, python-brace-format
+msgid "Updated {0}"
+msgstr "{0}更新"
+
+msgid "Upscale filter"
+msgstr "放大滤镜"
+
+msgid "USA"
+msgstr "美国"
+
+msgid "Use"
+msgstr "使用"
+
+msgid "Use a cache made for this same game to skip shader compile stutters"
+msgstr "使用同一个游戏的缓存，跳过编译着色器时的卡顿"
+
+msgid "Use motion"
+msgstr "使用体感"
+
+msgid "Used libraries:"
+msgstr "用到的库："
+
+msgid "Used when the game image is bigger than the screen"
+msgstr "游戏画面比屏幕大时使用"
+
+msgid "Used when the game image is smaller than the screen"
+msgstr "游戏画面比屏幕小时使用"
+
+msgid "Variant"
+msgstr "版本"
+
+msgid "Version"
+msgstr "版本"
+
+#, python-brace-format
+msgid "Version: {0}"
+msgstr "版本：{0}"
+
+msgid "Vibrate"
+msgstr "振动"
+
+msgid "Visible Inputs"
+msgstr "显示的按键"
+
+msgid "VSync"
+msgstr "垂直同步"
+
+msgid "Vulkan driver used for this game"
+msgstr "这个游戏使用的 Vulkan 驱动"
+
+msgid "Wallpaper"
+msgstr "壁纸"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Welcome setup"
+msgstr "欢迎设置"
+
+msgid "Where the GamePad screen goes when both screens are shown"
+msgstr "同时显示两个画面时，GamePad 画面放在哪里"
+
+msgid "While held or toggled on, presses and releases repeatedly"
+msgstr "按住或开启时，反复按下又松开"
+
+msgid "Wii U accounts and online service"
+msgstr "Wii U 账号和联网服务"
+
+msgid "Wii U Classic Controller"
+msgstr "Wii U 经典手柄"
+
+msgid "Wii U GamePad"
+msgstr "Wii U GamePad"
+
+msgid "Wii U Pro Controller"
+msgstr "Wii U Pro 手柄"
+
+msgid "Wiimote"
+msgstr "Wii 遥控器"
+
+msgid "WUA"
+msgstr "WUA"
+
+msgid "WUD"
+msgstr "WUD"
+
+msgid "WUHB"
+msgstr "WUHB"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "Yesterday"
+msgstr "昨天"
+
+msgid "You can open the Fractal folder from the library options (Start)."
+msgstr "可以从游戏库选项（Start）里打开 Fractal 文件夹。"
+
+msgid "You've played"
+msgstr "你已经玩了"
+
+msgid "Your image"
+msgstr "你的图片"
+
+msgid "Your library is empty"
+msgstr "游戏库是空的"
+
+msgid "Your system colors"
+msgstr "系统配色"
+
+msgid "Zip of this game's save, to keep or move to another device"
+msgstr "这个游戏存档的 zip，可以留作备份，或搬到另一台设备上"
+
+#, python-brace-format
+msgid "{0} (copy)"
+msgstr "{0}（副本）"
+
+#, python-brace-format
+msgid "{0} active"
+msgstr "已开启 {0} 个"
+
+#, python-brace-format
+msgid "{0} days ago"
+msgstr "{0} 天前"
+
+#, python-brace-format
+msgid "{0} files, {1}, for {2}."
+msgstr "{0} 个文件，{1}，属于 {2}。"
+
+#, python-brace-format
+msgid "{0} graphic packs"
+msgstr "{0} 个图形包"
+
+#, python-brace-format
+msgid "{0} h"
+msgstr "{0} 小时"
+
+#, python-brace-format
+msgid "{0} h {1} min"
+msgstr "{0} 小时 {1} 分钟"
+
+#, python-brace-format
+msgid "{0} is already installed"
+msgstr "{0} 已经安装了"
+
+#, python-brace-format
+msgid "{0} is not a valid driver package for this device"
+msgstr "{0} 不是这台设备可用的驱动包"
+
+#, python-brace-format
+msgid "{0} macros"
+msgstr "{0} 个宏"
+
+#, python-brace-format
+msgid "{0} min"
+msgstr "{0} 分钟"
+
+#, python-brace-format
+msgid "{0} of {1} files"
+msgstr "第 {0} 个文件，共 {1} 个"
+
+#, python-brace-format
+msgid "{0} per second"
+msgstr "每秒 {0}"
+
+#, python-brace-format
+msgid "{0} played"
+msgstr "玩了 {0}"
+
+#, python-brace-format
+msgid "{0}. The previous one was backed up to {1} in the Fractal folder"
+msgstr "{0}。之前那份已经备份到 Fractal 文件夹里的 {1}"
+
+msgid "Automatic controller mapping"
+msgstr "自动映射手柄"
+
+#, python-brace-format
+msgid "Controller mapped automatically: {0}"
+msgstr "已自动映射手柄：{0}"
+
+#, python-brace-format
+msgid "From the {0} pack, which changes the timing of the game itself so it keeps its normal speed. Pick a rate the device can hold: with some packs the game slows down below it."
+msgstr "来自 {0} 图形包，它会改变游戏本身的时间节奏，让游戏保持正常速度。请选择设备撑得住的帧数：有些图形包在帧数不够时会让游戏变慢。"
+
+#, python-brace-format
+msgid "From the {0} pack. Lower resolutions are faster"
+msgstr "来自 {0} 图形包。分辨率越低越快"
+
+msgid "Map a connected gamepad to the first controller that has none, without changing your own mappings"
+msgstr "把连接的手柄映射给第一个还没有手柄的玩家，不改动你自己设好的映射"
+
+msgid "Reset to automatic mapping"
+msgstr "恢复自动映射"
+
+msgid "Connect a controller and use \"Map all, one by one\""
+msgstr "连接一个手柄，然后使用“逐个映射全部按键”"
+
+msgid "Extension"
+msgstr "扩展"
+
+msgid "The game sees this extension plugged into the Wii Remote. The pointer needs a real Wii Remote, which Android can't use."
+msgstr "游戏会认为 Wii 遥控器上插着这个扩展。指针需要真正的 Wii 遥控器，安卓用不了。"
+
+msgid "Tap a part of the drawing or a row below, then press the button or move the stick on your controller. Long press a row to clear it."
+msgstr "点一下图上的某个部位或下面的一行，然后按下手柄上的按键或推动摇杆。长按一行可以清除它。"
+
+msgid "Physical controller"
+msgstr "实体手柄"
+
+msgid "No controller connected"
+msgstr "没有连接手柄"
+
+msgid "Connect a controller by USB or Bluetooth; it is detected right away"
+msgstr "用 USB 或蓝牙连接手柄，会马上识别出来"
+
+msgid "Detected automatically. Tap to map every input from one of them"
+msgstr "已经自动识别。点一下可以从其中一个手柄映射每个按键"
+
+msgid "Map all, one by one"
+msgstr "逐个映射全部按键"
+
+msgid "Asks for each input in turn; skip the ones you don't need"
+msgstr "依次询问每个按键；用不到的可以跳过"
+
+msgid "GameCube layout on the connected controller"
+msgstr "在连接的手柄上用 GameCube 布局"
+
+msgid "Same buttons as the connected controller"
+msgstr "和连接的手柄按键一样"
+
+msgid "Dead zones, analog range, rumble and motion"
+msgstr "无效区、摇杆范围、振动和体感"
+
+msgid "Macros and turbo"
+msgstr "宏和连发"
+
+msgid "Buttons of the physical controller that play a combo, a sequence or turbo"
+msgstr "实体手柄上用来触发组合键、按键序列或连发的按键"
+
+msgid "Profiles"
+msgstr "配置"
+
+msgid "Save as profile"
+msgstr "保存为配置"
+
+#, python-brace-format
+msgid "Current profile: {0}"
+msgstr "当前配置：{0}"
+
+msgid "Keep this setup to load it later or to use it in a game's settings"
+msgstr "保存这套设置，以后可以载入，也可以在游戏设置里使用"
+
+msgid "Load profile"
+msgstr "载入配置"
+
+msgid "No saved profiles yet"
+msgstr "还没有保存的配置"
+
+#, python-brace-format
+msgid "{0} saved profiles"
+msgstr "已保存 {0} 个配置"
+
+#, python-brace-format
+msgid "Profile saved: {0}"
+msgstr "配置已保存：{0}"
+
+msgid "Could not save the profile"
+msgstr "无法保存配置"
+
+#, python-brace-format
+msgid "Profile loaded: {0}"
+msgstr "配置已载入：{0}"
+
+msgid "Could not load the profile"
+msgstr "无法载入配置"
+
+#, python-brace-format
+msgid "Delete the profile {0}? Games set to use it go back to the normal setup."
+msgstr "删除配置 {0}？设成使用它的游戏会恢复成普通设置。"
+
+msgid "Nunchuk"
+msgstr "双节棍手柄"
+
+msgid "MotionPlus"
+msgstr "MotionPlus"
+
+msgid "MotionPlus and Nunchuk"
+msgstr "MotionPlus 和双节棍手柄"
+
+msgid "Classic Controller"
+msgstr "经典手柄"
+
+msgid "GameCube layout"
+msgstr "GameCube 布局"
+
+msgid "Wii Remote"
+msgstr "Wii 遥控器"
+
+msgid "Not connected"
+msgstr "未连接"
+
+msgid "Screen, touch, motion"
+msgstr "画面、触摸、体感"
+
+msgid "Default for gamepads"
+msgstr "手柄的默认选择"
+
+msgid "Wii Remote + Classic"
+msgstr "Wii 遥控器 + 经典手柄"
+
+msgid "On a Classic Controller"
+msgstr "在经典手柄上"
+
+msgid "Nunchuk, MotionPlus"
+msgstr "双节棍手柄、MotionPlus"
+
+msgid "This player has no controller."
+msgstr "这个玩家没有手柄。"
+
+msgid "The Wii U GamePad: every game supports it, and some only work with it. The on-screen controls and the touch screen drive it."
+msgstr "Wii U GamePad：每个游戏都支持，有些游戏只能用它。屏幕按键和触摸屏会操作它。"
+
+msgid "The Wii U Pro Controller, the default for physical gamepads. Many games support it, but some only accept the Wii U GamePad or the Wii Remote: switch to those here or with a profile in the game's settings."
+msgstr "Wii U Pro 手柄，实体手柄的默认选择。很多游戏支持它，但有些只认 Wii U GamePad 或 Wii 遥控器：可以在这里换成那些，或在游戏设置里用一个配置。"
+
+msgid "Classic Controller Pro, connected to a Wii Remote. Used by Wii U games that support it and by Virtual Console games."
+msgstr "连接在 Wii 遥控器上的经典手柄 Pro。支持它的 Wii U 游戏和 Virtual Console 游戏会用到。"
+
+msgid "The Wii U only takes GameCube controllers through the USB adapter, which Cemu does not emulate. This option uses a Classic Controller (supported by Smash Bros. and others) laid out like a GameCube pad: A at the bottom, B left, X right, Y top, Z on the right bumper, L and R on the triggers."
+msgstr "Wii U 只能通过 USB 适配器连接 GameCube 手柄，而 Cemu 不模拟这个适配器。这个选项用一个按 GameCube 手柄排布的经典手柄（任天堂明星大乱斗等游戏支持）：A 在下，B 在左，X 在右，Y 在上，Z 在右肩键，L 和 R 在扳机上。"
+
+msgid "Wii Remote with optional Nunchuk or MotionPlus, for games that need it. Hold the controller sideways or use the Nunchuk as you would on the Wii U."
+msgstr "Wii 遥控器，可以加上双节棍手柄或 MotionPlus，给需要它的游戏用。像在 Wii U 上一样横着拿手柄，或者使用双节棍手柄。"
+
+msgid "Requires Wii U GamePad or Wii Remote"
+msgstr "需要 Wii U GamePad 或 Wii 遥控器"
+
+msgid "Left stick"
+msgstr "左摇杆"
+
+msgid "Right stick"
+msgstr "右摇杆"
+
+msgid "Analog triggers"
+msgstr "模拟扳机"
+
+msgid "Nothing here yet"
+msgstr "这里还什么都没有"
+
+msgid "Profile name"
+msgstr "配置名称"
+
+msgid "Use letters, numbers and spaces; \"controller1\" style names are reserved."
+msgstr "使用字母、数字和空格；“controller1”这种名字已经被保留了。"
+
+msgid "A profile with this name exists and will be replaced."
+msgstr "已经有同名的配置，它会被替换。"
+
+#, python-brace-format
+msgid "{0} more after this one"
+msgstr "这个之后还有 {0} 个"
+
+msgid "Control stick"
+msgstr "操纵杆"
+
+msgid "C stick"
+msgstr "C 摇杆"
+
+msgid "Classic Controller only"
+msgstr "仅限经典手柄"
+
+msgid "Pick a button or a combination of your physical controller and what it does in the game. A single button only runs the macro; the buttons of a combination still do their normal job too."
+msgstr "选择实体手柄上的一个按键或组合键，以及它在游戏里做什么。单个按键只执行宏；组合键里的按键还会照常起作用。"
+
+msgid "Add turbo"
+msgstr "添加连发"
+
+msgid "Holding the trigger presses a button many times a second"
+msgstr "按住触发键时，每秒按下一个按键很多次"
+
+msgid "Add combo"
+msgstr "添加组合键"
+
+msgid "The trigger presses several buttons together"
+msgstr "触发键同时按下几个按键"
+
+msgid "Add sequence"
+msgstr "添加按键序列"
+
+msgid "The trigger plays steps one after the other"
+msgstr "触发键依次执行几个步骤"
+
+msgid "Your macros"
+msgstr "你的宏"
+
+msgid "No macros yet"
+msgstr "还没有宏"
+
+msgid "No trigger"
+msgstr "没有触发键"
+
+#, python-brace-format
+msgid "Turbo {0}"
+msgstr "连发 {0}"
+
+#, python-brace-format
+msgid "Controller {0} ({1})"
+msgstr "手柄 {0}（{1}）"
+
+#, python-brace-format
+msgid "{0} presses a second"
+msgstr "每秒按 {0} 次"
+
+#, python-brace-format
+msgid "{0} steps"
+msgstr "{0} 个步骤"
+
+msgid "repeats"
+msgstr "重复"
+
+msgid "toggle"
+msgstr "切换"
+
+msgid "Name (optional)"
+msgstr "名称（可不填）"
+
+msgid "Tap, then press the button or buttons on your controller and let go"
+msgstr "点一下，然后按下手柄上的一个或几个按键，再松开"
+
+#, python-brace-format
+msgid "Only on {0}"
+msgstr "只在 {0} 上"
+
+msgid "Off: the trigger works on any connected controller"
+msgstr "关：触发键在任何连接的手柄上都起作用"
+
+msgid "Does"
+msgstr "作用"
+
+msgid "Kind"
+msgstr "种类"
+
+msgid "Combo: buttons together"
+msgstr "组合键：同时按下几个按键"
+
+msgid "Sequence: steps in order"
+msgstr "按键序列：按顺序执行步骤"
+
+msgid "Buttons pressed together"
+msgstr "同时按下的按键"
+
+msgid "Duration"
+msgstr "持续时间"
+
+msgid "A step with no buttons is a pause that releases everything"
+msgstr "没有按键的步骤是一次暂停，会松开所有按键"
+
+msgid "Behavior"
+msgstr "行为"
+
+msgid "Plays the sequence again and again while the trigger is held"
+msgstr "按住触发键时一遍又一遍地重复这串步骤"
+
+msgid "Presses and releases the buttons quickly while the trigger is held"
+msgstr "按住触发键时快速地反复按下、松开这些按键"
+
+msgid "Turbo speed"
+msgstr "连发速度"
+
+#, python-brace-format
+msgid "{0}/s"
+msgstr "每秒 {0} 次"
+
+msgid "One press turns the macro on, the next one off"
+msgstr "按一次开启宏，再按一次关闭"
+
+msgid "Press the trigger"
+msgstr "按下触发键"
+
+msgid "Press one button, or hold several together, on your controller, then let go."
+msgstr "按下手柄上的一个按键，或同时按住几个，然后松开。"
+
+msgid "New gamepads become"
+msgstr "新连接的手柄当作"
+
+msgid "Pro Controller: each gamepad is its own player and the on-screen controls stay on the GamePad. Wii U GamePad: the first gamepad drives the GamePad, for games that only accept it. Mappings you already have don't change."
+msgstr "Pro 手柄：每个手柄都是一个单独的玩家，屏幕按键还是操作 GamePad。Wii U GamePad：第一个手柄操作 GamePad，给只认 GamePad 的游戏用。已经设好的映射不会改变。"
+
+#, python-brace-format
+msgid "Profile: {0}"
+msgstr "配置：{0}"
+
+msgid "Save a controller profile in Settings > Controllers to use it here, e.g. a Wii U GamePad setup for a game that needs one."
+msgstr "先在“设置 > 手柄”里保存一个手柄配置，才能在这里使用，比如给需要 Wii U GamePad 的游戏准备一套 GamePad 设置。"
+
+msgid "The game loads these controller profiles when it starts; the input settings stay as they are."
+msgstr "游戏启动时会载入这些手柄配置；输入设置保持不变。"
+
+msgid "Same as the input settings"
+msgstr "和输入设置一样"
+
+msgid "Resolution & FPS"
+msgstr "分辨率和帧数"
+
+msgid "The community graphic packs add resolution and FPS options for most games"
+msgstr "社区图形包为大多数游戏加入了分辨率和帧数选项"
+
+msgid "A shortcut is an on-screen button that runs an emulator action, the same ones controller hotkeys can run."
+msgstr "快捷按钮是屏幕上的一个按钮，用来执行模拟器操作，和手柄快捷键能执行的操作一样。"
+
+msgid "Add shortcut"
+msgstr "添加快捷按钮"
+
+msgid "Aspect"
+msgstr "比例"
+
+msgid "Changes apply to the running game right away."
+msgstr "改动会马上作用到正在运行的游戏上。"
+
+msgid "Classic"
+msgstr "经典"
+
+msgid "Colors of the on-screen controls. Follow app theme uses the accent of the theme you picked in Appearance."
+msgstr "屏幕按键的颜色。“跟随应用主题”会用你在“外观”里选的主题的强调色。"
+
+msgid "Controller button combos for emulator actions"
+msgstr "执行模拟器操作的手柄组合键"
+
+msgid "Controller mapping"
+msgstr "手柄映射"
+
+msgid "Could not take a screenshot"
+msgstr "无法截图"
+
+msgid "Custom color"
+msgstr "自定义颜色"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Delete shortcut"
+msgstr "删除快捷按钮"
+
+#, python-brace-format
+msgid "Delete the shortcut \"{0}\"?"
+msgstr "删除快捷按钮“{0}”？"
+
+msgid "Devices"
+msgstr "设备"
+
+msgid "Display"
+msgstr "显示"
+
+msgid "Double buffering"
+msgstr "双重缓冲"
+
+msgid "Edit on-screen controls"
+msgstr "编辑屏幕按键"
+
+msgid "Edit shortcut"
+msgstr "编辑快捷按钮"
+
+msgid "Emulated controller type and button mapping"
+msgstr "模拟的手柄类型和按键映射"
+
+msgid "Enable / disable motion"
+msgstr "开启/关闭体感"
+
+msgid "Filter"
+msgstr "滤镜"
+
+msgid "Filters and VSync apply right away and are kept for every game. Resolution and other graphic packs are set in the game's settings in the library and apply the next time the game starts."
+msgstr "滤镜和垂直同步马上生效，对每个游戏都保留。分辨率和其他图形包在游戏库里的游戏设置中设置，下次启动游戏时生效。"
+
+msgid "Follow app theme"
+msgstr "跟随应用主题"
+
+msgid "Frame rate in the corner of the screen. More counters are in the overlay settings"
+msgstr "在屏幕一角显示帧数。更多统计在浮窗设置里"
+
+msgid "Game menu"
+msgstr "游戏菜单"
+
+msgid "Keep aspect ratio / stretch"
+msgstr "保持宽高比/拉伸"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Look"
+msgstr "样式"
+
+msgid "Look of the on-screen controls"
+msgstr "屏幕按键的样式"
+
+msgid "Menu"
+msgstr "菜单"
+
+msgid "Motion"
+msgstr "体感"
+
+msgid "Motion disabled"
+msgstr "体感已关闭"
+
+msgid "Motion enabled"
+msgstr "体感已开启"
+
+msgid "Move, resize, add macros and shortcuts, per button opacity and shape"
+msgstr "移动、调整大小、添加宏和快捷按钮，每个按键的不透明度和形状"
+
+msgid "New shortcut"
+msgstr "新建快捷按钮"
+
+msgid "New shortcuts appear at the top of the screen; move them in edit mode."
+msgstr "新建的快捷按钮出现在屏幕顶部，在编辑模式里移动它们。"
+
+msgid "Next upscale filter"
+msgstr "下一个放大滤镜"
+
+msgid "Off follows the opacity of the whole overlay"
+msgstr "关闭时跟随整套屏幕按键的不透明度"
+
+msgid "Opacity"
+msgstr "不透明度"
+
+msgid "Own opacity"
+msgstr "单独设置不透明度"
+
+msgid "Pad"
+msgstr "手柄"
+
+msgid "Pause"
+msgstr "暂停"
+
+msgid "Pause / resume"
+msgstr "暂停/继续"
+
+msgid "Paused"
+msgstr "已暂停"
+
+msgid "Resume"
+msgstr "继续"
+
+msgid "Resumed"
+msgstr "已继续"
+
+msgid "Round"
+msgstr "圆形"
+
+#, python-brace-format
+msgid "Runs: {0}"
+msgstr "执行：{0}"
+
+msgid "Screenshot"
+msgstr "截图"
+
+msgid "Screenshot saved to Pictures/Fractal"
+msgstr "截图已保存到 Pictures/Fractal"
+
+msgid "Shape"
+msgstr "形状"
+
+#, python-brace-format
+msgid "Shortcut {0}"
+msgstr "快捷按钮 {0}"
+
+msgid "Shortcuts"
+msgstr "快捷按钮"
+
+#, python-brace-format
+msgid "Shortcuts of the profile \"{0}\". A shortcut is an extra overlay button that runs an emulator action, like opening the menu, pausing or taking a screenshot."
+msgstr "配置“{0}”的快捷按钮。快捷按钮是屏幕按键上额外的一个按钮，用来执行模拟器操作，比如打开菜单、暂停或截图。"
+
+msgid "Shot"
+msgstr "截图"
+
+msgid "Show / hide FPS"
+msgstr "显示/隐藏帧数"
+
+msgid "Show / hide GamePad screen"
+msgstr "显示/隐藏 GamePad 画面"
+
+msgid "Show / hide on-screen controls"
+msgstr "显示/隐藏屏幕按键"
+
+msgid "Show FPS"
+msgstr "显示帧数"
+
+msgid "Show GamePad screen"
+msgstr "显示 GamePad 画面"
+
+msgid "Show on-screen controls"
+msgstr "显示屏幕按键"
+
+msgid "Shows the GamePad image on the main screen"
+msgstr "在主屏幕上显示 GamePad 画面"
+
+msgid "Shows the GamePad screen next to the TV"
+msgstr "在电视画面旁边显示 GamePad 画面"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Square"
+msgstr "方形"
+
+msgid "Style"
+msgstr "风格"
+
+msgid "Style, colors, opacity and size"
+msgstr "风格、颜色、不透明度和大小"
+
+msgid "Swap TV and GamePad"
+msgstr "交换电视和 GamePad 画面"
+
+msgid "TV/Pad"
+msgstr "电视/手柄"
+
+msgid "Take screenshot"
+msgstr "截图"
+
+msgid "Tap an action and hold the controller buttons of its combo together. Long press an action to clear it. To get the same actions as buttons on the touch screen, add a shortcut while editing the on-screen controls."
+msgstr "点一下某个操作，然后同时按住它的手柄组合键。长按一个操作可以清除它。想在触摸屏上用按钮执行同样的操作，可以在编辑屏幕按键时添加快捷按钮。"
+
+msgid "Triple buffering"
+msgstr "三重缓冲"
+
+msgid "USB"
+msgstr "USB"
+
+msgid "Unpause"
+msgstr "取消暂停"
+
+#, python-brace-format
+msgid "Upscale filter: {0}"
+msgstr "放大滤镜：{0}"
+
+msgid "Uses the device's motion sensors for the GamePad gyro"
+msgstr "用设备的体感传感器当作 GamePad 的陀螺仪"
+
+msgid "Close search"
+msgstr "关闭搜索"
+
+msgid "Confirm"
+msgstr "确认"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Section"
+msgstr "分区"
+
+msgid "Show all"
+msgstr "全部显示"
+
+msgid "Step"
+msgstr "步骤"
+
+msgid "Configure"
+msgstr "配置"
+
+msgid "View"
+msgstr "视图"
+
+msgid "Graphic packs are strongly recommended. Many Wii U games need a community fix from them to look or run right, and Fractal turns on the fixes it has tested by itself when you start the game. They also change the resolution and frame rate per game."
+msgstr "强烈推荐使用图形包。很多 Wii U 游戏需要其中的社区修复才能正常显示或运行，你启动游戏时，Fractal 会自己开启测试过的修复。图形包还能为每个游戏改变分辨率和帧数。"
+
+msgid "not downloaded"
+msgstr "未下载"
+
+msgid "Download graphic packs (recommended)"
+msgstr "下载图形包（推荐）"
+
+msgid "Check for updates"
+msgstr "检查更新"
+
+msgid "checking the latest version..."
+msgstr "正在检查最新版本..."
+
+msgid "downloading..."
+msgstr "正在下载..."
+
+msgid "installing..."
+msgstr "正在安装..."
+
+msgid "done"
+msgstr "完成"
+
+msgid "already up to date"
+msgstr "已经是最新的"
+
+msgid "failed, check the internet connection and try again"
+msgstr "失败，请检查网络连接后重试"
+
+msgid "Turnip tuned for emulation on Adreno 6xx and 7xx (T-series)"
+msgstr "为模拟器在 Adreno 6xx 和 7xx 上调整的 Turnip（T 系列）"
+
+#, python-brace-format
+msgid "Show all versions ({0})"
+msgstr "显示全部版本（{0}）"
+
+msgid "The system driver works on every device. On Adreno, a Turnip driver often runs games faster or fixes graphics: pick a developer and download one below. You can change it later in Settings > Drivers."
+msgstr "系统驱动在所有设备上都能用。在 Adreno 显卡上，Turnip 驱动常常让游戏跑得更快或者修正画面：在下面选一位开发者，下载一个驱动。之后可以在“设置 > 驱动”里更改。"
+
+msgid "GamePad"
+msgstr "GamePad"
+
+msgid "GamePad channels"
+msgstr "GamePad 声道"
+
+msgid "GamePad volume"
+msgstr "GamePad 音量"
+
+msgid "Enable audio output for the Wii U GamePad"
+msgstr "为 Wii U GamePad 开启声音输出"
+
+msgid "This folder is already in the list"
+msgstr "这个文件夹已经在列表里了"
+
+#, python-brace-format
+msgid "No graphic packs match \"{0}\""
+msgstr "没有图形包符合“{0}”"
+
+msgid "No graphic packs yet. Download the community graphic packs with the download button (X)."
+msgstr "还没有图形包。用下载按钮（X）下载社区图形包。"
+
+msgid "None of these graphic packs is for an installed game. Turn off \"Installed only\" (Select) to see them all."
+msgstr "这些图形包都不是给已安装的游戏用的。关闭“只看已安装”（Select）可以看到全部。"
+
+msgid "No titles to show. Titles show up here as they are found in the game folders and in the MLC; install one with +, or check the filter."
+msgstr "没有可以显示的游戏。在游戏文件夹和 MLC 里找到的游戏会显示在这里；用 + 安装一个，或者检查筛选条件。"
+
+msgid "New buttons appear in a free spot; drag them where you want."
+msgstr "新按键出现在空位上，拖到你想要的位置。"
+
+msgid "Snap to guides"
+msgstr "对齐参考线"
+
+msgid "Inputs moved in edit mode line up with the others, the middle of the screen and the mirrored spot on the other side"
+msgstr "在编辑模式里移动的按键，会和其他按键、屏幕中线以及另一边对称的位置对齐"
+
+msgid "Pause while editing"
+msgstr "编辑时暂停"
+
+msgid "The game pauses while the on-screen controls are edited from the in-game menu"
+msgstr "从游戏菜单编辑屏幕按键时，游戏会暂停"
+
+msgid "The emulated controller is disabled. Pick a controller type in Controller mapping to edit its on-screen controls."
+msgstr "模拟的手柄已关闭。在“手柄映射”里选一种手柄类型，才能编辑它的屏幕按键。"
+
+msgid "Back to the automatic layout"
+msgstr "恢复自动布局"
+
+#, python-brace-format
+msgid "Put every input of the profile \"{0}\" back on the layout made for this screen? Button options, macros and shortcuts are kept."
+msgstr "把配置“{0}”里的每个按键恢复到为这个屏幕设计的布局？按键选项、宏和快捷按钮会保留。"
+
+msgid "Discard changes"
+msgstr "放弃改动"
+
+msgid "Leave the editor without saving the changes?"
+msgstr "不保存改动就离开编辑器？"
+
+msgid "Discard"
+msgstr "放弃"
+
+msgid "This profile keeps the layout of an older version. The new layout adapts to the screen and has bigger controls."
+msgstr "这个配置保留着旧版本的布局。新布局会适应屏幕，按键也更大。"
+
+msgid "Use the new layout"
+msgstr "使用新布局"
+
+msgid "Try the controls. Tap Test again to go back to editing."
+msgstr "试试这些按键。再点一次“测试”回到编辑。"
+
+msgid "Tap a control to edit it. Drag to move it; pinch or drag a corner to resize it."
+msgstr "点一下按键来编辑。拖动可以移动；双指捏合或拖动一个角可以调整大小。"
+
+msgid "Undo"
+msgstr "撤销"
+
+msgid "Redo"
+msgstr "重做"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "Combo macro: buttons pressed together"
+msgstr "组合键宏：同时按下几个按键"
+
+msgid "Sequence macro: buttons pressed one after another"
+msgstr "序列宏：一个接一个地按下按键"
+
+msgid "Turbo button"
+msgstr "连发按钮"
+
+msgid "Toggle button"
+msgstr "切换按钮"
+
+msgid "Shortcut: an emulator action"
+msgstr "快捷按钮：一个模拟器操作"
+
+#, python-brace-format
+msgid "Show hidden inputs ({0})"
+msgstr "显示隐藏的按键（{0}）"
+
+msgid "Guides"
+msgstr "参考线"
+
+msgid "Test"
+msgstr "测试"
+
+msgid "Shortcut"
+msgstr "快捷按钮"
+
+msgid "Hidden while playing"
+msgstr "游戏中隐藏"
+
+msgid "Controller input"
+msgstr "手柄按键"
+
+msgid "Show"
+msgstr "显示"
+
+msgid "Default spot"
+msgstr "默认位置"
+
+msgid "Delete button"
+msgstr "删除按钮"
+
+#, python-brace-format
+msgid "Delete \"{0}\"?"
+msgstr "删除“{0}”？"
+
+msgid "New turbo button"
+msgstr "新建连发按钮"
+
+msgid "New toggle button"
+msgstr "新建切换按钮"
+
+msgid "An extra button that presses and releases the button you pick over and over while you hold it."
+msgstr "一个额外的按钮，按住它时会反复按下、松开你选的按键。"
+
+msgid "An extra button that keeps the button you pick pressed until you tap it again."
+msgstr "一个额外的按钮，会一直按住你选的按键，直到你再点一下它。"
+
+msgid "Each controller type has its own profiles. The layout adapts to the screen; to move, resize or add buttons, open the editor here or choose Edit on-screen controls in the in-game menu."
+msgstr "每种手柄类型有各自的配置。布局会适应屏幕；要移动、调整大小或添加按键，在这里打开编辑器，或者在游戏菜单里选“编辑屏幕按键”。"
+
+msgid "Edit layout"
+msgstr "编辑布局"
+
+msgid "GamePad on the second screen"
+msgstr "GamePad 画面放在第二块屏幕"
+
+msgid "Shows the GamePad screen on the other display (dual screen handhelds, external monitor)"
+msgstr "在另一块显示器上显示 GamePad 画面（双屏掌机、外接显示器）"
+
+msgid "GamePad screen scaling"
+msgstr "GamePad 画面缩放"
+
+msgid "GamePad screen size"
+msgstr "GamePad 画面大小"
+
+msgid "Fixed multiplier"
+msgstr "固定倍数"
+
+#, python-brace-format
+msgid "{0} FPS"
+msgstr "{0} FPS"
+
+msgid "The file could not be read"
+msgstr "无法读取这个文件"
+
+msgid "The file is not a Windows DLL"
+msgstr "这个文件不是 Windows DLL"
+
+msgid "The DLL does not contain the frame generation shaders"
+msgstr "这个 DLL 里没有补帧用的着色器"
+
+msgid "The frame generation shaders could not be loaded"
+msgstr "无法载入补帧用的着色器"
+
+msgid "Unknown error"
+msgstr "未知错误"
+
+msgid "Active"
+msgstr "运行中"
+
+msgid "Not supported by this GPU driver (needs the Vulkan memory model, float16 and null descriptors)"
+msgstr "这个显卡驱动不支持（需要 Vulkan 内存模型、float16 和空描述符）"
+
+msgid "Lossless.dll is missing or invalid"
+msgstr "缺少 Lossless.dll 或者它无效"
+
+msgid "Failed to start"
+msgstr "启动失败"
+
+msgid "Restart the game to turn it on"
+msgstr "重新启动游戏来开启它"
+
+msgid "Waiting for the game"
+msgstr "等待游戏"
+
+msgid "Lossless.dll installed"
+msgstr "Lossless.dll 已安装"
+
+#, python-brace-format
+msgid "Could not install Lossless.dll: {0}"
+msgstr "无法安装 Lossless.dll：{0}"
+
+msgid "Frame generation"
+msgstr "补帧"
+
+msgid "Lossless Scaling"
+msgstr "Lossless Scaling"
+
+msgid "Frame generation uses the shaders of Lossless Scaling, which Fractal does not include. Select Lossless.dll from your own copy of Lossless Scaling (in its installation folder on Windows). The DLL is only read, never run."
+msgstr "补帧使用 Lossless Scaling 的着色器，Fractal 不带这些着色器。请从你自己的 Lossless Scaling（在 Windows 上它的安装文件夹里）选择 Lossless.dll。这个 DLL 只会被读取，不会被运行。"
+
+msgid "Replace Lossless.dll"
+msgstr "替换 Lossless.dll"
+
+msgid "Select Lossless.dll"
+msgstr "选择 Lossless.dll"
+
+#, python-brace-format
+msgid "Status: {0}"
+msgstr "状态：{0}"
+
+msgid "Remove Lossless.dll"
+msgstr "移除 Lossless.dll"
+
+msgid "Lossless.dll removed"
+msgstr "Lossless.dll 已移除"
+
+msgid "Enable frame generation"
+msgstr "开启补帧"
+
+msgid "Inserts generated frames between the frames the game renders. TV screen only, forces VSync while it runs. Takes effect the next time a game starts; the other options apply right away and are also in the in-game menu."
+msgstr "在游戏渲染的帧之间插入生成的帧。只作用于电视画面，开启时会强制垂直同步。下次启动游戏时生效；其他选项马上生效，游戏菜单里也有。"
+
+msgid "Target frame rate"
+msgstr "目标帧数"
+
+msgid "Frame multiplier"
+msgstr "帧倍数"
+
+msgid "Motion estimation resolution"
+msgstr "运动估计分辨率"
+
+msgid "The target frame rate picks the multiplier by itself and backs off when frame generation slows the game down. Pick the refresh rate of your screen, or use a fixed multiplier. A lower motion estimation resolution is the cheapest way to save GPU time."
+msgstr "目标帧数会自己选择倍数，补帧拖慢游戏时会自动降低。请选你屏幕的刷新率，或者使用固定倍数。降低运动估计分辨率是节省显卡时间最划算的办法。"
+
+msgid "Installing"
+msgstr "正在安装"
+
+msgid "Lossless Scaling frame generation with your own Lossless.dll"
+msgstr "用你自己的 Lossless.dll 实现 Lossless Scaling 补帧"
+
+msgid "Add your Lossless.dll in Settings, Frame generation to use it."
+msgstr "在“设置 > 补帧”里添加你的 Lossless.dll 才能使用它。"
+
+msgid "TV screen only, forces VSync while it runs"
+msgstr "只作用于电视画面，开启时会强制垂直同步"
+
+msgid "Lower is cheaper on the GPU"
+msgstr "越低越节省显卡"
+
+#, python-brace-format
+msgid "Adaptive {0} FPS"
+msgstr "自适应 {0} FPS"
+
+msgid "Import Lossless.dll"
+msgstr "导入 Lossless.dll"
+
+msgid "From your own copy of Lossless Scaling. Used by every game"
+msgstr "来自你自己的 Lossless Scaling，每个游戏都会使用"
+
+msgid "Fixed multiplies every frame; adaptive generates what is missing to reach the target"
+msgstr "固定倍数让每一帧都乘上倍数；自适应只生成达到目标还缺的帧"
+
+msgid "Installing…"
+msgstr "正在安装…"
+
+msgid "Mode"
+msgstr "模式"
+
+msgid "PanVK (Mesa) by faux123 for Mali-G57, G77, G610 and G710 class GPUs"
+msgstr "faux123 的 PanVK（Mesa），给 Mali-G57、G77、G610 和 G710 这类显卡用"
+
+msgid "This game's profile: CPU, driver, graphic packs and controllers. The game pauses while it is open"
+msgstr "这个游戏的配置：CPU、驱动、图形包和手柄。打开时游戏会暂停"
+
+msgid "Changes are saved to this game's profile right away and apply the next time the game starts."
+msgstr "改动会马上保存到这个游戏的配置里，下次启动游戏时生效。"
+
+msgid "Restart game"
+msgstr "重新启动游戏"
+
+msgid "Sounds"
+msgstr "声音"
+
+msgid "Background music"
+msgstr "背景音乐"
+
+msgid "A track for each theme, in the library and settings only"
+msgstr "每个主题一首曲子，只在游戏库和设置里播放"
+
+msgid "Music volume"
+msgstr "音乐音量"
+
+msgid "Sound effects"
+msgstr "音效"
+
+msgid "Moving through menus and covers, switching themes, opening games and settings"
+msgstr "在菜单和封面之间移动、切换主题、打开游戏和设置"
+
+msgid "Effects volume"
+msgstr "音效音量"
+
+#, python-brace-format
+msgid "Added {0} shaders and {1} pipelines"
+msgstr "添加了 {0} 个着色器和 {1} 个管线"
+
+msgid "Community shaders"
+msgstr "社区着色器"
+
+msgid "Could not reach the shader repository"
+msgstr "无法连接着色器仓库"
+
+msgid "Download community shaders"
+msgstr "下载社区着色器"
+
+msgid "Downloading shaders"
+msgstr "正在下载着色器"
+
+msgid "Nobody has shared shaders for this game yet"
+msgstr "还没有人分享这个游戏的着色器"
+
+msgid "Play the game first: this device has no shaders for it yet"
+msgstr "请先玩一下这个游戏：这台设备上还没有它的着色器"
+
+msgid "Shaders sent"
+msgstr "着色器已发送"
+
+msgid "Share my shaders"
+msgstr "分享我的着色器"
+
+#, python-brace-format
+msgid "Sharing failed: {0}"
+msgstr "分享失败：{0}"
+
+msgid "Sharing shaders"
+msgstr "正在分享着色器"
+
+msgid "Thank you! Your shaders were sent for review and will be available to everyone once approved."
+msgstr "谢谢！你的着色器已经提交审核，通过后所有人都能使用。"
+
+msgid "The shared cache was made by an incompatible emulator version"
+msgstr "这份共享缓存来自不兼容的模拟器版本"
+
+msgid "They show up for everyone after review."
+msgstr "审核通过后，所有人都能看到它们。"
+
+msgid "View on GitHub"
+msgstr "在 GitHub 上查看"
+
+msgid "You already had all of these shaders"
+msgstr "这些着色器你都已经有了"
+
+msgid "{0} shaders and {1} pipelines from {2,choice,1#1 player|1<{2} players} ({3}); added to yours, nothing is replaced"
+msgstr "来自 {2} 位玩家的 {0} 个着色器和 {1} 个管线（{3}）；已添加到你的缓存里，不会替换任何内容"
+
+#, python-brace-format
+msgid "{0} shaders on this device."
+msgstr "这台设备上有 {0} 个着色器。"
+
+msgid "Pick a folder in internal storage or on an SD card."
+msgstr "请选择内部存储或 SD 卡里的一个文件夹。"
+
+msgid "Fractal already uses this folder."
+msgstr "Fractal 已经在使用这个文件夹了。"
+
+msgid "The new folder can't be inside the current data folder."
+msgstr "新文件夹不能放在当前数据文件夹里面。"
+
+msgid "Fractal can't write to this folder. Pick another one."
+msgstr "Fractal 无法写入这个文件夹，请选择另一个。"
+
+msgid "Without \"All files access\" Fractal can only use its default folder."
+msgstr "没有“所有文件访问权限”时，Fractal 只能使用默认文件夹。"
+
+msgid "Emulator data folder"
+msgstr "模拟器数据文件夹"
+
+msgid "Saves, game updates and DLC installed in the emulator, shader caches, graphic packs, drivers and settings are kept in this folder. The default folder is inside Android/data, which newer Android versions hide from file managers and which is deleted with the app. A folder of your own, in internal storage or on an SD card, is easy to open, back up and keep across reinstalls."
+msgstr "存档、在模拟器里安装的游戏更新和 DLC、着色器缓存、图形包、驱动和设置都保存在这个文件夹里。默认文件夹在 Android/data 里面，新版安卓会对文件管理器隐藏它，卸载应用时也会把它一起删除。放在内部存储或 SD 卡上的自选文件夹，方便打开、备份，重新安装后也还在。"
+
+msgid "Current folder"
+msgstr "当前文件夹"
+
+msgid "Free space"
+msgstr "可用空间"
+
+#, python-brace-format
+msgid "The chosen folder {0} can't be used now (SD card removed or \"All files access\" turned off), so the default folder is in use."
+msgstr "选择的文件夹 {0} 现在无法使用（SD 卡被拔出，或者“所有文件访问权限”被关闭），所以正在使用默认文件夹。"
+
+msgid "Choose another folder"
+msgstr "选择另一个文件夹"
+
+msgid "Use the default folder"
+msgstr "使用默认文件夹"
+
+msgid "All files access"
+msgstr "所有文件访问权限"
+
+msgid "The emulator reads and writes its data folder directly, so a folder outside Android/data needs \"All files access\". Turn it on for Fractal on the next screen and come back."
+msgstr "模拟器直接读写它的数据文件夹，所以 Android/data 以外的文件夹需要“所有文件访问权限”。在下一个页面为 Fractal 打开它，然后回来。"
+
+msgid "Open settings"
+msgstr "打开设置"
+
+msgid "Move the data?"
+msgstr "移动数据？"
+
+#, python-brace-format
+msgid "{0} of data doesn't fit in {1} ({2} free)."
+msgstr "{0} 的数据放不进 {1}（剩余 {2}）。"
+
+#, python-brace-format
+msgid "Move {0} of data to {1}? Fractal restarts when it is done."
+msgstr "把 {0} 的数据移动到 {1}？完成后 Fractal 会重新启动。"
+
+msgid "This folder already has Fractal data"
+msgstr "这个文件夹里已经有 Fractal 的数据"
+
+#, python-brace-format
+msgid "{0} already holds a data folder. Use it as it is (the current data stays where it is), or move the current data ({1}) there, replacing files with the same name?"
+msgstr "{0} 里已经有一个数据文件夹。直接使用它（当前数据留在原处），还是把当前数据（{1}）移过去，替换同名的文件？"
+
+msgid "Use it as it is"
+msgstr "直接使用"
+
+msgid "Move the current data"
+msgstr "移动当前数据"
+
+#, python-brace-format
+msgid "Move the data ({0}) back to {1}? Without moving, the default folder is used as it is and the data stays in the chosen folder."
+msgstr "把数据（{0}）移回 {1}？不移动的话，会直接使用默认文件夹，数据留在选择的文件夹里。"
+
+msgid "Don't move"
+msgstr "不移动"
+
+msgid "Moving the data"
+msgstr "正在移动数据"
+
+#, python-brace-format
+msgid "{0} of {1}"
+msgstr "{0} / {1}"
+
+msgid "Preparing…"
+msgstr "正在准备…"
+
+msgid "Couldn't move the data"
+msgstr "无法移动数据"
+
+#, python-brace-format
+msgid "Nothing was changed: Fractal keeps using the current folder. Error: {0}"
+msgstr "没有做任何改动：Fractal 继续使用当前文件夹。错误：{0}"
+
+msgid "Where saves, shader caches and graphic packs are kept: internal storage or SD card"
+msgstr "存档、着色器缓存和图形包放在哪里：内部存储或 SD 卡"
+
+msgid "Installing the mod"
+msgstr "正在安装 mod"
+
+msgid "Copying the files…"
+msgstr "正在复制文件…"
+
+msgid "Mods"
+msgstr "Mod"
+
+msgid "Mods are installed as graphic packs. Install one from a .zip or a folder, then turn it on here or in the game's graphic packs, and start the game."
+msgstr "Mod 以图形包的形式安装。从 .zip 或文件夹安装一个，然后在这里或在游戏的图形包里开启它，再启动游戏。"
+
+msgid "Install mod (.zip)"
+msgstr "安装 mod（.zip）"
+
+msgid "Install from a folder"
+msgstr "从文件夹安装"
+
+msgid "How mods work"
+msgstr "mod 怎么用"
+
+msgid ""
+"Fractal runs Cemu mods, which are graphic packs: a folder with a rules.txt file and, for mods that replace game files, a content folder (aoc for DLC files, code for executables).\n"
+"\n"
+"1. Download a mod made for Cemu (GameBanana, GitHub, the mod's page). A .zip is fine, there's no need to extract it.\n"
+"2. Tap \"Install mod (.zip)\" or \"Install from a folder\". The mod is copied to graphicPacks/mods in the emulator data folder.\n"
+"3. Mods made for the console (SDCafiine) have only the content folder: Fractal asks which game they are for and writes the rules.txt.\n"
+"4. Open the mod in this list (it appears under the game's name), turn it on and pick its options, if any. It is also listed in the game's graphic packs.\n"
+"5. Start the game. Mods are read when the game starts: to turn one off, restart the game.\n"
+"\n"
+"Mods for other consoles (Switch versions of the same game) don't work. If a game stops starting, turn its mods off one by one."
+msgstr ""
+"Fractal 运行 Cemu 的 mod，也就是图形包：一个包含 rules.txt 文件的文件夹；替换游戏文件的 mod 还有一个 content 文件夹（DLC 文件放在 aoc，可执行文件放在 code）。\n"
+"\n"
+"1. 下载一个给 Cemu 做的 mod（GameBanana、GitHub、mod 自己的页面）。.zip 就可以，不用解压。\n"
+"2. 点“安装 mod（.zip）”或“从文件夹安装”。mod 会被复制到模拟器数据文件夹的 graphicPacks/mods 里。\n"
+"3. 给主机做的 mod（SDCafiine）只有 content 文件夹：Fractal 会问它是哪个游戏的，并写好 rules.txt。\n"
+"4. 在这个列表里打开 mod（它在游戏名下面），开启它，如果有选项就选好。它也会出现在游戏的图形包里。\n"
+"5. 启动游戏。mod 在游戏启动时读取：要关闭一个 mod，需要重新启动游戏。\n"
+"\n"
+"给其他主机做的 mod（同一个游戏的 Switch 版）不能用。如果一个游戏启动不了，就把它的 mod 一个一个关掉。"
+
+msgid "Which game is this mod for?"
+msgstr "这个 mod 是哪个游戏的？"
+
+msgid "This mod has the game files but no rules.txt. Pick its game and Fractal creates one."
+msgstr "这个 mod 有游戏文件，但没有 rules.txt。选好它的游戏，Fractal 会创建一个。"
+
+msgid "Mod name"
+msgstr "Mod 名称"
+
+msgid "No games in the library yet: add your game folder first."
+msgstr "游戏库里还没有游戏：请先添加你的游戏文件夹。"
+
+msgid "not a zip file"
+msgstr "不是 zip 文件"
+
+msgid "No mod found: a mod has a rules.txt, or a content folder with the game files it replaces."
+msgstr "没有找到 mod：mod 要有 rules.txt，或者一个装着它所替换的游戏文件的 content 文件夹。"
+
+#, python-brace-format
+msgid "Mod installed: {0}. Open it in the list under its game to turn it on."
+msgstr "Mod 已安装：{0}。在列表里它的游戏下面打开它，就可以开启。"
+
+#, python-brace-format
+msgid "Couldn't install the mod: {0}"
+msgstr "无法安装 mod：{0}"
+
+msgid "RADV (Mesa) port for Samsung Xclipse GPUs, the base of most Xclipse drivers"
+msgstr "给三星 Xclipse 显卡移植的 RADV（Mesa），大多数 Xclipse 驱动都基于它"
+
+msgid "RADV (Mesa) for Samsung Xclipse GPUs"
+msgstr "给三星 Xclipse 显卡用的 RADV（Mesa）"
+
+msgid "RADV for Samsung Xclipse GPUs following Mesa main"
+msgstr "跟随 Mesa 主线的三星 Xclipse 显卡 RADV"
+
+msgid "RADV (Mesa) tuned for the Xclipse 940 (Galaxy S24 FE)"
+msgstr "为 Xclipse 940（Galaxy S24 FE）调整的 RADV（Mesa）"
+
+msgid "RADV with profile-guided optimization for the Xclipse 550"
+msgstr "为 Xclipse 550 做了配置引导优化的 RADV"
+
+msgid "Experimental build for one GPU"
+msgstr "只给一种显卡用的实验性版本"
+
+msgid "Experimental: RADV (Mesa) drivers for Samsung Xclipse are listed below. If a driver fails, Fractal goes back to the system driver."
+msgstr "实验性：下面列出了给三星 Xclipse 用的 RADV（Mesa）驱动。驱动启动失败时，Fractal 会改回系统驱动。"
+
+msgid "Moving through menus"
+msgstr "在菜单之间移动"
+
+msgid "Moving through game covers"
+msgstr "在游戏封面之间移动"
+
+msgid "Switching theme, wallpaper or view"
+msgstr "切换主题、壁纸或视图"
+
+msgid "Opening a game, a screen or a button"
+msgstr "打开游戏、页面或按钮"
+
+msgid "Your sounds"
+msgstr "你的声音"
+
+msgid "Use your own music and sound effects instead of the Fractal ones. MP3, OGG, M4A, WAV or FLAC; effects up to 5 seconds. The files are copied into the app."
+msgstr "用你自己的音乐和音效代替 Fractal 的。支持 MP3、OGG、M4A、WAV 或 FLAC；音效最长 5 秒。文件会复制到应用里。"
+
+msgid "Use my music"
+msgstr "使用我的音乐"
+
+#, python-brace-format
+msgid "Plays in the library instead of the theme's track: {0}"
+msgstr "在游戏库里代替主题的曲子播放：{0}"
+
+msgid "No music chosen yet"
+msgstr "还没有选择音乐"
+
+msgid "Choose music"
+msgstr "选择音乐"
+
+msgid "Use my sound effects"
+msgstr "使用我的音效"
+
+msgid "Pick a sound for any of the effects below; the others keep the Fractal sound"
+msgstr "为下面任何一个音效选一个声音；其他的保留 Fractal 的声音"
+
+msgid "Effects without a sound of yours keep the Fractal one"
+msgstr "没有选你自己声音的音效保留 Fractal 的声音"
+
+msgid "Fractal sound"
+msgstr "Fractal 的声音"
+
+msgid "Choose"
+msgstr "选择"
+
+msgid "Couldn't open the file."
+msgstr "无法打开这个文件。"
+
+#, python-brace-format
+msgid "{0} is not an audio file Android can play."
+msgstr "{0} 不是安卓能播放的音频文件。"
+
+#, python-brace-format
+msgid "{0} is {1} seconds long: sound effects can be up to 5 seconds."
+msgstr "{0} 长 {1} 秒：音效最长 5 秒。"
+
+msgid "Listen"
+msgstr "试听"
+
+msgid "Fractal closed unexpectedly"
+msgstr "Fractal 意外关闭了"
+
+msgid "The last session ended with an error. A debug report (logs, device and settings, game session data; no saves or game files) helps find the cause: share it in an issue at github.com/dfdx047/Fractal/issues. It is also in Options › Share debug report."
+msgstr "上次运行以出错结束。调试报告（日志、设备和设置、游戏运行数据；不含存档和游戏文件）能帮助找到原因：请在 github.com/dfdx047/Fractal/issues 提一个 issue 并附上它。它也在“选项 › 分享调试报告”里。"
+
+msgid "Share report"
+msgstr "分享报告"
+
+msgid "Not now"
+msgstr "以后再说"
+
+#, python-brace-format
+msgid "This game reads the Wii U GamePad, and {0} is set up as a Pro Controller. If the game doesn't respond to it, use it as the GamePad."
+msgstr "这个游戏读取 Wii U GamePad，而 {0} 被设成了 Pro 手柄。如果游戏对它没有反应，就把它当作 GamePad 使用。"
+
+msgid "This game reads the Wii U GamePad, and the touch controls drive a Pro Controller. If the game doesn't respond to them, use them as the GamePad."
+msgstr "这个游戏读取 Wii U GamePad，而触摸按键操作的是 Pro 手柄。如果游戏对它们没有反应，就把它们当作 GamePad 使用。"
+
+msgid "Use as GamePad"
+msgstr "当作 GamePad 使用"
+
+msgid "This game doesn't read the Wii U GamePad: it takes a Pro Controller or Wii Remote."
+msgstr "这个游戏不读取 Wii U GamePad：它使用 Pro 手柄或 Wii 遥控器。"
+
+msgid "Use Pro Controller"
+msgstr "使用 Pro 手柄"
+
+#, python-brace-format
+msgid "Controller 1 is now {0} in this game. You can change it in the game's settings."
+msgstr "在这个游戏里，手柄 1 现在是 {0}。可以在游戏设置里更改。"
+
+msgid "Couldn't change the controller"
+msgstr "无法更改手柄"
+
+msgid "Player 1 controller"
+msgstr "玩家一的手柄"
+
+msgid "Some games only read the Wii U GamePad, others only a Pro Controller or Wii Remote. Your gamepad and the touch controls become this controller in this game only."
+msgstr "有些游戏只读取 Wii U GamePad，有些只读取 Pro 手柄或 Wii 遥控器。你的手柄和触摸按键只在这个游戏里变成这种手柄。"
+
+msgid "Nintendo button layout"
+msgstr "任天堂按键布局"
+
+msgid "Map the face buttons by position, as on a Nintendo controller: A on the right, B at the bottom. Off: by label, so on an Xbox-style gamepad A is at the bottom. Used when a gamepad is mapped automatically or reset."
+msgstr "按位置映射正面按键，和任天堂手柄一样：A 在右，B 在下。关闭时按按键上的字母映射，所以在 Xbox 式手柄上 A 在下面。自动映射手柄或重置时使用。"
+
+msgid "Some games only read the Wii U GamePad, others only a Pro Controller or Wii Remote. To change it for one game, open the game's settings > Player 1 controller."
+msgstr "有些游戏只读取 Wii U GamePad，有些只读取 Pro 手柄或 Wii 遥控器。要为一个游戏更改，打开游戏设置 > 玩家一的手柄。"
+
+msgid "Touch controls"
+msgstr "触摸按键"
+
+#, python-brace-format
+msgid "Player {0} · {1}"
+msgstr "玩家 {0} · {1}"
+
+#, python-brace-format
+msgid "They drive player {0}: {1}"
+msgstr "它们操作玩家 {0}：{1}"
+
+#, python-brace-format
+msgid "This game runs at {0} fps here. At {1} it usually runs close to twice as fast on lighter GPUs, with a softer picture."
+msgstr "这个游戏在这里以 {0} fps 运行。用 {1} 时，在性能较低的显卡上通常能快将近一倍，画面会模糊一些。"
+
+#, python-brace-format
+msgid "Use {0}"
+msgstr "使用 {0}"
+
+msgid "Couldn't change the resolution"
+msgstr "无法更改分辨率"
+
+#, python-brace-format
+msgid "{0} is set for this game: it takes effect when the game starts again. You can change it in the game's settings."
+msgstr "已为这个游戏设置 {0}：游戏下次启动时生效。可以在游戏设置里更改。"
+
+msgid "Restart now"
+msgstr "现在重新启动"
+
+msgid "Performance HUD"
+msgstr "性能面板"
+
+msgid "Show performance HUD"
+msgstr "显示性能面板"
+
+msgid "CPU, GPU, RAM, temperatures, power and FPS over the game. Drag it with a finger to move it"
+msgstr "在游戏画面上显示 CPU、GPU、内存、温度、功耗和 FPS。用手指拖动可以移动它"
+
+msgid "CPU, GPU, RAM, temperatures, power and FPS over the game, in the look of the app theme. Drag it with a finger to move it; the game menu has these settings too"
+msgstr "在游戏画面上显示 CPU、GPU、内存、温度、功耗和 FPS，样式跟随应用主题。用手指拖动可以移动它；游戏菜单里也有这些设置"
+
+msgid "Shown items"
+msgstr "显示的项目"
+
+msgid "Layout"
+msgstr "布局"
+
+msgid "Row"
+msgstr "一行"
+
+msgid "Column"
+msgstr "一列"
+
+msgid "Background opacity"
+msgstr "背景不透明度"
+
+msgid "Or drag the HUD over the game"
+msgstr "也可以把面板拖到游戏画面上"
+
+msgid "Reset position"
+msgstr "恢复位置"
+
+msgid "Where it was dragged"
+msgstr "拖动到的位置"
+
+msgid "One item per line"
+msgstr "每行一个项目"
+
+msgid "A column instead of a single row"
+msgstr "排成一列，而不是一行"
+
+msgid "Shown on the HUD"
+msgstr "在面板上显示"
+
+msgid "GPU model"
+msgstr "GPU 型号"
+
+msgid "GPU usage"
+msgstr "GPU 占用"
+
+msgid "CPU temperature"
+msgstr "CPU 温度"
+
+msgid "Power draw"
+msgstr "功耗"
+
+msgid "Battery level"
+msgstr "电量"
+
+msgid "Battery temperature"
+msgstr "电池温度"
+
+msgid "Charging"
+msgstr "充电状态"
+
+msgid "Frames the game shows per second"
+msgstr "游戏每秒显示的帧数"
+
+msgid "The device's graphics chip"
+msgstr "设备的图形芯片"
+
+msgid "How busy the GPU is with the game, measured by Fractal itself, so it works on any phone and driver"
+msgstr "GPU 处理游戏有多忙，由 Fractal 自己测量，所以在任何手机和驱动上都能用"
+
+msgid "Of the whole device. Where Android hides the load, it is estimated from the clock speeds"
+msgstr "整台设备的数值。安卓隐藏负载时，根据频率估算"
+
+msgid "From a CPU sensor the system lets apps read"
+msgstr "来自系统允许应用读取的 CPU 传感器"
+
+msgid "Memory in use on the device, in percent"
+msgstr "设备正在使用的内存，以百分比表示"
+
+msgid "Watts going in or out of the battery"
+msgstr "流入或流出电池的功率，单位瓦"
+
+msgid "Charge left, in percent"
+msgstr "剩余电量，以百分比表示"
+
+msgid "Read from the system, works on every device"
+msgstr "从系统读取，所有设备都能用"
+
+msgid "CHG while the device is charging"
+msgstr "设备充电时显示 CHG"
+
+msgid "Changes are saved to this game's profile right away. Graphic packs and cheats apply to the running game when they can; resolution packs and the other settings apply the next time the game starts."
+msgstr "改动会马上保存到这个游戏的配置里。图形包和金手指能作用到运行中的游戏时会马上生效；分辨率图形包和其他设置在下次启动游戏时生效。"
+
+msgid "Applied to the running game"
+msgstr "已作用到运行中的游戏"
+
+msgid "This pack changes textures: restart the game to apply it"
+msgstr "这个图形包会改变贴图：重新启动游戏才能生效"
+
+msgid "Graphic packs and cheats"
+msgstr "图形包和金手指"
+
+msgid "Turn this game's packs, mods and cheats on or off. Most apply right away; resolution packs need a restart"
+msgstr "开启或关闭这个游戏的图形包、mod 和金手指。大多数马上生效；分辨率图形包需要重新启动"
+
+msgid "Frame time"
+msgstr "帧时间"
+
+msgid "Fractal CPU usage"
+msgstr "Fractal CPU 占用"
+
+msgid "Fractal RAM usage"
+msgstr "Fractal 内存占用"
+
+msgid "Average time of a game frame, in milliseconds"
+msgstr "一帧游戏画面的平均耗时，单位毫秒"
+
+msgid "FG and the frames shown per second, while frame generation adds frames"
+msgstr "补帧添加帧时，显示 FG 和每秒显示的帧数"
+
+msgid "Share of the whole CPU used by Fractal itself (EMU)"
+msgstr "Fractal 自己占整个 CPU 的比例（EMU）"
+
+msgid "Memory used by Fractal itself, in MB (EMU)"
+msgstr "Fractal 自己使用的内存，单位 MB（EMU）"
+
+msgid "Draw calls the game makes per frame; in brackets the ones that took the fast path"
+msgstr "游戏每帧的绘制调用次数；括号里是走了快速路径的次数"
+
+msgid "FPS, frame time, CPU, GPU, RAM, temperatures, power and Fractal's own statistics over the game, in the look of the app theme. Drag it with a finger to move it; the game menu has these settings too"
+msgstr "在游戏画面上显示 FPS、帧时间、CPU、GPU、内存、温度、功耗以及 Fractal 自己的统计，样式跟随应用主题。用手指拖动可以移动它；游戏菜单里也有这些设置"
+
+msgid "FPS, frame time, CPU, GPU, RAM, temperatures, power and Fractal's own statistics over the game. Drag it with a finger to move it"
+msgstr "在游戏画面上显示 FPS、帧时间、CPU、GPU、内存、温度、功耗以及 Fractal 自己的统计。用手指拖动可以移动它"
+
+msgid "Classic overlay"
+msgstr "经典浮窗"
+
+msgid "Cemu's statistics box, without the app theme. The performance HUD above shows the same statistics"
+msgstr "Cemu 的统计框，不跟随应用主题。上面的性能面板显示同样的统计"
+
+msgid "Calibrate gyro"
+msgstr "校准陀螺仪"
+
+msgid "Gyro"
+msgstr "陀螺仪"
+
+msgid "Hold the device the way you play and tap: in that position, games that aim by tilting the GamePad (Splatoon) aim straight ahead"
+msgstr "按你玩游戏的姿势拿好设备，然后点一下：在这个姿势下，靠倾斜 GamePad 瞄准的游戏（Splatoon）会瞄准正前方"
+
+msgid "Reset gyro calibration"
+msgstr "重置陀螺仪校准"
+
+msgid "The device held upright is the GamePad held upright again"
+msgstr "设备竖直拿着时，又等于竖直拿着 GamePad"
+
+msgid "Gyro calibrated"
+msgstr "陀螺仪已校准"
+
+msgid "Hold the device still and try again"
+msgstr "请拿稳设备，再试一次"
+
+msgid "Gyro calibration reset"
+msgstr "陀螺仪校准已重置"
+
+msgid "Battery"
+msgstr "电池"
+
+msgid "Save battery"
+msgstr "省电"
+
+msgid "The emulated CPU rests when a game has time to spare: less CPU use, heat and battery drain in light games, but slightly less smooth (the slowest frames a few fps lower). Heavy games are not affected"
+msgstr "游戏有空余时间时，模拟的 CPU 会休息：在负载低的游戏里，CPU 占用、发热和耗电都更少，但流畅度稍差（最慢的帧低几 fps）。负载高的游戏不受影响"
+
+msgid "Quick save state"
+msgstr "快速存档"
+
+msgid "Quick load state"
+msgstr "快速读档"
+
+msgid "Load"
+msgstr "读取"
+
+#, python-brace-format
+msgid "Save the game as it is right now and come back to it, {0} slots per game"
+msgstr "把游戏现在的样子保存下来，以后再回到这里，每个游戏 {0} 个存档格"
+
+msgid "Quick slot"
+msgstr "快速存档格"
+
+#, python-brace-format
+msgid "Slot {0}"
+msgstr "存档格 {0}"
+
+msgid "A save state is still being written or loaded"
+msgstr "还有一个即时存档正在写入或读取"
+
+#, python-brace-format
+msgid "Could not save the state: {0}"
+msgstr "无法保存即时存档：{0}"
+
+#, python-brace-format
+msgid "State saved to {0}"
+msgstr "即时存档已保存到 {0}"
+
+#, python-brace-format
+msgid "{0} is empty"
+msgstr "{0} 是空的"
+
+#, python-brace-format
+msgid "Could not load the state: {0}"
+msgstr "无法读取即时存档：{0}"
+
+#, python-brace-format
+msgid "State loaded from {0}"
+msgstr "已从 {0} 读取即时存档"
+
+#, python-brace-format
+msgid "Could not undo the load: {0}"
+msgstr "无法撤销读取：{0}"
+
+msgid "Load undone"
+msgstr "已撤销读取"
+
+#, python-brace-format
+msgid "{0} deleted"
+msgstr "{0} 已删除"
+
+msgid "Save states"
+msgstr "即时存档"
+
+msgid "Undo last load"
+msgstr "撤销上次读取"
+
+msgid "A state is the whole game at one moment. It loads only into this game, in this emulator, with the same graphic packs."
+msgstr "即时存档保存的是游戏某一刻的全部状态。它只能读取到同一个游戏里，而且要用这个模拟器、相同的图形包。"
+
+msgid "Save and Load buttons on screen"
+msgstr "屏幕上的保存和读取按钮"
+
+msgid "Quick slot buttons on the on-screen controls. Move them in the on-screen controls editor; a load can be undone here."
+msgstr "屏幕按键上的快速存档格按钮。在屏幕按键编辑器里移动它们；读取以后可以在这里撤销。"
+
+msgid "Working…"
+msgstr "正在处理…"
+
+msgid "Reading the slots…"
+msgstr "正在读取存档格…"
+
+msgid "Replace the state?"
+msgstr "替换这个即时存档？"
+
+msgid "Replace"
+msgstr "替换"
+
+#, python-brace-format
+msgid "The state in {0} will be replaced by the game as it is now."
+msgstr "{0} 里的即时存档会被游戏现在的状态替换。"
+
+msgid "Delete the state?"
+msgstr "删除这个即时存档？"
+
+#, python-brace-format
+msgid "The state in {0} will be deleted. This cannot be undone."
+msgstr "{0} 里的即时存档会被删除，无法撤销。"
+
+msgid "Empty"
+msgstr "空"
+
+msgid "Unreadable"
+msgstr "无法读取"
+
+msgid "Save here"
+msgstr "保存到这里"
+
