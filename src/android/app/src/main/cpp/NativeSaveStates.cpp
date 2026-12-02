@@ -1,4 +1,5 @@
 #include "Cafe/SaveState/SaveState.h"
+#include "Cafe/SaveState/CallableSymbols.h"
 #include "Cafe/CafeSystem.h"
 #include "JNIUtils.h"
 
@@ -87,4 +88,11 @@ Java_dev_dfd_fractal_nativeinterface_NativeSaveStates_getSlotIncompatibility(JNI
 	if (SlotPath(slot).empty())
 		return JNIUtils::ToJString(env, std::string_view(""));
 	return JNIUtils::ToJString(env, SaveStates::QuerySlot((uint32)slot).incompatibility);
+}
+
+// 存档用的模拟器函数符号表（Cafe/SaveState/CallableSymbols.h），应用启动时交一次
+extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
+Java_dev_dfd_fractal_nativeinterface_NativeSaveStates_loadCallableSymbols(JNIEnv* env, [[maybe_unused]] jclass clazz, jstring table)
+{
+	CallableSymbols::Load(JNIUtils::FromJString(env, table));
 }

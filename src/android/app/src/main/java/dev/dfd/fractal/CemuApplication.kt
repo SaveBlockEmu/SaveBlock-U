@@ -15,6 +15,7 @@ import dev.dfd.fractal.nativeinterface.NativeEmulation.setDPI
 import dev.dfd.fractal.nativeinterface.NativeFiles
 import dev.dfd.fractal.nativeinterface.NativeGraphicPacks.refreshGraphicPacks
 import dev.dfd.fractal.nativeinterface.NativeLogging.crashLog
+import dev.dfd.fractal.nativeinterface.NativeSaveStates
 import dev.dfd.fractal.nativeinterface.NativeSwkbd.initializeSwkbd
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -24,6 +25,8 @@ import java.io.IOException
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.util.regex.Pattern
+
+private const val CALLABLE_SYMBOLS_ASSET = "callable_symbols.txt"
 
 class CemuApplication : Application() {
     override fun onCreate() {
@@ -150,6 +153,8 @@ class CemuApplication : Application() {
         )
         setNativeLibDir(applicationInfo.nativeLibraryDir)
         setInternalDir(dataDir.absolutePath)
+        // 存档按符号记模拟器函数，这张表由编译生成（build.gradle.kts 的 generateCallableSymbols）
+        NativeSaveStates.loadCallableSymbols(assets.open(CALLABLE_SYMBOLS_ASSET).use { it.readBytes().decodeToString() })
         initializeEmulation()
         initializeSwkbd()
         refreshGraphicPacks()

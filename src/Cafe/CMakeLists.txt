@@ -480,6 +480,8 @@ add_library(CemuCafe
   OS/RPL/rpl_structs.h
   OS/RPL/rpl_symbol_storage.cpp
   OS/RPL/rpl_symbol_storage.h
+  SaveState/CallableSymbols.cpp
+  SaveState/CallableSymbols.h
   SaveState/Quiesce.cpp
   SaveState/Quiesce.h
   SaveState/SaveState.cpp
