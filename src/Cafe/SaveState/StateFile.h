@@ -17,7 +17,7 @@ namespace SaveStates
 	// at the first mismatching chunk marker, by which time MEMR has already overwritten
 	// hundreds of megabytes and there is no way back. Refusing is recoverable; corrupting
 	// is not.
-	constexpr uint32 kStateFormatVersion = 2;
+	constexpr uint32 kStateFormatVersion = 3;
 
 	struct StateFileHeader
 	{
@@ -35,11 +35,15 @@ namespace SaveStates
 	// A RAM snapshot carries values the host decided baked into guest memory: HLE call
 	// indices patched into guest code, the addresses of HLE static data and of loaded
 	// modules, and graphic pack patches. Loading is gated on each of them being the same in
-	// the running world. The checks are on those values themselves rather than on the build
-	// version, so a state keeps loading across rebuilds that do not change them, and is
-	// refused by one that does even when the version string is the same.
+	// the running world.
+	//
+	// The state also names host functions by their offset in the emulator's own library (the
+	// callable exports, see RPLLoader_CallableExportsDoState), and those offsets change with
+	// every build. So a state loads only in the build that made it, identified by the commit
+	// it was built from.
 	struct StateFingerprint
 	{
+		std::string buildCommit;
 		uint64 titleId = 0;
 		uint16 titleVersion = 0;
 		uint8 isMulticoreMode = 0; // scheduler shape differs between 1-core and 3-core
@@ -51,6 +55,7 @@ namespace SaveStates
 
 		void DoState(StateStream& s)
 		{
+			s.DoString(buildCommit);
 			s.Do(titleId);
 			s.Do(titleVersion);
 			s.Do(isMulticoreMode);
