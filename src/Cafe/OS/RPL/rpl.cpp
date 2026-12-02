@@ -15,6 +15,8 @@
 #include "config/ActiveSettings.h"
 #include "Cafe/OS/libs/coreinit/coreinit_DynLoad.h"
 #include "Cafe/SaveState/StateStream.h"
+#include "Cafe/SaveState/StateFile.h"
+#include "Cafe/SaveState/CallableSymbols.h"
 #include "COSModule.h"
 #include <dlfcn.h>
 
@@ -767,9 +769,8 @@ uint32 RPLLoader_MakePPCCallable(void(*ppcCallableExport)(PPCInterpreter_t* hCPU
 // each trampoline names the right function in this process and that the trampoline allocator
 // does not hand the same addresses out again.
 //
-// Functions are identified by their offset in the emulator's shared library: the same build
-// loaded at another address puts the same function at the same offset, and states only load into
-// the same build (see SaveStates::StateFingerprint).
+// 函数按符号记（CallableSymbols）：同一个函数在别的编译版本里位置会变，符号不变。
+// 存档时把函数在库里的位置换成符号，读档时再按这个版本的符号表换回位置。
 static uintptr_t _RPLLoader_GetLibraryBase()
 {
 	Dl_info info{};
@@ -809,13 +810,31 @@ bool RPLLoader_OwnsTrampolineBlock(MPTR blockAddress)
 	return g_heapTrampolineArea.hasBlock(memory_getPointerFromVirtualOffset(blockAddress));
 }
 
+std::vector<std::string> RPLLoader_GetCallableExportSymbols(std::string& missing)
+{
+	cemu_assert(CallableSymbols::IsLoaded());
+	std::vector<std::string> symbols;
+	for (auto& [func, codeAddr] : g_map_callableExports)
+	{
+		const uint64 offset = _RPLLoader_CallableToOffset(func);
+		std::optional<std::string> symbol = CallableSymbols::SymbolAt(offset);
+		if (!symbol)
+		{
+			missing = fmt::format("The emulator function at {:x} that the game calls into is not in callable_symbols.txt", offset);
+			return {};
+		}
+		symbols.push_back(std::move(*symbol));
+	}
+	return symbols;
+}
+
 void RPLLoader_CallableExportsDoState(SaveStates::StateStream& s)
 {
 	s.DoMarker(SaveStates::kMarkerRPLL, "RPL loader");
 
 	struct SavedExport
 	{
-		uint64 offset;
+		std::string symbol;
 		uint32 codeAddr;
 	};
 	std::vector<SavedExport> exports;
@@ -823,13 +842,29 @@ void RPLLoader_CallableExportsDoState(SaveStates::StateStream& s)
 	uint32 trampolineOffset = 0;
 	if (!s.IsReading())
 	{
+		// 存档前 RPLLoader_GetCallableExportSymbols 已经确认每个函数都在符号表里
 		for (auto& [func, codeAddr] : g_map_callableExports)
-			exports.push_back({_RPLLoader_CallableToOffset(func), codeAddr});
+			exports.push_back({CallableSymbols::SymbolAt(_RPLLoader_CallableToOffset(func)).value(), codeAddr});
 		uint8* block = g_heapTrampolineArea.getCurrentBlockPtr();
 		trampolineBlock = block ? memory_getVirtualOffsetFromPointer(block) : MPTR_NULL;
 		trampolineOffset = g_heapTrampolineArea.getCurrentBlockOffset();
 	}
-	s.DoPODVector(exports);
+	uint64 exportCount = exports.size();
+	s.Do(exportCount);
+	if (s.IsReading() && !s.HasError())
+	{
+		if (exportCount > SaveStates::StateFingerprint::kMaxCallableExports)
+		{
+			s.SetError(fmt::format("State names {} callable exports, more than {}", exportCount, SaveStates::StateFingerprint::kMaxCallableExports));
+			return;
+		}
+		exports.resize((size_t)exportCount);
+	}
+	for (SavedExport& e : exports)
+	{
+		s.DoString(e.symbol);
+		s.Do(e.codeAddr);
+	}
 	s.Do(trampolineBlock);
 	s.Do(trampolineOffset);
 	if (s.HasError() || !s.IsReading())
@@ -844,7 +879,8 @@ void RPLLoader_CallableExportsDoState(SaveStates::StateStream& s)
 	std::map<void(*)(PPCInterpreter_t* hCPU), uint32> restored;
 	for (const SavedExport& e : exports)
 	{
-		auto func = (void(*)(PPCInterpreter_t*))(libraryBase + (uintptr_t)e.offset);
+		// 读档前的指纹检查已经确认每个符号都在这个版本的符号表里
+		auto func = (void(*)(PPCInterpreter_t*))(libraryBase + (uintptr_t)CallableSymbols::OffsetOf(e.symbol).value());
 		HLEIDX functionIndex = _RPLLoader_GetCallableExportIndex(func);
 		memory_write<uint32>(e.codeAddr, (1 << 26) | functionIndex);
 		restored[func] = e.codeAddr;
