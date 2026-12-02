@@ -17,7 +17,7 @@ namespace SaveStates
 	// at the first mismatching chunk marker, by which time MEMR has already overwritten
 	// hundreds of megabytes and there is no way back. Refusing is recoverable; corrupting
 	// is not.
-	constexpr uint32 kStateFormatVersion = 4;
+	constexpr uint32 kStateFormatVersion = 5;
 
 	struct StateFileHeader
 	{
@@ -35,15 +35,12 @@ namespace SaveStates
 	// A RAM snapshot carries values the host decided baked into guest memory: HLE call
 	// indices patched into guest code, the addresses of HLE static data and of loaded
 	// modules, and graphic pack patches. Loading is gated on each of them being the same in
-	// the running world.
-	//
-	// The state also names host functions by their offset in the emulator's own library (the
-	// callable exports, see RPLLoader_CallableExportsDoState), and those offsets change with
-	// every build. So a state loads only in the build that made it, identified by the commit
-	// it was built from.
+	// the running world. 存档用到的模拟器函数（callable export）按符号记，所以只要这些值一样、
+	// 这些函数还在，存档在别的编译版本里也能读（见 RPLLoader_CallableExportsDoState）。
 	struct StateFingerprint
 	{
-		std::string buildCommit;
+		static constexpr uint64 kMaxCallableExports = 65536;
+
 		uint64 titleId = 0;
 		uint16 titleVersion = 0;
 		uint8 isMulticoreMode = 0; // scheduler shape differs between 1-core and 3-core
@@ -52,10 +49,24 @@ namespace SaveStates
 		uint64 moduleLayoutHash = 0; // name and load address of every loaded module
 		uint64 graphicPackPatchHash = 0; // active graphic packs with patches, and their presets
 		uint32 trampolineBlock = 0; // block the callable export trampolines were being taken from
+		// callable export 背后的模拟器函数的符号。放在文件头里，缺函数的编译版本在改动任何游戏内存之前就能拒绝这个存档
+		std::vector<std::string> callableExportSymbols;
 
 		void DoState(StateStream& s)
 		{
-			s.DoString(buildCommit);
+			uint64 symbolCount = callableExportSymbols.size();
+			s.Do(symbolCount);
+			if (s.IsReading() && !s.HasError())
+			{
+				if (symbolCount > kMaxCallableExports)
+				{
+					s.SetError(fmt::format("State names {} callable exports, more than {}", symbolCount, kMaxCallableExports));
+					return;
+				}
+				callableExportSymbols.resize((size_t)symbolCount);
+			}
+			for (std::string& symbol : callableExportSymbols)
+				s.DoString(symbol);
 			s.Do(titleId);
 			s.Do(titleVersion);
 			s.Do(isMulticoreMode);

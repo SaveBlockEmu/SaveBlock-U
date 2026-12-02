@@ -82,6 +82,8 @@ struct RPLLoaderLayout
 RPLLoaderLayout RPLLoader_GetLayout();
 bool RPLLoader_OwnsTrampolineBlock(MPTR blockAddress);
 void RPLLoader_CallableExportsDoState(SaveStates::StateStream& s);
+// 现有 callable export 背后的函数的符号（CallableSymbols）。某个函数不在符号表里时，[missing] 写明是哪个
+std::vector<std::string> RPLLoader_GetCallableExportSymbols(std::string& missing);
 
 // elf loader
 
