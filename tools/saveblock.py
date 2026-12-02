@@ -44,12 +44,18 @@ def call(authority, command, **params):
 
 
 def upload(path):
-    # 用 adb push 把本地文件放进应用的外部文件目录，返回它在那里的名字，之后的命令用 upload=<名字> 引用
+    # 把本地文件放进应用的外部文件目录，返回它在那里的名字，之后的命令用 upload=<名字> 引用。
+    # 先 adb push 到 /data/local/tmp，再在手机上 cp 过去：adb push 写完要改文件的所有者，
+    # 应用目录是用 adb 建的（没有 setgid）时这一步不被允许；cp 不改所有者。
+    # 复制出的文件属于 shell，给所有人读的权限，应用才能读它
     name = f"{int(time.time() * 1000)}-{os.path.basename(path)}"
     name = "".join(c if c.isalnum() or c in "._-" else "_" for c in name)
     folder = f"/sdcard/Android/data/{PACKAGE}/files/agent-uploads"
-    subprocess.run([ADB, "shell", remote("mkdir", "-p", folder)], check=True)
-    subprocess.run([ADB, "push", path, f"{folder}/{name}"], check=True, capture_output=True)
+    staged = f"/data/local/tmp/{name}"
+    subprocess.run([ADB, "push", path, staged], check=True, stdout=subprocess.DEVNULL)
+    steps = [remote("mkdir", "-p", folder), remote("cp", staged, f"{folder}/{name}"),
+             remote("chmod", "644", f"{folder}/{name}"), remote("rm", staged)]
+    subprocess.run([ADB, "shell", " && ".join(steps)], check=True)
     return name
 
 

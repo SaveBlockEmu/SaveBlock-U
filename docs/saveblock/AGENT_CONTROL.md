@@ -23,7 +23,7 @@ adb shell content read --uri 'content://io.github.saveblockemu.u.agent.game/save
 - 每条命令是一个地址：`content://<应用包名>.agent/<命令>?<参数>`。`read` 把结果打印出来：JSON 文本，截图是 PNG 数据。
 - 两个地址：`<包名>.agent` 管应用本身，在应用的主进程里处理；`<包名>.agent.game` 管正在运行的游戏，在游戏的进程（`:EmulationProcess`）里处理。脚本自己选地址。没有游戏在运行时，脚本不会去调用 `.agent.game`，免得凭空拉起一个游戏进程。
 - 只接受 adb shell（用户编号 2000）和 root 的调用，手机上别的应用调用会被拒绝。
-- 要传给应用的文件，先用 `adb push` 放进应用的外部文件目录 `/sdcard/Android/data/<包名>/files/agent-uploads/`，之后的命令用 `upload=<文件名>` 引用它。adb 能写这个目录，应用能读它，传文件时不需要应用开着。
+- 要传给应用的文件，先放进应用的外部文件目录 `/sdcard/Android/data/<包名>/files/agent-uploads/`，之后的命令用 `upload=<文件名>` 引用它；应用用完就删掉。adb 能写这个目录，应用能读它，传文件时不需要应用开着。放的方法：`adb push` 到 `/data/local/tmp/`，再在手机上 `cp` 过去，`chmod 644`。直接 `adb push` 进这个目录会在改文件所有者时失败（应用目录是用 adb 建的时候）。
 - 结果：成功是 `{"ok": true, ...}`；命令照规则被拒绝（比如存档格是空的、存档版本不对）是 `{"ok": false, "error": "原因"}`。程序本身出错不包装，直接以异常结束，adb 会打印出来。
 
 ## 命令
@@ -59,7 +59,7 @@ adb shell content read --uri 'content://io.github.saveblockemu.u.agent.game/save
 - `launch <游戏文件路径>`：用 `am start` 打开游戏界面，再等游戏画面出现。应用从后台打开界面会被安卓拦住，所以这一步不经过命令通道。
 - `layout-export <文件>` / `layout-import <文件>`：屏幕按键布局，就是应用设置里的 `inputOverlaySettings`。
 - `state-export <格> <文件>` / `state-import <格> <文件>`：先用 `states` 查出存档文件的位置，再导出、导入。导入后用 `states` 看它能不能读。
-- `file-import`、`driver-install`：先用 `adb push` 传文件，再引用。
+- `file-import`、`driver-install`：先按上面的方法传文件，再引用。
 
 ### 游戏
 

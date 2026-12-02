@@ -85,7 +85,7 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
    - 命令说明 [saveblock/AGENT_CONTROL.md](saveblock/AGENT_CONTROL.md)，电脑端脚本 `tools/saveblock.py`，skill 是 `saveblock-control`（`~/.agents/skills/saveblock-control/`）。
    - 覆盖：状态、日志、游戏库和游戏目录、全部设置（应用设置按 JSON 合并，模拟器设置按名字）、首次设置向导和权限、数据目录里的文件导入导出、图形包、显卡驱动、屏幕按键布局；游戏的暂停、继续、退出、存档、读档、撤销、删除、存档文件导入导出、只截游戏画面、按帧输入（按住按键、摇杆、触屏若干帧，一帧是游戏读一次 GamePad）。
    - 在手机上跑完了整套测试脚本，全部按预期：读写设置（写错字段名会报错）、布局导出导入、启动游戏、截图、按帧输入、暂停时的输入和写错的输入被拒绝、存档、存档文件导出（160 MB）再导入另一格、读档、撤销、删除。还只用按帧输入从标题画面走进了 1-1。
-   - 要传给应用的文件用 `adb push` 放进应用的外部文件目录（`Android/data/<包名>/files/agent-uploads/`），命令用文件名引用；传文件时不需要应用开着（`main` e13de415）。
+   - 要传给应用的文件放进应用的外部文件目录（`Android/data/<包名>/files/agent-uploads/`），命令用文件名引用；传文件时不需要应用开着。脚本先 `adb push` 到 `/data/local/tmp/` 再在手机上复制过去，应用目录是用 adb 建的也能用。实测（dev-f786f4e3）：195 MB 的存档导出、导入到格 3、读档成功；小文件导入再导出，内容一致。
 12. ✅ 2026-12-02 存档改成按函数符号记录游戏会回头调用的模拟器函数（`save-states` 提交 6f7f1932、09f1c5c3、f99f9c28），合并进 `main`。编译时从带符号的 `libCemuAndroid.so` 里列出参数带 `PPCInterpreter_t` 的函数（普通符号和弱符号），写成安装包里的 `callable_symbols.txt`，现在有 1959 个；存档时把位置换成符号，读档时按新版本的表换回位置。符号也记在存档的文件头里，新版本缺某个函数时，在改动游戏内存之前就拒绝读取并说明原因。存档格式升到 5。格式 4 的旧存档被拒绝并写明原因。
    - 实测：常驻存档用测试版 dev-df6d4360 做；另编一个只用于测试的版本（`wip/xbuild-test`，在重编译器代码里加了一段不执行的代码），1959 个函数的位置全部移动，照样读出了这个存档，游戏以 60 帧继续运行。
 13. ✅ 2026-12-02 SaveBlock NX 的命令通道，合并进 SaveBlock NX 的 `master`（2d32ff03d）。命令说明在那个仓库的 `docs/saveblock/AGENT_CONTROL.md`，脚本是那个仓库的 `tools/saveblock.py`，命令名字和 SaveBlock U 一样。
@@ -94,8 +94,6 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
    - Eden 原来不认 `file://` 启动地址，已在 `GameHelper.getGame` 里补上。
 
 ## 还要做的
-
-- **SaveBlock U 的新上传方式实测**：`main` 的新编译装上后，用 `state-export` 再 `state-import` 走一遍，确认 `adb push` 上传在 SaveBlock U 上也正常。
 
 - **个人主页置顶两个仓库**：用户在组织里的成员身份已经公开（2026-12-02），个人主页的 Organizations 里会显示 SaveBlockEmu。个人主页的 Repositories 只列个人账号的仓库，要让两个项目显示在个人主页上，用户在 Overview 页点 Customize your pins，勾选两个仓库（只能在网页上点）。
 - **快捷键存读档**：需要实体手柄才能测：adb 模拟的按键会被当成非手柄按键过滤掉。快捷键和屏幕按钮调用同一段存读档代码，只剩组合键识别没测。
