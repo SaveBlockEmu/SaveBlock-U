@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -21,9 +22,14 @@ def uri(authority, command, params):
     return f"content://{authority}/{command}" + (f"?{query}" if query else "")
 
 
+def remote(*args):
+    # adb 把参数拼成一行交给手机上的 shell：整行自己拼好、每个参数加引号，& 和 ? 才不会被 shell 拆开
+    return " ".join(shlex.quote(a) for a in args)
+
+
 def read(authority, command, **params):
-    # exec-out 原样传回数据，PNG 和存档文件不会被终端改坏；地址放在单引号里，免得手机上的 shell 拆开 & 和 ?
-    result = subprocess.run([ADB, "exec-out", "content", "read", "--uri", f"'{uri(authority, command, params)}'"],
+    # exec-out 原样传回数据，PNG 和存档文件不会被终端改坏
+    result = subprocess.run([ADB, "exec-out", remote("content", "read", "--uri", uri(authority, command, params))],
                             capture_output=True, check=True)
     return result.stdout
 
@@ -42,7 +48,7 @@ def upload(path):
     name = f"{int(time.time() * 1000)}-{os.path.basename(path)}"
     name = "".join(c if c.isalnum() or c in "._-" else "_" for c in name)
     with open(path, "rb") as f:
-        subprocess.run([ADB, "exec-in", "content", "write", "--uri", f"'{uri(APP, 'upload', {'name': name})}'"],
+        subprocess.run([ADB, "exec-in", remote("content", "write", "--uri", uri(APP, "upload", {"name": name}))],
                        stdin=f, check=True)
     return name
 
@@ -84,8 +90,8 @@ def slot_file(slot):
 
 def launch(path):
     # 应用从后台打开界面会被安卓拦住，所以由 adb 直接打开游戏界面
-    subprocess.run([ADB, "shell", "am", "start", "-n", f"{PACKAGE}/dev.dfd.fractal.emulation.EmulationActivity",
-                    "--es", f"{PACKAGE}.LaunchPath", f"'{path}'"], check=True, capture_output=True)
+    subprocess.run([ADB, "shell", remote("am", "start", "-n", f"{PACKAGE}/dev.dfd.fractal.emulation.EmulationActivity",
+                                         "--es", f"{PACKAGE}.LaunchPath", path)], check=True, capture_output=True)
     deadline = time.monotonic() + LAUNCH_TIMEOUT_S
     while time.monotonic() < deadline:
         if game_running():
