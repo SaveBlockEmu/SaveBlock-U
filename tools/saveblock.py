@@ -96,7 +96,8 @@ def launch(path):
     while time.monotonic() < deadline:
         if game_running():
             game = call(GAME, "game")
-            if game["ok"]:
+            # 帧率大于 0 说明游戏已经在画画面；在这之前模拟的 CPU 核心可能还没开始运行
+            if game["ok"] and game["fps"] > 0:
                 return game
         time.sleep(1)
     return {"ok": False, "error": f"the game did not start within {LAUNCH_TIMEOUT_S} s"}
