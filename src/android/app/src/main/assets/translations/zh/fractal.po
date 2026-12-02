@@ -3892,3 +3892,36 @@ msgstr "无法读取"
 msgid "Save here"
 msgstr "保存到这里"
 
+msgid "Flat or raised"
+msgstr "扁平或立体"
+
+msgid "Flat"
+msgstr "扁平"
+
+msgid "Raised"
+msgstr "立体"
+
+msgid "Flat draws solid shapes with a thin outline. Raised adds shading, a shadow and a glow when pressed."
+msgstr "扁平：纯色按键，加一圈窄边。立体：按键有明暗和阴影，按下时周围发光。"
+
+msgid "Layout file"
+msgstr "布局文件"
+
+msgid "Save every on-screen control setting to a file, with all profiles, macros, shortcuts and the look, or replace them with the ones in a file. The file is JSON and can be edited by hand."
+msgstr "把屏幕按键的全部设置（所有布局方案、宏、快捷按钮和样式）保存成一个文件，或者用文件里的设置替换现在的。文件是 JSON 格式，可以手动修改。"
+
+msgid "Export layout file"
+msgstr "导出布局文件"
+
+msgid "Import layout file"
+msgstr "导入布局文件"
+
+msgid "Layout file saved"
+msgstr "布局文件已保存"
+
+msgid "Layout file loaded"
+msgstr "布局文件已导入"
+
+msgid "This file is not an on-screen controls layout file"
+msgstr "这个文件不是屏幕按键的布局文件"
+
