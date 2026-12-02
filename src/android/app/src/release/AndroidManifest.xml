@@ -6,5 +6,10 @@
             android:name=".emulation.EmulationActivity"
             android:process=":EmulationProcess"
             tools:node="merge" />
+        <!-- 命令通道里管游戏的那一半要和游戏在同一个进程 -->
+        <provider
+            android:name=".agent.AgentGameProvider"
+            android:process=":EmulationProcess"
+            tools:node="merge" />
     </application>
 </manifest>

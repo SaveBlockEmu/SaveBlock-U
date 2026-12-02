@@ -52,8 +52,8 @@ object SaveStateActions {
         }
     }
 
-    private suspend fun exclusive(block: suspend () -> String): String {
-        if (!busy.tryLock()) return tr("A save state is still being written or loaded")
+    private suspend fun exclusive(block: suspend () -> SaveStateOutcome): SaveStateOutcome {
+        if (!busy.tryLock()) return SaveStateOutcome.failed(tr("A save state is still being written or loaded"))
         try {
             return block()
         } finally {
@@ -61,12 +61,12 @@ object SaveStateActions {
         }
     }
 
-    /** Saves the running game to [slot], with a picture of what [surface] shows. Returns the message to show. */
-    suspend fun save(slot: Int, surface: SurfaceView?): String = exclusive {
+    /** Saves the running game to [slot], with a picture of what [surface] shows. */
+    suspend fun save(slot: Int, surface: SurfaceView?): SaveStateOutcome = exclusive {
         // the picture first: it should show the moment the state captures, not a frame after it
         val picture = surface?.let { captureSurface(it) }
         val error = withContext(Dispatchers.IO) { NativeSaveStates.saveState(slot) }
-        if (error != null) return@exclusive tr("Could not save the state: {0}", error)
+        if (error != null) return@exclusive SaveStateOutcome(tr("Could not save the state: {0}", error), error)
         withContext(Dispatchers.IO) {
             val file = thumbnailFile(slot) ?: return@withContext
             if (picture == null) {
@@ -77,25 +77,26 @@ object SaveStateActions {
             val scaled = Bitmap.createScaledBitmap(picture, THUMBNAIL_WIDTH, height, true)
             file.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 85, it) }
         }
-        tr("State saved to {0}", saveStateSlotName(slot))
+        SaveStateOutcome.done(tr("State saved to {0}", saveStateSlotName(slot)))
     }
 
-    /** Loads [slot] into the running game. Returns the message to show. */
-    suspend fun load(slot: Int): String = exclusive {
-        if (NativeSaveStates.getSlotTimestamp(slot) < 0) return@exclusive tr("{0} is empty", saveStateSlotName(slot))
+    /** Loads [slot] into the running game. */
+    suspend fun load(slot: Int): SaveStateOutcome = exclusive {
+        if (NativeSaveStates.getSlotTimestamp(slot) < 0) return@exclusive SaveStateOutcome.failed(tr("{0} is empty", saveStateSlotName(slot)))
         val error = withContext(Dispatchers.IO) { NativeSaveStates.loadState(slot) }
-        if (error != null) tr("Could not load the state: {0}", error)
-        else tr("State loaded from {0}", saveStateSlotName(slot))
+        if (error != null) SaveStateOutcome(tr("Could not load the state: {0}", error), error)
+        else SaveStateOutcome.done(tr("State loaded from {0}", saveStateSlotName(slot)))
     }
 
-    /** Returns to the game as it was before the last load. Returns the message to show. */
-    suspend fun undoLoad(): String = exclusive {
+    /** Returns to the game as it was before the last load. */
+    suspend fun undoLoad(): SaveStateOutcome = exclusive {
         val error = withContext(Dispatchers.IO) { NativeSaveStates.undoLoadState() }
-        if (error != null) tr("Could not undo the load: {0}", error) else tr("Load undone")
+        if (error != null) SaveStateOutcome(tr("Could not undo the load: {0}", error), error)
+        else SaveStateOutcome.done(tr("Load undone"))
     }
 
     /** Deletes the state in [slot] and its picture. */
-    suspend fun delete(slot: Int): String = exclusive {
+    suspend fun delete(slot: Int): SaveStateOutcome = exclusive {
         withContext(Dispatchers.IO) {
             val path = NativeSaveStates.getSlotPath(slot)
             if (path.isNotEmpty()) {
@@ -103,6 +104,17 @@ object SaveStateActions {
                 File("$path.jpg").delete()
             }
         }
-        tr("{0} deleted", saveStateSlotName(slot))
+        SaveStateOutcome.done(tr("{0} deleted", saveStateSlotName(slot)))
+    }
+}
+
+/**
+ * What a save state operation came to: [message] is shown to the user, [failure] is why it did not happen and is
+ * null when it did. The save states dialog and the hotkeys show the message; the agent channel reports the failure.
+ */
+class SaveStateOutcome(val message: String, val failure: String?) {
+    companion object {
+        fun done(message: String) = SaveStateOutcome(message, null)
+        fun failed(reason: String) = SaveStateOutcome(reason, reason)
     }
 }

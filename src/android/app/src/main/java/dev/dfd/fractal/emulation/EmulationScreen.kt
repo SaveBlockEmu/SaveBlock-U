@@ -180,6 +180,18 @@ fun EmulationScreen(
         viewModel.setPaused(paused)
     }
 
+    // 命令通道（agent.AgentGameProvider）通过它操作这个画面上的游戏
+    DisposableEffect(Unit) {
+        val surface = mainSurface
+        AgentGameHost.current = object : AgentGameHost {
+            override val isPaused get() = viewModel.sideMenuState.value.isPaused
+            override fun setPaused(paused: Boolean) = viewModel.setPaused(paused)
+            override val mainSurface get() = surface.view
+            override fun quit() = onQuit()
+        }
+        onDispose { AgentGameHost.current = null }
+    }
+
     /** Runs a hotkey or shortcut button action. */
     suspend fun perform(action: HotkeyAction) {
         // full screen panels take the controller; their own dialogs must not be covered
@@ -247,11 +259,11 @@ fun EmulationScreen(
             }
 
             HotkeyAction.QUICK_SAVE_STATE -> scope.launch {
-                snackbarHostState.showMessage(scope, SaveStateActions.save(NativeSaveStates.QUICK_SLOT, mainSurface.view))
+                snackbarHostState.showMessage(scope, SaveStateActions.save(NativeSaveStates.QUICK_SLOT, mainSurface.view).message)
             }
 
             HotkeyAction.QUICK_LOAD_STATE -> scope.launch {
-                snackbarHostState.showMessage(scope, SaveStateActions.load(NativeSaveStates.QUICK_SLOT))
+                snackbarHostState.showMessage(scope, SaveStateActions.load(NativeSaveStates.QUICK_SLOT).message)
             }
         }
     }

@@ -85,5 +85,18 @@
                 <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
             </intent-filter>
         </provider>
+
+        <!-- 命令通道（docs/saveblock/AGENT_CONTROL.md）：exported 才能被 adb shell 调用，调用方由代码检查，只认 adb shell 和 root -->
+        <provider
+            android:name=".agent.AgentAppProvider"
+            android:authorities="${applicationId}.agent"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+        <provider
+            android:name=".agent.AgentGameProvider"
+            android:authorities="${applicationId}.agent.game"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+        <!-- 正式版里 AgentGameProvider 在游戏的进程里运行，见 src/release/AndroidManifest.xml -->
     </application>
 </manifest>
