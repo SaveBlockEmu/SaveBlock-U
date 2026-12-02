@@ -1262,9 +1262,154 @@ GitHub 没有上传组织头像的接口。你觉得可以的话，要在网页�
 
 **assistant：**
 
-图标定为第一版的回转时钟方块，图在 [docs/saveblock/saveblock-logo.png](saveblock/saveblock-logo.png)，1024×1024。生成它的脚本 [docs/saveblock/make_logo.py](saveblock/make_logo.py) 现在只画这一版，其余版本和比对图都删掉了。方案文件记下了定稿。
+图标定为第一版的回转时钟方块，图片是 [docs/saveblock/saveblock-logo.png](saveblock/saveblock-logo.png)，1024×1024。生成它的脚本 [docs/saveblock/make_logo.py](saveblock/make_logo.py) 现在只画这一版，其余版本和比对图都删掉了。方案文件里也记下了定稿。
 
 接下来：
-- **组织头像**：GitHub 没有上传头像的接口，要你在网页上传：打开 https://github.com/organizations/saveblockemu/settings/profile ，在 Profile picture 那里点 Upload new picture，选这张图。
-- **应用图标**：两个应用的启动图标都会换成这个图标，v1 发布前要做的"换掉原项目的图标"就是这一项。
-- **编译**：SaveBlock NX 的新包名已经编译成功。SaveBlock U 换到组织后第三方库要从头编译，还在跑。这一批改动（图标、方案文件、聊天记录）已经在本地提交，等这次编译跑完再推送，不然推送会打断它重新开始。
+- **组织头像**：GitHub 没有上传头像的接口，需要你在网页上传。打开 https://github.com/organizations/saveblockemu/settings/profile ，在 Profile picture 那里点 Upload new picture，选这张图。
+- **应用图标**：两个应用的启动图标都会换成这个图标。v1 发布前要"换掉原项目的图标"，做的就是这一项。
+- **编译**：
+  - SaveBlock NX 用新包名编译成功了。
+  - SaveBlock U 换到组织后，第三方库要从头编译，现在还在跑。
+  - 这一批改动（图标、方案文件、聊天记录）已经在本地提交。我在后台等这次编译跑完再推送，因为现在推送会打断它、从头重来。
+
+**assistant：**
+
+The SaveBlock U build under the new package name has finished successfully. It took 38 minutes because the third-party libraries had to be compiled from scratch after the repo moved to the organization; SaveBlock NX had already built fine. The icon commit is now pushed to `main`, and a new build has started from it. I updated the plan file to show both builds passed, but that edit isn't committed yet.
+
+Next is installing the new-package SaveBlock U on your phone, but wireless debugging needs to be on for that.
+
+**用户：**
+
+没有比把nx改成私有仓库更好的办法了吗？无线调试开了
+
+**用户：**
+
+你觉得saveblock nx和u的应用图标是不是应该不一样？给我设计分别的图标并给我看看。还有我们现在是不是在走fractal的路子？就是另起炉灶的路子
+
+**用户：**
+
+感觉是不是应该在图标上标上像素画的nx和u
+
+**assistant：**
+
+**有没有比改成私有更好的办法**
+
+有：让 SaveBlock NX 离开 Eden 镜像的"分支网络"，同时保持公开。
+- 我查到，SaveBlock NX 在 GitHub 上是 `eden-emulator/mirror`（Eden 官方镜像）的分支，和另外 214 个分支属于同一个分支网络。
+- 2024 年任天堂投诉 yuzu 时，GitHub 把 yuzu 整个分支网络里的几千个仓库一次删光了。所以 SaveBlock NX 现在最大的风险，是哪天任天堂投诉 Eden 的镜像时被一起带走，哪怕我们自己什么都没做。
+- 离开分支网络以后，SaveBlock NX 就是一个独立仓库。别人照样能看、能用；任天堂再投诉 Eden 的镜像，也不会连带它，要删它就得专门点名。
+- 同步 Eden 的更新不受影响，我们本来就是通过本地的 `upstream` 远程拉取更新的。
+- 代价：这个操作不能撤回，独立以后会丢掉议题、PR 和收藏，但这个仓库这些都没有。GitHub 要求仓库公开、小于 1 GB、没有被别人 fork 过。SaveBlock NX 有 175 MB，没被 fork 过，都符合。
+
+这个按钮只能在网页上点：打开 https://github.com/saveblockemu/SaveBlock-NX/settings ，拉到最下面的 Danger Zone，点 **Leave fork network**。因为不能撤回，要你自己决定、自己点。
+
+SaveBlock U 保持现在的分支关系：任天堂一直没有对 Wii U 模拟器采取行动，而且分支关系能让人一眼看到它来自 Fractal。
+
+前面说过的几条照样要做：仓库里不放游戏、密钥、固件，不写获取方法，不收钱；Mac 上留着完整源码，万一仓库被删，代码也不会丢。
+
+**两个应用的图标**
+
+应该不一样。两个应用会并排装在同一部手机上，要一眼就能分开；同时它们是一家人，所以用同一个回转时钟方块，只换方块的颜色：
+- SaveBlock U 用浅蓝，因为 Wii U 的主机和界面以白色、浅蓝为主。
+- SaveBlock NX 用红色，这是 Switch 最有代表性的颜色。
+- 橙色那一版留作组织的标志。
+
+你说的像素字也加上了：方块右下角贴一个深色小标签，里面用方块的浅色写 5 像素高的"U"或"NX"。只靠颜色区分时，色弱的人或者扫一眼时可能会认错，有了字就不会。组织标志不加标签。
+
+最新的对比图已经发给你了，下面一排是 48 像素的手机桌面图标大小，颜色和字都看得清。你认可的话，我就用它们做两个应用的启动图标，换掉原项目的图标。
+
+**是不是在走 Fractal 的路子**
+
+是。Fractal 是从 Cemu 分出来的，有自己的名字、包名、图标、界面和仓库，成了一个独立的应用。SaveBlock 对 Fractal 和 Eden 也是这样做的：有自己的名字、包名、图标和 GitHub 组织，加的是我们自己想要的功能，包括即时存档、给 agent 用的命令通道、扁平屏幕按键。
+
+不同的地方是，模拟器的核心部分我们不自己维护，而是跟着 Fractal 和 Eden 走。我们的改动都放在单独的功能分支里，定期把上游的更新合并进来。这样上游修好的问题、提升的速度，SaveBlock 都能直接拿到。
+
+**测试进度**
+
+修复版已经合并了主线，用新包名编译成功，装到了手机上，原版 Fractal 的数据也复制好了。
+
+测试要占用手机一阵子，你不用手机的时候告诉我一声，我再开始。
+
+旧包名的那个 SaveBlock U（`io.github.crisply2404.saveblock.u`）还装在手机上，里面只有测试存档。要卸载的话告诉我。
+
+Sources:
+- [GitHub Docs：Detaching a fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/detaching-a-fork)
+
+图标这样（分颜色、加像素字）可以吗？回复"可以"或"再改"。
+
+**用户：**
+
+能不能不要带黑底？还有，有没有更有创意的标法？还有我离开fork network会不会eden有意见？而且要是eden更新了我是不是没办法用他们最新版本接着做了？
+
+**用户：**
+
+我不要旧包名的那些东西了
+
+**用户：**
+
+我觉得第一版最好。但是你觉得能不能直接标上wiiu和swich的像素画？这样别人都不用猜u和nx是什么意思了
+
+**用户：**
+
+那独立吧，saveblock u是不是也应该独立？还有，fractal他们是自己维护核心部分吗？那我们的核心部分都是跟fractal，我们看上去是不是更水？
+
+**assistant：**
+
+**离开分支网络，Eden 会不会有意见，还能不能跟着 Eden 更新**
+- Eden 不会有意见，也不会收到通知。Eden 的开发不在 GitHub 上，GitHub 上的 `eden-emulator/mirror` 只是一个镜像，离开它的分支网络，只是让镜像页面上的分支数少 1。他们用的 GPL 许可证允许任何人复制和修改代码，和是不是"分支"关系无关。
+- 离开以后照样能用 Eden 的最新版本接着做。我们拉 Eden 的更新，本来就是用 git 从它的仓库地址直接取（本地的 `upstream` 远程），和 GitHub 上的分支关系无关。
+- 离开以后只少两样我们用不到的东西：仓库页面上的"forked from"字样和"Sync fork"按钮，以及向 Eden 的 GitHub 镜像发 PR。我们不提 PR，Eden 的 PR 本来也不在 GitHub 上收。
+
+**SaveBlock NX 独立**
+
+GitHub 没有提供用命令离开分支网络的接口，要你在网页上点：
+1. 打开 https://github.com/saveblockemu/SaveBlock-NX/settings
+2. 拉到最下面的 Danger Zone，点 **Leave fork network**，按提示确认。
+
+点完以后，仓库页面上不再显示"forked from eden-emulator/mirror"。
+
+**SaveBlock U 要不要也独立**
+
+我建议也独立：
+- GitHub 搜索默认不显示分支仓库，独立以后，别人搜 Wii U 模拟器、即时存档时才搜得到 SaveBlock U。
+- Fractal 自己就是一个独立仓库，不是 Cemu 的分支，我们跟它的做法一样。
+- 来源和致谢照样写在 README 里，不会因为独立就看不出它来自 Fractal。
+- SaveBlock U 有 43 MB，没被 fork 过，符合 GitHub 的条件。
+
+同样只能在网页上点：https://github.com/saveblockemu/SaveBlock-U/settings ，最下面的 Danger Zone，点 **Leave fork network**。这个操作不能撤回，你决定要做就点。
+
+**Fractal 是不是自己维护核心部分**
+
+两样都做。我看了 Fractal 的提交记录：
+- 它的大部分代码来自 Cemu：Cemu 的主要开发者 Exzap 有 489 个提交，SSimco（做了 Cemu 的安卓移植）有 262 个。
+- Fractal 的作者 dfdx047 自己有 305 个提交，其中 139 个改的是模拟器核心（`src/Cafe`），108 个是安卓界面。
+- 它也在跟 Cemu 的更新：2026-11-08 合并过一次 Cemu 主线的 220 个提交。
+
+**我们是不是看上去更水**
+
+论自己写的代码量，SaveBlock 确实比 Fractal 少：我们自己的提交有 18 个，其中 9 个改的是模拟器核心；即时存档的核心代码大约 1,500 行，最初那部分来自 Matt-Wood-23 的 7 个提交。
+
+但"水不水"不看代码量，看它有没有做成一件别人没做到的事：
+- 安卓上的 Wii U 和 Switch 模拟器，目前都没有即时存档。SaveBlock 做的就是这一件，而且是最难的那一类改动：要让整个模拟的游戏世界安全地停下、整个存下、再整个恢复，改的全是核心。
+- 这次测试里修好的几个问题（关卡里存不了档、新版本读旧存档会退出），都是在真游戏里一个个查出来、在核心里改掉的，不是换皮。
+- 模拟器圈子里，专门做好一件事的分支很常见，也很受重视，比如 Dolphin 的 Slippi（专门做《任天堂明星大乱斗 DX》联机）和 PrimeHack（专门做《密特罗德 Prime》的鼠标操作）。
+
+会让人觉得水的，是另外两种情况：把别人的成果说成自己的，或者分支开了以后就不再更新。前一种我们在 README 里写清了 Fractal、Cemu、Matt-Wood-23 各做了什么；后一种靠定期合并上游、按计划做 v1 发布来避免。
+
+**图标**
+
+用你选的第一种：方块右下角写像素字，外面一圈深色描边，不再垫深色底。现在 SaveBlock U 是浅蓝方块写"U"，SaveBlock NX 是红色方块写"NX"，组织标志是不写字的橙色方块。定稿图已经发给你了。
+
+不建议在图标上写"Wii U"和"Switch"：
+- 这两个都是任天堂的注册商标。写在我们的图标上，看起来像任天堂出的或者认可的，正好和"非官方"相反，还会给任天堂多一个投诉的理由。
+- 图标只有 32×32 格，"SWITCH"六个字母按 5 像素高写，要占将近整个图标的宽度，会把方块盖住；字再缩小，手机上就认不出了。
+- 不用猜也能知道意思：手机桌面上图标下面就写着"SaveBlock U""SaveBlock NX"，两个仓库的 README 第一句也分别写着这是 Wii U 模拟器、Switch 模拟器。"NX"本来也是 Switch 的开发代号，玩模拟器的人都熟悉。
+
+**旧包名的东西**
+
+旧包名的 SaveBlock U 已经卸载了，它的数据目录也一起删掉了。手机上还有一个 `io.github.crisply2404.oldbilibili`，那是你另一个应用，和 SaveBlock 无关，我没有动。
+
+即时存档的测试还是等你不用手机的时候再开始，你说一声我就开始。
+
+Sources:
+- [GitHub Docs：Detaching a fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/detaching-a-fork)
