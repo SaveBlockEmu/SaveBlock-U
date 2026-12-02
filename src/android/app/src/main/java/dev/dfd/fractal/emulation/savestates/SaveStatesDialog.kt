@@ -74,11 +74,11 @@ fun SaveStatesDialog(
         hasUndo = NativeSaveStates.hasUndoState()
     }
 
-    fun run(reloadsGame: Boolean, operation: suspend () -> String) {
+    fun run(reloadsGame: Boolean, operation: suspend () -> SaveStateOutcome) {
         if (isBusy) return
         isBusy = true
         scope.launch {
-            val message = operation()
+            val message = operation().message
             isBusy = false
             lastMessage = message
             onMessage(message)
