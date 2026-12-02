@@ -12,6 +12,7 @@
 #include "GX2_Shader.h"
 #include "GX2_Misc.h"
 #include "OS/libs/coreinit/coreinit_MEM.h"
+#include "Cafe/SaveState/StateStream.h"
 
 namespace GX2
 {
@@ -686,5 +687,39 @@ namespace GX2
 		s_commandState->gpuCommandReadPtr = nullptr;
 		s_cbBufferIsInternallyAllocated = false;
     }
+
+	// Save states: where one core's GX2 commands are being written. bufferPtr and
+	// currentWritePtr are host pointers into guest memory (the command pool, or a display
+	// list the game is recording), so they travel as a guest address and a word index.
+	static void GX2Command_DoCoreCBState(SaveStates::StateStream& s, GX2PerCoreCBState& st)
+	{
+		MPTR bufferAddr = st.bufferPtr ? memory_getVirtualOffsetFromPointer(st.bufferPtr) : MPTR_NULL;
+		bool hasWritePtr = st.currentWritePtr != nullptr;
+		uint32 writeIndex = hasWritePtr ? (uint32)(st.currentWritePtr - st.bufferPtr) : 0;
+		s.Do(bufferAddr);
+		s.Do(st.bufferSizeInU32s);
+		s.Do(hasWritePtr);
+		s.Do(writeIndex);
+		s.Do(st.isDisplayList);
+		if (!s.IsReading() || s.HasError())
+			return;
+		cemu_assert(!hasWritePtr || bufferAddr != MPTR_NULL);
+		st.bufferPtr = bufferAddr != MPTR_NULL ? (uint32be*)memory_getPointerFromVirtualOffset(bufferAddr) : nullptr;
+		st.currentWritePtr = hasWritePtr ? st.bufferPtr + writeIndex : nullptr;
+	}
+
+	// The write gather state of every core, and the main core's command buffer that a
+	// display list recording on that core put aside. The command pool itself and the GPU
+	// read pointer live in guest memory and come back with MEMR; these cursors into it do
+	// not. A core is often parked between GX2BeginDisplayList and GX2EndDisplayList, and a
+	// restored game whose cursors still describe the pre-load timeline records into a list
+	// that no longer exists and submits buffers whose length does not match their contents.
+	void GX2Command_DoState(SaveStates::StateStream& s)
+	{
+		for (auto& st : s_perCoreCBState)
+			GX2Command_DoCoreCBState(s, st);
+		GX2Command_DoCoreCBState(s, s_mainCoreLastCommandState);
+		s.Do(s_cbBufferIsInternallyAllocated);
+	}
 
 }

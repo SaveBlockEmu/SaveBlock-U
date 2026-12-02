@@ -103,6 +103,7 @@ namespace SaveStates
 	constexpr uint32 kMarkerFSAH = 0x46534148; // 'FSAH' IOSU file handles
 	constexpr uint32 kMarkerSNDV = 0x534E4456; // 'SNDV' AX voice lists
 	constexpr uint32 kMarkerGX2S = 0x47583253; // 'GX2S' command ring / GPU submission
+	constexpr uint32 kMarkerGX2L = 0x4758324C; // 'GX2L' GX2 library host state (write gather, context state)
 	constexpr uint32 kMarkerLATT = 0x4C415454; // 'LATT' Latte GPU state
 	constexpr uint32 kMarkerEND  = 0x454E4421; // 'END!' end of body
 } // namespace SaveStates

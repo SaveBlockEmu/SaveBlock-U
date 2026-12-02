@@ -10,6 +10,7 @@
 #include "Cafe/OS/libs/coreinit/coreinit_Thread.h"
 #include "Cafe/OS/libs/coreinit/coreinit_Alarm.h"
 #include "Cafe/OS/libs/TCL/TCL.h"
+#include "Cafe/OS/libs/gx2/GX2.h"
 #include "Cafe/OS/libs/snd_core/ax.h"
 #include "Cafe/IOSU/fsa/iosu_fsa.h"
 #include "Cafe/HW/Latte/Core/Latte.h"
@@ -267,6 +268,11 @@ namespace SaveStates
 		// Host-side GPU command ring cursors. Guest submission bookkeeping is covered by
 		// MEMR, but the ring itself lives outside guest memory.
 		TCL::TCLDoState(s);
+		if (s.HasError())
+			return;
+		// GX2 write gather cursors and the other GX2 library state held on the host. The
+		// command pool they point into is guest memory, restored by MEMR.
+		GX2::GX2DoState(s);
 		if (s.HasError())
 			return;
 		// Host-side Latte state, notably the flip handshake counter the vsync handler

@@ -17,7 +17,7 @@ namespace SaveStates
 	// at the first mismatching chunk marker, by which time MEMR has already overwritten
 	// hundreds of megabytes and there is no way back. Refusing is recoverable; corrupting
 	// is not.
-	constexpr uint32 kStateFormatVersion = 3;
+	constexpr uint32 kStateFormatVersion = 4;
 
 	struct StateFileHeader
 	{
