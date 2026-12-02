@@ -2,6 +2,8 @@
 #include "Cafe/HW/Latte/ISA/LatteReg.h"
 #include "Cafe/HW/Espresso/Const.h"
 
+namespace SaveStates { class StateStream; }
+
 namespace GX2
 {
 	struct GX2PerCoreCBState
@@ -114,4 +116,5 @@ namespace GX2
 	void GX2Init_commandBufferPool(void* bufferBase, uint32 bufferSize);
 	void GX2Shutdown_commandBufferPool();
     void GX2CommandResetToDefaultState();
+	void GX2Command_DoState(SaveStates::StateStream& s);
 }
