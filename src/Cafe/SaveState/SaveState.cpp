@@ -10,12 +10,14 @@
 #include "Cafe/OS/libs/coreinit/coreinit_Thread.h"
 #include "Cafe/OS/libs/coreinit/coreinit_Alarm.h"
 #include "Cafe/OS/libs/TCL/TCL.h"
+#include "Cafe/OS/libs/gx2/GX2.h"
 #include "Cafe/OS/libs/snd_core/ax.h"
 #include "Cafe/IOSU/fsa/iosu_fsa.h"
 #include "Cafe/HW/Latte/Core/Latte.h"
 #include "Cafe/OS/RPL/rpl.h"
 #include "Cafe/GraphicPack/GraphicPack2.h"
 #include "Common/CafeStaticVar.h"
+#include "Common/version.h"
 #include "Cemu/Logging/CemuLogging.h"
 
 #include <zstd.h>
@@ -31,6 +33,9 @@ namespace SaveStates
 
 	std::string StateFingerprint::GetIncompatibilityReason(const StateFingerprint& current) const
 	{
+		if (buildCommit != current.buildCommit)
+			return fmt::format("State was made by another build of the emulator ({}, this one is {}). A state loads only in the build that made it",
+							   buildCommit, current.buildCommit);
 		if (titleId != current.titleId)
 			return fmt::format("State belongs to title {:016x}, currently running {:016x}", titleId, current.titleId);
 		if (titleVersion != current.titleVersion)
@@ -124,6 +129,7 @@ namespace SaveStates
 	StateFingerprint BuildCurrentFingerprint()
 	{
 		StateFingerprint fp;
+		fp.buildCommit = _XSTRINGFY(EMULATOR_HASH);
 		fp.titleId = (uint64)CafeSystem::GetForegroundTitleId();
 		fp.titleVersion = CafeSystem::GetForegroundTitleVersion();
 		fp.isMulticoreMode = coreinit::__CemuIsMulticoreMode() ? 1 : 0;
@@ -264,6 +270,11 @@ namespace SaveStates
 		TCL::TCLDoState(s);
 		if (s.HasError())
 			return;
+		// GX2 write gather cursors and the other GX2 library state held on the host. The
+		// command pool they point into is guest memory, restored by MEMR.
+		GX2::GX2DoState(s);
+		if (s.HasError())
+			return;
 		// Host-side Latte state, notably the flip handshake counter the vsync handler
 		// needs in order to present anything at all after a restore.
 		Latte_DoState(s);
@@ -395,7 +406,7 @@ namespace SaveStates
 		if (fileHeader.magic != kStateFileMagic)
 			return OperationResult::Fail("Not a Cemu save state file");
 		if (fileHeader.formatVersion != kStateFormatVersion)
-			return OperationResult::Fail(fmt::format("State was made by a different Cemu build (format {}, this build uses {})",
+			return OperationResult::Fail(fmt::format("State was made by another build of the emulator (state format {}, this build uses {}). A state loads only in the build that made it",
 													 fileHeader.formatVersion, kStateFormatVersion));
 
 		std::vector<uint8> headBuffer(fileHeader.headSize);

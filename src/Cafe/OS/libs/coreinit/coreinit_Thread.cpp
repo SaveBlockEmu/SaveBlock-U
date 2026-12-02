@@ -96,6 +96,7 @@ namespace coreinit
 	{
 		OSHostThread(OSThread_t* thread) : m_thread(thread), m_fiber((void(*)(void*))__OSFiberThreadEntry, this, this)
 		{
+			ppcInstance.ppcCallbackDepth = 0;
 		}
 
 		~OSHostThread() = default;
@@ -1748,24 +1749,6 @@ namespace coreinit
 			g_coreRunQueueThreadCount[i].decrement();
 	}
 
-	// Is this thread executing inside a guest callback invoked from host code?
-	//
-	// PPCCore_executeCallbackInternal() runs a guest function from C++ by installing a stub as
-	// the return address and looping until the guest returns to it. Restarting such a thread is
-	// fatal: _PPCCore_callbackExit sets instructionPointer to 0 to signal "callback finished"
-	// -- it is the only thing in the emulator that writes that value -- and with the host loop
-	// gone the 0 is simply executed.
-	//
-	// The immediate link register is not enough, because a thread can be several guest frames
-	// deep inside a callback (callback -> game function -> OSSleepTicks) and its own frame then
-	// looks entirely ordinary.
-	//
-	// Scanning beats walking the back-chain here. A thread parked inside an HLE call need not
-	// have r1 pointing at a well-formed frame -- Cemu's own stack tracer scores candidate frame
-	// pointers rather than trusting r1 (coreinit.cpp) -- and executeCallbackInternal reserves
-	// its save area without writing a back-chain link, breaking the chain at precisely the
-	// boundary being searched for. Only the live window [sp, stackBase) is scanned; storage
-	// below the stack pointer is dead and can still hold stale stubs from finished callbacks.
 	static const char* __OSThreadStateName(OSThread_t::THREAD_STATE state)
 	{
 		switch (state)
@@ -1792,28 +1775,45 @@ namespace coreinit
 						   thread->attr & 7, name ? name : "<unnamed>");
 	}
 
-	static bool __OSIsThreadInsidePPCCallback(OSThread_t* thread, uint32 lr)
+	// Whether host code is running a guest callback on this thread (PPCCore_executeCallbackInternal
+	// loops on the thread's fiber until the guest function returns to its exit stub). A state
+	// cannot hold that host loop, and a load would resume the thread into nothing. Call with the
+	// scheduler lock.
+	static bool __OSIsThreadInsidePPCCallback(OSThread_t* thread)
 	{
-		const uint32 callbackStub = PPCCore_getCallbackExitStubAddr();
-		if (callbackStub == 0)
-			return false;
-		if (lr == callbackStub)
-			return true;
+		auto itr = s_threadToFiber.find(thread);
+		return itr != s_threadToFiber.end() && itr->second->ppcInstance.ppcCallbackDepth != 0;
+	}
 
+	// Where a thread that blocks a capture stands: its instruction, the HLE call it is in, the
+	// return addresses of its guest call chain and what it waits for. Logged when a capture
+	// gives up, so the log names the guest code that kept the game from a capturable point.
+	static std::string __OSDescribeBlockingThreadPosition(OSThread_t* thread)
+	{
+		const uint32 pc = thread->context.srr0;
+		std::string text = fmt::format("pc {:08x}", pc);
+		if (pc != 0 && memory_isAddressRangeAccessible(pc, 4) && (memory_readU32(pc) >> 26) == 1)
+			text += fmt::format(" ({})", PPCInterpreter_getHLEName(memory_readU32(pc) & 0xFFFF));
+		text += fmt::format(" lr {:08x} chain", _swapEndianU32(thread->context.lr));
 		const uint32 stackBase = thread->stackBase.GetMPTR();
-		uint32 sp = _swapEndianU32(thread->context.gpr[1]) & ~3u;
-		if (sp == 0 || stackBase <= sp)
-			return false;
-		const uint32 words = std::min<uint32>((stackBase - sp) / 4u, 64u * 1024u);
-		for (uint32 i = 0; i < words; i++)
+		uint32 frame = _swapEndianU32(thread->context.gpr[1]);
+		for (int depth = 0; depth < 12 && frame != 0 && frame < stackBase && memory_isAddressRangeAccessible(frame, 8); depth++)
 		{
-			const uint32 addr = sp + i * 4;
-			if (!memory_isAddressRangeAccessible(addr, 4))
+			text += fmt::format(" {:08x}", memory_readU32(frame + 4));
+			const uint32 next = memory_readU32(frame);
+			if (next <= frame)
 				break;
-			if (memory_readU32(addr) == callbackStub)
-				return true;
+			frame = next;
 		}
-		return false;
+		text += fmt::format(" waitq {:08x}", thread->currentWaitQueue.GetMPTR());
+		if (OSMutex* mutex = thread->waitingForMutex.GetPtr())
+		{
+			OSThread_t* owner = mutex->owner.GetPtr();
+			text += fmt::format(" mutex {:08x} owner {}", thread->waitingForMutex.GetMPTR(), owner ? __OSDescribeThread(owner) : std::string("none"));
+		}
+		if (thread->waitingForFastMutex.GetPtr())
+			text += fmt::format(" fastmutex {:08x}", thread->waitingForFastMutex.GetMPTR());
+		return text;
 	}
 
 	// HLE calls a thread may be blocked in when a state is taken. A load restarts such a call from
@@ -1858,7 +1858,7 @@ namespace coreinit
 		"erreula.ErrEulaCreate",
 	};
 
-	bool __OSAreThreadsAtRestartableState(std::string& reason)
+	bool __OSAreThreadsAtRestartableState(std::string& reason, std::string& position)
 	{
 		__OSLockScheduler();
 		srwlock_activeThreadList.LockRead();
@@ -1876,9 +1876,10 @@ namespace coreinit
 			const bool waiting = thread->state == OSThread_t::THREAD_STATE::STATE_WAITING && thread->currentWaitQueue.GetPtr() != nullptr;
 			// A thread running guest code that host code called (PPCCoreCallback) has host frames
 			// below it that a state cannot hold; a load would return it into nothing.
-			if (__OSIsThreadInsidePPCCallback(thread, lr))
+			if (__OSIsThreadInsidePPCCallback(thread))
 			{
 				reason = fmt::format("{} is inside a callback from the emulator", __OSDescribeThread(thread));
+				position = __OSDescribeBlockingThreadPosition(thread);
 				restartable = false;
 				continue;
 			}
@@ -1891,6 +1892,7 @@ namespace coreinit
 				if (!waiting)
 				{
 					reason = fmt::format("{} is busy in the emulator", __OSDescribeThread(thread));
+					position = __OSDescribeBlockingThreadPosition(thread);
 					restartable = false;
 				}
 				continue;
@@ -1899,6 +1901,7 @@ namespace coreinit
 			if (!waiting || !s_restartableBlockingCalls.contains(name))
 			{
 				reason = fmt::format("{} is in {}", __OSDescribeThread(thread), name);
+				position = __OSDescribeBlockingThreadPosition(thread);
 				restartable = false;
 			}
 		}
@@ -1932,8 +1935,6 @@ namespace coreinit
 	{
 		__OSLockScheduler();
 		srwlock_activeThreadList.LockWrite();
-
-		cemuLog_log(LogType::Force, "Save state: callback-exit stub is at {:08x}", PPCCore_getCallbackExitStubAddr());
 
 		sint32 restarted = 0;
 		sint32 skippedNotHLE = 0;
@@ -1977,8 +1978,7 @@ namespace coreinit
 			// accessibility check, which makes the resulting bug look like bad luck rather
 			// than a byte order mistake.
 			const uint32 lr = _swapEndianU32(thread->context.lr);
-			if (lr == 0 || !memory_isAddressRangeAccessible(lr, 4) || (memory_readU32(lr) >> 26) == 1 ||
-				__OSIsThreadInsidePPCCallback(thread, lr))
+			if (lr == 0 || !memory_isAddressRangeAccessible(lr, 4) || (memory_readU32(lr) >> 26) == 1)
 			{
 				skippedHostThread++;
 				cemuLog_log(LogType::Force, "Save state:   skip host thread {:08x} entry {:08x} in {} | {}",

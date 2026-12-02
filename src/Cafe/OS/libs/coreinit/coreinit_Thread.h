@@ -640,8 +640,9 @@ namespace coreinit
 	void CondWaitDoState(SaveStates::StateStream& s);
 	// Whether every guest thread is somewhere a state can capture and a load can restart: outside
 	// any HLE call, or blocked in one that is safe to re-enter from the beginning. Fills reason
-	// with the first thread that is not. Call with every core parked.
-	bool __OSAreThreadsAtRestartableState(std::string& reason);
+	// with the first thread that is not, and position with where in guest code it stands.
+	// Call with every core parked.
+	bool __OSAreThreadsAtRestartableState(std::string& reason, std::string& position);
 	void __OSRebuildHostThreadsAfterStateLoad();
 	void __OSRestartHLEBlockedThreadsAfterStateLoad();
 	void __OSRebuildRunQueueCountsAfterStateLoad();

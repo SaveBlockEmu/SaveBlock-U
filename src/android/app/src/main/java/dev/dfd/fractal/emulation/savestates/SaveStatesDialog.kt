@@ -34,6 +34,7 @@ import dev.dfd.fractal.common.ui.theme.FractalTheme
 import dev.dfd.fractal.common.ui.theme.fractalSurface
 import dev.dfd.fractal.emulation.inputoverlay.ui.DialogTextButton
 import dev.dfd.fractal.emulation.inputoverlay.ui.OverlayDialog
+import dev.dfd.fractal.emulation.inputoverlay.ui.OverlayToggleRow
 import dev.dfd.fractal.emulation.menu.SurfaceRef
 import dev.dfd.fractal.nativeinterface.NativeSaveStates
 import kotlinx.coroutines.launch
@@ -47,11 +48,14 @@ private sealed interface PendingConfirmation {
 /**
  * The running game's save state slots: save to a slot, load one, delete one, and undo the last load.
  * [onMessage] shows the outcome over the game; [onLoaded] runs after a state was loaded, so the game
- * can be shown again.
+ * can be shown again. [quickButtons] says whether the on-screen controls have quick save and load
+ * buttons (null: no on-screen controls to put them on), [onQuickButtonsChange] adds or removes them.
  */
 @Composable
 fun SaveStatesDialog(
     surface: SurfaceRef,
+    quickButtons: Boolean?,
+    onQuickButtonsChange: (Boolean) -> Unit,
     onDismiss: () -> Unit,
     onMessage: (String) -> Unit,
     onLoaded: () -> Unit,
@@ -60,6 +64,8 @@ fun SaveStatesDialog(
     var slots by remember { mutableStateOf<List<SaveStateSlot>?>(null) }
     var hasUndo by remember { mutableStateOf(false) }
     var isBusy by remember { mutableStateOf(false) }
+    // the outcome of the last operation, shown in the dialog: the snackbar it also goes to is behind the dialog
+    var lastMessage by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableStateOf(0) }
     var confirmation by remember { mutableStateOf<PendingConfirmation?>(null) }
 
@@ -74,6 +80,7 @@ fun SaveStatesDialog(
         scope.launch {
             val message = operation()
             isBusy = false
+            lastMessage = message
             onMessage(message)
             if (reloadsGame) onLoaded() else refresh++
         }
@@ -96,8 +103,17 @@ fun SaveStatesDialog(
             style = MaterialTheme.typography.bodySmall,
             color = FractalTheme.colors.textSecondary,
         )
-        if (isBusy) {
-            Text(tr("Working…"), style = MaterialTheme.typography.bodyMedium, color = FractalTheme.colors.accent)
+        if (quickButtons != null) {
+            OverlayToggleRow(
+                title = tr("Save and Load buttons on screen"),
+                description = tr("Quick slot buttons on the on-screen controls. Move them in the on-screen controls editor; a load can be undone here."),
+                checked = quickButtons,
+                onCheckedChange = onQuickButtonsChange,
+            )
+        }
+        val status = if (isBusy) tr("Working…") else lastMessage
+        if (status != null) {
+            Text(status, style = MaterialTheme.typography.bodyMedium, color = FractalTheme.colors.accent)
         }
         val current = slots
         if (current == null) {

@@ -13,11 +13,13 @@
 // general
 
 class COSStaticData;
+namespace SaveStates { class StateStream; }
 
 namespace GX2
 {
 	extern COSStaticData s_gx2StaticData;
 	COSModule* GetModule();
+	void GX2DoState(SaveStates::StateStream& s);
 }
 
 // shader

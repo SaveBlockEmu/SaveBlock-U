@@ -21,6 +21,7 @@
 #include "GX2_Surface.h"
 #include "GX2_Surface_Copy.h"
 #include "GX2_Texture.h"
+#include "Cafe/SaveState/StateStream.h"
 
 #include <cinttypes>
 
@@ -312,10 +313,31 @@ void gx2Export_GX2SetSemaphore(PPCInterpreter_t* hCPU)
 }
 
 extern MPTR gx2CurrentContextStateMPTR;
+extern MPTR gx2Mem_defaultAlloc;
+extern MPTR gx2Mem_defaultFree;
 
 namespace GX2
 {
 	constinit COSStaticData s_gx2StaticData;
+
+	extern MPTR GX2RAllocateFunc;
+	extern MPTR GX2RFreeFunc;
+
+	// Save states: GX2 library state the emulator keeps on the host side. Everything here
+	// is a guest address or an index that the game set through a GX2 call, so a restored
+	// game needs the values it had when the state was made.
+	void GX2DoState(SaveStates::StateStream& s)
+	{
+		s.DoMarker(SaveStates::kMarkerGX2L, "GX2/library");
+		GX2Command_DoState(s);
+		s.Do(sGX2MainCoreIndex);
+		s.Do(gx2CurrentContextStateMPTR);
+		s.Do(gx2Mem_defaultAlloc);
+		s.Do(gx2Mem_defaultFree);
+		s.Do(GX2RAllocateFunc);
+		s.Do(GX2RFreeFunc);
+		s.DoMarker(SaveStates::kMarkerGX2L, "GX2/library-end");
+	}
 
 	class : public COSModule
 	{

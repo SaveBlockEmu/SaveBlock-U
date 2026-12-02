@@ -61,6 +61,8 @@ import dev.dfd.fractal.common.settings.updatePerformanceHud
 import dev.dfd.fractal.emulation.hud.PerformanceHudOverlay
 import dev.dfd.fractal.common.settings.OverlayControllerType
 import dev.dfd.fractal.common.settings.activeProfile
+import dev.dfd.fractal.common.settings.hasQuickStateButtons
+import dev.dfd.fractal.common.settings.setQuickStateButtons
 import dev.dfd.fractal.common.settings.createProfile
 import dev.dfd.fractal.common.settings.deleteProfile
 import dev.dfd.fractal.common.settings.renameProfile
@@ -571,8 +573,13 @@ fun EmulationScreen(
     }
 
     if (showSaveStates) {
+        val overlayType = overlayController.controllerType
         SaveStatesDialog(
             surface = mainSurface,
+            quickButtons = overlayType?.let { inputOverlaySettings.hasQuickStateButtons(it) },
+            onQuickButtonsChange = { shown ->
+                if (overlayType != null) viewModel.updateInputOverlaySettings { it.setQuickStateButtons(overlayType, shown) }
+            },
             onDismiss = { showSaveStates = false },
             onMessage = { snackbarHostState.showMessage(scope, it) },
             onLoaded = {
