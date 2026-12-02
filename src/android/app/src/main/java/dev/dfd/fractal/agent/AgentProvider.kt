@@ -8,8 +8,11 @@ import android.os.Binder
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.system.ErrnoException
+import android.system.OsConstants
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 
@@ -65,7 +68,15 @@ abstract class AgentProvider : ContentProvider() {
         val (read, write) = ParcelFileDescriptor.createPipe()
         // 管道容量有限，大于它的结果（截图）要边写边被 adb 读走，所以在另一个线程里写
         thread(name = "agent-reply") {
-            ParcelFileDescriptor.AutoCloseOutputStream(write).use { it.write(bytes) }
+            ParcelFileDescriptor.AutoCloseOutputStream(write).use { out ->
+                try {
+                    out.write(bytes)
+                } catch (e: IOException) {
+                    // adb 断线时读的一方已经关掉管道（EPIPE）：结果没人要了，丢掉，不能让游戏进程崩溃。
+                    // 别的写入错误照样抛出
+                    if ((e.cause as? ErrnoException)?.errno != OsConstants.EPIPE) throw e
+                }
+            }
         }
         return read
     }
