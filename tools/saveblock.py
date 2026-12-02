@@ -44,12 +44,12 @@ def call(authority, command, **params):
 
 
 def upload(path):
-    # 把本地文件传进应用的上传目录，返回它在那里的名字，之后的命令用 upload=<名字> 引用
+    # 用 adb push 把本地文件放进应用的外部文件目录，返回它在那里的名字，之后的命令用 upload=<名字> 引用
     name = f"{int(time.time() * 1000)}-{os.path.basename(path)}"
     name = "".join(c if c.isalnum() or c in "._-" else "_" for c in name)
-    with open(path, "rb") as f:
-        subprocess.run([ADB, "exec-in", remote("content", "write", "--uri", uri(APP, "upload", {"name": name}))],
-                       stdin=f, check=True)
+    folder = f"/sdcard/Android/data/{PACKAGE}/files/agent-uploads"
+    subprocess.run([ADB, "shell", remote("mkdir", "-p", folder)], check=True)
+    subprocess.run([ADB, "push", path, f"{folder}/{name}"], check=True, capture_output=True)
     return name
 
 
