@@ -77,6 +77,10 @@ void LatteTiming_signalVsync()
 
 	if (!LatteGPUState.gx2InitCalled)
 		return;
+	// 暂停时游戏的时间是停住的（见 PPCTimer_setFrozen）。垂直同步照发的话，游戏会把暂停期间的
+	// 同步次数当成过去的帧，恢复后一次补上，按帧计时的游戏就会跳过暂停的这段时间
+	if (CafeSystem::IsTitlePaused())
+		return;
 	s_vsyncIntervalCounter++;
 	uint32 swapInterval = 1;
 	if (LatteGPUState.sharedArea)
