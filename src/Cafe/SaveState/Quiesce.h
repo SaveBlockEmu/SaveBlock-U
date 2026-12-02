@@ -108,6 +108,8 @@ namespace SaveStates
 		// (QuiesceStatus::GpuBusy): it reads guest memory and owns caches derived from it.
 		bool AcquireGpuThread(uint32 timeoutMs);
 		void ReleaseGpuThread();
+		// 让停住的显卡线程读回显卡画出来的贴图，等它做完；超时返回 false
+		bool CaptureGpuTextures();
 
 		QuiesceStatus m_status = QuiesceStatus::SchedulerNotRunning;
 		bool m_held = false;

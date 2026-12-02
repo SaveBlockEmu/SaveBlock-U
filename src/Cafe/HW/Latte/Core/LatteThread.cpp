@@ -19,7 +19,10 @@
 #include "Cafe/HW/Latte/Renderer/Renderer.h"
 #include "Cafe/HW/Latte/Core/LatteIndices.h" // must follow Renderer.h (uses Renderer::INDEX_TYPE)
 #include "Cafe/HW/Latte/Core/LatteTexture.h"
+#include "Cafe/HW/Latte/Core/LatteTextureLoader.h"
+#include "Cafe/HW/Latte/Core/LatteTextureReadbackInfo.h"
 #include "Cafe/HW/Latte/Core/LattePerfLog.h"
+#include "Cafe/SaveState/StateFile.h"
 #include "util/helpers/helpers.h"
 
 #include <imgui.h>
@@ -28,6 +31,220 @@
 #include "Cafe/CafeSystem.h"
 
 LatteGPUState_t LatteGPUState = {};
+
+// 存档：显卡画出来的贴图内容。
+//
+// 游戏用显卡画进贴图的东西（渲染目标，以及每帧读上一帧结果的反馈贴图）只在显卡上，模拟器不会把它们
+// 写回游戏内存。读档时贴图缓存整个清空，再从恢复后的游戏内存重新载入，这些内容就丢了：Nintendo Land
+// 读档后 3D 场景一直是黑的。所以存档时把被显卡改写过的颜色贴图读回来、写进存档；读档清空缓存后，
+// 按原来的参数重建这些贴图，把数据传回显卡。
+struct SavedGpuTextureLevel
+{
+	uint32 slice;
+	uint32 mip;
+	uint32 width;
+	uint32 height;
+	std::vector<uint8> data; // 显卡上的格式，逐行紧挨着
+};
+
+struct SavedGpuTexture
+{
+	uint32 dim;
+	uint32 physAddress;
+	uint32 physMipAddress;
+	uint32 format;
+	uint32 tileMode;
+	uint32 width;
+	uint32 height;
+	uint32 depth;
+	uint32 pitch;
+	uint32 mipLevels;
+	uint32 swizzle;
+	std::vector<SavedGpuTextureLevel> levels;
+};
+
+// 世界停住时显卡线程读回的贴图，供存档和读档前的撤销点写进去
+static std::vector<SavedGpuTexture> s_capturedGpuTextures;
+// 读档读进来的贴图，等显卡线程清空缓存后放回去
+static std::vector<SavedGpuTexture> s_gpuTexturesToRestore;
+
+// 读回用的是 Vulkan 后端 32 MB 的环形缓冲区（TEXTURE_READBACK_SIZE），单层不能超过它
+static constexpr uint32 kMaxSavedGpuTextureLevelBytes = 24 * 1024 * 1024;
+
+// 能原样读回、再原样传回的贴图：普通的颜色贴图。深度贴图、多重采样、3D 贴图和被图形包改了分辨率的
+// 贴图读不回或者传不回去，跳过
+static bool LatteSavedTexture_IsSupported(LatteTexture* tex)
+{
+	if (tex->isDepth || tex->overwriteInfo.hasResolutionOverwrite)
+		return false;
+	switch (tex->dim)
+	{
+	case Latte::E_DIM::DIM_1D:
+	case Latte::E_DIM::DIM_2D:
+	case Latte::E_DIM::DIM_2D_ARRAY:
+	case Latte::E_DIM::DIM_CUBEMAP:
+		return true;
+	default:
+		return false;
+	}
+}
+
+// 显卡上一个像素占几个字节；压缩格式返回 0
+static uint32 LatteSavedTexture_HostBytesPerTexel(LatteTexture* tex)
+{
+	TextureDecoder* decoder = g_renderer->texture_chooseDecodedFormat(tex->format, tex->isDepth, tex->dim, tex->width, tex->height);
+	if (!decoder || Latte::IsCompressedFormat(tex->format))
+		return 0;
+	LatteTextureLoaderCtx ctx{};
+	ctx.width = tex->width;
+	ctx.height = tex->height;
+	return (uint32)decoder->getBytesPerTexel(&ctx);
+}
+
+// 读回一层；读不回（格式不支持、大小对不上）返回 false
+static bool LatteSavedTexture_ReadLevel(LatteTexture* tex, uint32 hostBytesPerTexel, sint32 mip, sint32 slice, SavedGpuTextureLevel& level)
+{
+	level.slice = (uint32)slice;
+	level.mip = (uint32)mip;
+	level.width = (uint32)tex->GetMipWidth(mip);
+	level.height = (uint32)tex->GetMipHeight(mip);
+	const size_t rowBytes = (size_t)level.width * hostBytesPerTexel;
+	const size_t levelBytes = rowBytes * level.height;
+	if (levelBytes > kMaxSavedGpuTextureLevelBytes)
+		return false;
+	// 一层一张视图：数组和立方体贴图的一层按 2D 看，1D 贴图只能按 1D 看
+	const Latte::E_DIM viewDim = tex->dim == Latte::E_DIM::DIM_1D ? Latte::E_DIM::DIM_1D : Latte::E_DIM::DIM_2D;
+	LatteTextureView* view = tex->GetOrCreateView(viewDim, tex->format, mip, 1, slice, 1);
+	LatteTextureReadbackInfo* info = g_renderer->texture_createReadback(view);
+	if (!info)
+		return false;
+	// 读回的每行字节数等于显卡上的一行，数据才能原样传回去
+	if (info->m_rowPitch != rowBytes)
+	{
+		delete info;
+		return false;
+	}
+	info->StartTransfer();
+	info->ForceFinish();
+	level.data.assign(info->GetData(), info->GetData() + levelBytes);
+	info->ReleaseData();
+	delete info;
+	return true;
+}
+
+// 世界停住、显卡线程停在命令边界时调用（见 SaveStates::GpuHandleStateWork）
+void Latte_CaptureGpuTexturesForState()
+{
+	// 还没做完的读回先做完：它们用同一个缓冲区，读回的内容也应该在游戏内存被存下之前写进去
+	LatteTextureReadback_UpdateFinishedTransfers(true);
+
+	s_capturedGpuTextures.clear();
+	size_t totalBytes = 0;
+	uint32 skipped = 0;
+	for (LatteTexture* tex : LatteTexture::GetAllTextures())
+	{
+		if (!tex || tex->isHostOnlyCopy || !tex->isUpdatedOnGPU)
+			continue;
+		const uint32 hostBytesPerTexel = LatteSavedTexture_IsSupported(tex) ? LatteSavedTexture_HostBytesPerTexel(tex) : 0;
+		if (hostBytesPerTexel == 0)
+		{
+			skipped++;
+			continue;
+		}
+		SavedGpuTexture saved{};
+		saved.dim = (uint32)tex->dim;
+		saved.physAddress = tex->physAddress;
+		saved.physMipAddress = tex->physMipAddress;
+		saved.format = (uint32)tex->format;
+		saved.tileMode = (uint32)tex->tileMode;
+		saved.width = (uint32)tex->width;
+		saved.height = (uint32)tex->height;
+		saved.depth = (uint32)tex->depth;
+		saved.pitch = (uint32)tex->pitch;
+		saved.mipLevels = (uint32)tex->mipLevels;
+		saved.swizzle = tex->swizzle;
+		bool complete = true;
+		for (sint32 mip = 0; mip < tex->mipLevels && complete; mip++)
+		{
+			for (sint32 slice = 0; slice < tex->depth && complete; slice++)
+			{
+				SavedGpuTextureLevel& level = saved.levels.emplace_back();
+				complete = LatteSavedTexture_ReadLevel(tex, hostBytesPerTexel, mip, slice, level);
+				totalBytes += level.data.size();
+			}
+		}
+		if (!complete)
+		{
+			skipped++;
+			continue;
+		}
+		s_capturedGpuTextures.emplace_back(std::move(saved));
+	}
+	cemuLog_log(LogType::Force, "Save state: read back {} GPU-written textures ({} KiB), skipped {}",
+				s_capturedGpuTextures.size(), totalBytes / 1024, skipped);
+}
+
+// 世界恢复运行时调用：读回的贴图已经写进存档或撤销点，不再需要
+void Latte_DiscardCapturedGpuTextures()
+{
+	s_capturedGpuTextures.clear();
+	s_capturedGpuTextures.shrink_to_fit();
+}
+
+static void LatteSavedTexture_DoState(SaveStates::StateStream& s, SavedGpuTexture& tex)
+{
+	s.Do(tex.dim);
+	s.Do(tex.physAddress);
+	s.Do(tex.physMipAddress);
+	s.Do(tex.format);
+	s.Do(tex.tileMode);
+	s.Do(tex.width);
+	s.Do(tex.height);
+	s.Do(tex.depth);
+	s.Do(tex.pitch);
+	s.Do(tex.mipLevels);
+	s.Do(tex.swizzle);
+	uint32 levelCount = (uint32)tex.levels.size();
+	s.Do(levelCount);
+	if (s.IsReading())
+		tex.levels.resize(levelCount);
+	for (SavedGpuTextureLevel& level : tex.levels)
+	{
+		s.Do(level.slice);
+		s.Do(level.mip);
+		s.Do(level.width);
+		s.Do(level.height);
+		s.DoPODVector(level.data);
+	}
+}
+
+// 在清空后的缓存里按原来的参数重建贴图，把读回的内容传回显卡
+static void LatteSavedTexture_RestoreAll()
+{
+	uint32 restored = 0;
+	for (SavedGpuTexture& saved : s_gpuTexturesToRestore)
+	{
+		LatteTextureView* view = LatteTexture_CreateTexture((Latte::E_DIM)saved.dim, saved.physAddress, saved.physMipAddress,
+															 (Latte::E_GX2SURFFMT)saved.format, saved.width, saved.height, saved.depth,
+															 saved.pitch, saved.mipLevels, saved.swizzle, (Latte::E_HWTILEMODE)saved.tileMode, false);
+		LatteTexture* tex = view->baseTexture;
+		// 这个版本的图形包改了它的分辨率：存下的数据放不进去，留给游戏重新画
+		if (tex->overwriteInfo.hasResolutionOverwrite)
+			continue;
+		for (SavedGpuTextureLevel& level : saved.levels)
+			g_renderer->texture_loadSlice(tex, (sint32)level.width, (sint32)level.height, 1, level.data.data(),
+										  (sint32)level.slice, (sint32)level.mip, (uint32)level.data.size());
+		// 当作显卡刚画过：游戏内存里没有这些内容，不能拿内存去比对、覆盖它
+		tex->isDataDefined = true;
+		tex->lastWriteEventCounter = LatteTexture_getNextUpdateEventCounter();
+		LatteTC_FlagSliceAsGPUUpdated(tex, 0, 0);
+		LatteTC_ResetTextureChangeTracker(tex, true);
+		restored++;
+	}
+	cemuLog_log(LogType::Force, "Save state: restored {} of {} GPU-written textures", restored, s_gpuTexturesToRestore.size());
+	s_gpuTexturesToRestore.clear();
+	s_gpuTexturesToRestore.shrink_to_fit();
+}
 
 // Save states: Latte GPU state that lives on the host side.
 //
@@ -42,7 +259,7 @@ LatteGPUState_t LatteGPUState = {};
 // swap command that was still in flight. If the host counter is not restored alongside
 // them, a guest that comes back with a pending flip waits for a swap that can never be
 // executed: the game keeps running but the picture never updates again.
-void Latte_DoState(SaveStates::StateStream& s)
+void Latte_DoState(SaveStates::StateStream& s, uint32 formatVersion)
 {
 	s.DoMarker(SaveStates::kMarkerLATT, "Latte/gpu-state");
 
@@ -55,6 +272,20 @@ void Latte_DoState(SaveStates::StateStream& s)
 	// them consistent with the restored world costs nothing.
 	s.Do(LatteGPUState.frameCounter);
 	s.Do(LatteGPUState.flipCounter);
+
+	// 显卡画出来的贴图（见 Latte_CaptureGpuTexturesForState）。格式 5 的存档没有这一段
+	if (formatVersion >= SaveStates::kStateFormatGpuTextures)
+	{
+		std::vector<SavedGpuTexture>& textures = s.IsReading() ? s_gpuTexturesToRestore : s_capturedGpuTextures;
+		uint32 count = (uint32)textures.size();
+		s.Do(count);
+		if (s.IsReading())
+			textures.resize(count);
+		for (SavedGpuTexture& tex : textures)
+			LatteSavedTexture_DoState(s, tex);
+	}
+	else if (s.IsReading())
+		s_gpuTexturesToRestore.clear();
 
 	s.DoMarker(SaveStates::kMarkerLATT, "Latte/gpu-state-end");
 }
@@ -86,6 +317,9 @@ void Latte_DropCachesForStateLoad()
 	LatteTC_UnloadAllTextures();  // also drops every cached FBO and the empty FBO
 	LatteBufferCache_UnloadAll(); // vertex/uniform/attribute data staged out of guest RAM
 	LatteIndices_invalidateAll(); // converted index buffers, keyed by guest address
+
+	// 显卡画出来、游戏内存里没有的贴图内容，从存档里放回去
+	LatteSavedTexture_RestoreAll();
 
 	// Make the next drawcall re-resolve its textures and render targets from the restored
 	// guest registers instead of trusting anything carried over from before the load.
