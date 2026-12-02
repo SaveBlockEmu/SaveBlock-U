@@ -39,37 +39,42 @@ GLYPH_ROWS = [
     ".....gggg....",
 ]
 
-# 每个应用的主机小图，16×9 格，组织标志没有：
-#   Wii U 手柄：白色宽机身，中间浅蓝屏幕（Wii U 主菜单的颜色），屏幕两边上方各一个摇杆，
-#               左边摇杆下面是十字键，右边摇杆下面是菱形排列的四个按键
-#   Switch：左蓝右红两个手柄夹着黑色屏幕，左边摇杆在上，右边摇杆在下
-# w 白色机身，s Wii U 屏幕，n Switch 屏幕，k 摇杆和按键，b 蓝手柄，r 红手柄，f 屏幕边框
-CONSOLES = {
-    "u": [
-        ".wwwwwwwwwwwwww.",
-        "wwkwffffffffwkww",
-        "wwwwfssssssfwwww",
-        "wwkwfssssssfwkww",
-        "wkkkfssssssfkwkw",
-        "wwkwfssssssfwkww",
-        "wwwwfssssssfwwww",
-        "wwwwffffffffwwww",
-        ".wwwwwwwwwwwwww.",
-    ],
-    "nx": [
-        ".bbffffffffffrr.",
-        "bbbfnnnnnnnnfrrr",
-        "bkbfnnnnnnnnfrkr",
-        "bbbfnnnnnnnnfrrr",
-        "bbbfnnnnnnnnfrrr",
-        "bkbfnnnnnnnnfrkr",
-        "bbbfnnnnnnnnfrrr",
-        "bbbffffffffffrrr",
-        ".bbffffffffffrr.",
-    ],
+# 每个应用的主机小图，组织标志没有。屏幕上写 5 像素高的字，字用那台主机标志的颜色：
+#   Wii U 手柄（14×7）：白色宽机身，深色边框和屏幕，屏幕左右各两个摇杆和按键的点，屏幕上写浅蓝的"U"
+#   Switch（16×7）：左蓝右红两个手柄夹着黑色屏幕，屏幕上写红色的"NX"，字和手柄之间留 1 格屏幕
+# w 白色机身，s Wii U 屏幕，n Switch 屏幕，k 摇杆和按键，f 屏幕边框，b 蓝手柄，r 红手柄，u 和 x 是字
+LETTERS = {
+    "U": ["X..X", "X..X", "X..X", "X..X", ".XX."],
+    "N": ["X..X", "XX.X", "X.XX", "X..X", "X..X"],
+    "X": ["X...X", ".X.X.", "..X..", ".X.X.", "X...X"],
 }
-CONSOLE_COLORS = {"w": "#F4F4F4", "s": "#7FD3F2", "n": "#1E1E24", "k": "#3A3A40",
-                  "b": "#18B4E8", "r": "#FF4554", "f": "#2E2E33"}
+
+
+def screen_text(text, ink, paper):
+    # 一行一行拼出屏幕上的字，字母之间隔 1 格
+    return [paper.join(LETTERS[ch][i] for ch in text).replace("X", ink).replace(".", paper) for i in range(5)]
+
+
+def wii_u_gamepad():
+    rows = [".wwwwwwwwwwww."]
+    for i, text in enumerate(screen_text("U", "u", "s")):
+        side = "wkw" if i in (1, 3) else "www"
+        rows.append(side + "fs" + text + "sf" + side[::-1])
+    rows.append(".wwwwwwwwwwww.")
+    return rows
+
+
+def switch():
+    rows = [".bnnnnnnnnnnnnr."]
+    for text in screen_text("NX", "x", "n"):
+        rows.append("bbn" + text + "nrr")
+    rows.append(".bnnnnnnnnnnnnr.")
+    return rows
+
+
+CONSOLES = {"u": wii_u_gamepad(), "nx": switch()}
+CONSOLE_COLORS = {"w": "#F4F4F4", "s": "#1B2A3A", "n": "#1E1E24", "k": "#3A3A40", "f": "#2E2E33",
+                  "b": "#18B4E8", "r": "#FF4554", "u": "#3FC1F0", "x": "#FF3B4A"}
 
 
 def hex_color(h):

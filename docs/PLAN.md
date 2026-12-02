@@ -18,7 +18,7 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
 ## 定下的规则
 
 - 2026-12-02 名字：SaveBlock U 和 SaveBlock NX。发布标签是 `v1`、`v2`……
-- 2026-12-02 两个仓库放在 GitHub 组织 `saveblockemu` 下。包名用这个组织的网址 saveblockemu.github.io 倒过来写：`io.github.saveblockemu.u` 和 `io.github.saveblockemu.nx`。这样包名不会和别人重复，也不带用户自己的名字。
+- 2026-12-02 两个仓库放在 GitHub 组织 `SaveBlockEmu` 下。包名用这个组织的网址 saveblockemu.github.io 倒过来写：`io.github.saveblockemu.u` 和 `io.github.saveblockemu.nx`。这样包名不会和别人重复，也不带用户自己的名字。
 - 2026-12-02 和官方版并排安装，各用各的包名和数据目录。
 - 2026-12-02 两个应用分成两个公开仓库。SaveBlock NX 有被任天堂投诉下架的可能，但仍然公开，让别人也能用；它离开 Eden 镜像的分支网络，做独立仓库，免得 Eden 镜像被投诉时一起被删。SaveBlock U 也离开 Fractal 的分支网络做独立仓库，这样 GitHub 搜索才搜得到它。
 - 2026-12-02 只在 GitHub Actions 上编译，Mac 上只放源码。APK 用 `~/.android-signing/crisply2404/` 里的密钥签名，以后自己编译的安卓应用都用它。
@@ -36,7 +36,7 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
 - 2026-12-02 聊天记录和提交按 conversation-and-commits skill 处理。公开仓库里隐去隐私，比如 adb 端口号。
 - 2026-12-02 一个存档只能在制作它的那个编译版本里读取。版本不同时，读档会被拒绝并说明原因。
 - 2026-12-02 屏幕上的快速存档、读档按钮是可选的，在存档对话框里一键开关。
-- 2026-12-02 图标用像素画风格，走"单一主体、几何形、少而纯的颜色、大面积留白、强对比"的路子，不要场景和角色。定稿是回转时钟方块：组织标志是橙色方块；SaveBlock U 是浅蓝方块，SaveBlock NX 是红色方块，右下角是一台带深色描边的像素主机小图（16×9 格）：Wii U 手柄画出白色宽机身、浅蓝屏幕、十字键和菱形按键，Switch 画出左蓝右红两个手柄夹着黑屏幕。图标上不写"Wii U""Switch"这些任天堂的商标。
+- 2026-12-02 图标用像素画风格，走"单一主体、几何形、少而纯的颜色、大面积留白、强对比"的路子，不要场景和角色。定稿是回转时钟方块：组织标志是橙色方块；SaveBlock U 是浅蓝方块，SaveBlock NX 是红色方块，右下角是一台带深色描边的像素主机小图，屏幕上写字，字用那台主机标志的颜色：Wii U 手柄（14×7 格）是白色机身、深色屏幕、左右各两个点，屏幕上写浅蓝的"U"；Switch（16×7 格）是左蓝右红两个手柄夹着黑屏幕，屏幕上写红色的"NX"，字和手柄之间留 1 格。图标上不写"Wii U""Switch"这些任天堂的商标。
 - 2026-12-02 聊天记录不写轮数。
 
 ## 做到哪一步
@@ -57,12 +57,11 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
    - 存档对话框里显示操作结果。
    - 存档对话框里加了屏幕存读档按钮的开关。
 5. ✅ 2026-12-02 两个仓库转到组织 `saveblockemu` 下，签名密钥跟着仓库一起转了过来。新包名推送到主线：SaveBlock U 提交 ea594a0a，SaveBlock NX 提交 3a5af3938。
-6. ✅ 2026-12-02 图标定稿：[saveblock/saveblock-logo.png](saveblock/saveblock-logo.png)，32×32 格的像素画，深靛蓝底上一块带厚度的橙色方块，正面是回转箭头和时钟指针。由 [saveblock/make_logo.py](saveblock/make_logo.py) 画出来，已经是组织 `saveblockemu` 的头像，组织的显示名是 SaveBlockEmu。两个应用的新包名都编译成功（SaveBlock U 这次从头编译第三方库，用了 38 分钟）。
+6. ✅ 2026-12-02 图标定稿：[saveblock/saveblock-logo.png](saveblock/saveblock-logo.png)，32×32 格的像素画，深靛蓝底上一块带厚度的橙色方块，正面是回转箭头和时钟指针。由 [saveblock/make_logo.py](saveblock/make_logo.py) 画出来，已经是组织的头像。组织名改成了 `SaveBlockEmu`，两个仓库都离开了分支网络，成为独立仓库。两个应用的新包名都编译成功（SaveBlock U 这次从头编译第三方库，用了 38 分钟）。
 
 ## 还要做的
 
 - **应用图标**：用 `make_logo.py` 的 `u`、`nx` 画出两个应用的启动图标，换掉原项目的图标。安卓的启动图标会被裁成圆形等形状，整张图要缩进图标的安全区域里，右下角的字才不会被裁掉。
-- **两个仓库离开分支网络**：用户在 https://github.com/saveblockemu/SaveBlock-NX/settings 和 https://github.com/saveblockemu/SaveBlock-U/settings 最下面的 Danger Zone 各点一次 Leave fork network（只能在网页上点，不能撤回）。点完后，仓库页面上不再显示"forked from"。
 
 - **测完修复并合并**：修复分支 `wip/quiesce-diag` 已合并主线，新包名的测试版（dev-12081a2c）已装到手机，原版 Fractal 的数据也复制好了。在同一个编译版本里测完这些，然后把修复整理成正式提交，放进 `save-states` 和 `main`：
   - 关卡里存档、读档。
@@ -85,6 +84,10 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
 - **SaveBlock NX 的即时存档**：Eden 是完整的系统内核模拟，没有现成的参考代码，从设计开始做。
 
 ## 要用户定的
+
+- **README 不再附上原项目的整份 README**：两个仓库的 README 下半段现在是整份 Fractal、Eden 的原文（还有 Fractal 的西语、葡语版 README 文件）。
+  - 建议：只留 SaveBlock 自己的介绍，在致谢里放原项目 README 的链接；删掉 Fractal 的西语、葡语版 README。
+  - 等这一条的原因：用户问能不能不带，还没让我动手。
 
 - **连接手机的方法**：手机经常关掉无线调试，Wi-Fi 也不稳定。建议：
   - 用 Shizuku 保持 adb 级别的权限，它启动一次就能用到手机重启，无线调试关掉也不影响。命令通过 SSH 连到 Termux，再用 `rish` 执行。
