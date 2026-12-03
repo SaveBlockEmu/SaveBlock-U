@@ -101,8 +101,8 @@ static uint32 LatteSavedTexture_HostBytesPerTexel(LatteTexture* tex)
 	return (uint32)decoder->getBytesPerTexel(&ctx);
 }
 
-// 读回一层；读不回（格式不支持、大小对不上）返回 false
-static bool LatteSavedTexture_ReadLevel(LatteTexture* tex, uint32 hostBytesPerTexel, sint32 mip, sint32 slice, SavedGpuTextureLevel& level)
+// 读回一层；读不回（格式不支持、大小对不上）时返回原因，读回了返回空字符串
+static std::string LatteSavedTexture_ReadLevel(LatteTexture* tex, uint32 hostBytesPerTexel, sint32 mip, sint32 slice, SavedGpuTextureLevel& level)
 {
 	level.slice = (uint32)slice;
 	level.mip = (uint32)mip;
@@ -111,25 +111,33 @@ static bool LatteSavedTexture_ReadLevel(LatteTexture* tex, uint32 hostBytesPerTe
 	const size_t rowBytes = (size_t)level.width * hostBytesPerTexel;
 	const size_t levelBytes = rowBytes * level.height;
 	if (levelBytes > kMaxSavedGpuTextureLevelBytes)
-		return false;
+		return fmt::format("mip {} slice {} is {} bytes, more than the readback buffer takes", mip, slice, levelBytes);
 	// 一层一张视图：数组和立方体贴图的一层按 2D 看，1D 贴图只能按 1D 看
 	const Latte::E_DIM viewDim = tex->dim == Latte::E_DIM::DIM_1D ? Latte::E_DIM::DIM_1D : Latte::E_DIM::DIM_2D;
 	LatteTextureView* view = tex->GetOrCreateView(viewDim, tex->format, mip, 1, slice, 1);
 	LatteTextureReadbackInfo* info = g_renderer->texture_createReadback(view);
 	if (!info)
-		return false;
+		return fmt::format("mip {} slice {}: the renderer cannot read this format back", mip, slice);
 	// 读回的每行字节数等于显卡上的一行，数据才能原样传回去
 	if (info->m_rowPitch != rowBytes)
 	{
+		const uint32 readbackRowPitch = info->m_rowPitch;
 		delete info;
-		return false;
+		return fmt::format("mip {} slice {}: readback rows are {} bytes, host rows {}", mip, slice, readbackRowPitch, rowBytes);
 	}
 	info->StartTransfer();
 	info->ForceFinish();
 	level.data.assign(info->GetData(), info->GetData() + levelBytes);
 	info->ReleaseData();
 	delete info;
-	return true;
+	return {};
+}
+
+static std::string LatteSavedTexture_Describe(LatteTexture* tex)
+{
+	return fmt::format("{:08x} mip {:08x} {}x{}x{} fmt {:04x} dim {} tile {} pitch {} mips {} depth {}", tex->physAddress, tex->physMipAddress,
+					   tex->width, tex->height, tex->depth, (uint32)tex->format, (uint32)tex->dim, (uint32)tex->tileMode, tex->pitch,
+					   tex->mipLevels, tex->isDepth);
 }
 
 // 世界停住、显卡线程停在命令边界时调用（见 SaveStates::GpuHandleStateWork）
@@ -138,6 +146,8 @@ void Latte_CaptureGpuTexturesForState()
 	// 还没做完的读回先做完：它们用同一个缓冲区，读回的内容也应该在游戏内存被存下之前写进去
 	LatteTextureReadback_UpdateFinishedTransfers(true);
 
+	// perf/tuning.txt log_state_textures=1：把读回的每张贴图也写进日志，跳过的贴图总是写
+	static const bool s_logCaptured = PerfLog::Tunable("log_state_textures", 0) != 0;
 	s_capturedGpuTextures.clear();
 	size_t totalBytes = 0;
 	uint32 skipped = 0;
@@ -148,6 +158,8 @@ void Latte_CaptureGpuTexturesForState()
 		const uint32 hostBytesPerTexel = LatteSavedTexture_IsSupported(tex) ? LatteSavedTexture_HostBytesPerTexel(tex) : 0;
 		if (hostBytesPerTexel == 0)
 		{
+			cemuLog_log(LogType::Force, "Save state: skip GPU-written texture {}: depth, multisampled, 3D, resized by a graphic pack or compressed",
+						LatteSavedTexture_Describe(tex));
 			skipped++;
 			continue;
 		}
@@ -163,21 +175,24 @@ void Latte_CaptureGpuTexturesForState()
 		saved.pitch = (uint32)tex->pitch;
 		saved.mipLevels = (uint32)tex->mipLevels;
 		saved.swizzle = tex->swizzle;
-		bool complete = true;
-		for (sint32 mip = 0; mip < tex->mipLevels && complete; mip++)
+		std::string failure;
+		for (sint32 mip = 0; mip < tex->mipLevels && failure.empty(); mip++)
 		{
-			for (sint32 slice = 0; slice < tex->depth && complete; slice++)
+			for (sint32 slice = 0; slice < tex->depth && failure.empty(); slice++)
 			{
 				SavedGpuTextureLevel& level = saved.levels.emplace_back();
-				complete = LatteSavedTexture_ReadLevel(tex, hostBytesPerTexel, mip, slice, level);
+				failure = LatteSavedTexture_ReadLevel(tex, hostBytesPerTexel, mip, slice, level);
 				totalBytes += level.data.size();
 			}
 		}
-		if (!complete)
+		if (!failure.empty())
 		{
+			cemuLog_log(LogType::Force, "Save state: skip GPU-written texture {}: {}", LatteSavedTexture_Describe(tex), failure);
 			skipped++;
 			continue;
 		}
+		if (s_logCaptured)
+			cemuLog_log(LogType::Force, "Save state: read back texture {}", LatteSavedTexture_Describe(tex));
 		s_capturedGpuTextures.emplace_back(std::move(saved));
 	}
 	cemuLog_log(LogType::Force, "Save state: read back {} GPU-written textures ({} KiB), skipped {}",
@@ -239,6 +254,8 @@ static void LatteSavedTexture_RestoreAll()
 		tex->lastWriteEventCounter = LatteTexture_getNextUpdateEventCounter();
 		LatteTC_FlagSliceAsGPUUpdated(tex, 0, 0);
 		LatteTC_ResetTextureChangeTracker(tex, true);
+		if (PerfLog::Tunable("log_state_textures", 0) != 0)
+			cemuLog_log(LogType::Force, "Save state: restored texture {}", LatteSavedTexture_Describe(tex));
 		restored++;
 	}
 	cemuLog_log(LogType::Force, "Save state: restored {} of {} GPU-written textures", restored, s_gpuTexturesToRestore.size());
