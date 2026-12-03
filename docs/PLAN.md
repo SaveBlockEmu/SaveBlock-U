@@ -105,20 +105,17 @@ SaveBlock 有两个应用，这份方案管两个：SaveBlock U 在本仓库，S
    - 名字和地址：SaveBlock U 的菜单（“About SaveBlock U”“Open SaveBlock U folder”）和“关于”页面（非官方改版说明、两个仓库链接）正确；崩溃提示的两句都经过换名的 `tr`；截图存进 `Pictures/SaveBlock U`。SaveBlock NX 的标题栏、设置里的文字、“关于”页面正确，只剩一个打开本仓库的按钮；横屏和平板用的“关于”布局原来没有改版说明，已补上；说明改成“为加入即时存档而做的非官方改版”（即时存档还没做好）。
    - SaveBlock NX：在游戏库界面点《Captain Toad》，2 秒后游戏开始运行。
 15. ✅ 2026-12-03 推送 SaveBlock U 的 `main`（6ce79ca5）和 SaveBlock NX 的 `master`（d4aff8705），发布 [SaveBlock U v1](https://github.com/SaveBlockEmu/SaveBlock-U/releases/tag/v1)：标签 `v1` 在 6ce79ca5，附件 `SaveBlock-U-v1.apk`，说明来自 `docs/saveblock/RELEASE_NOTES.md`。
+16. ✅ 2026-12-03 SaveBlock NX 读取 NSZ 和 NSP 的速度对比：同一个游戏《Captain Toad》，在手机上把 NSP（1.59 GB）压成块压缩 NSZ（1.31 GB，NCA 哈希核对通过），NSP、NSZ 交替各启动 4 次，记从启动到游戏开始出画面的时间。NSP 平均 6.3 秒（7.0、5.8、6.3、6.3），NSZ 平均 11.9 秒（11.3、12.1、12.0、12.3），NSZ 每次多花约 5.6 秒。原因在 Eden 读 NSZ 的方式：每次读取都要解压它碰到的整个压缩块，所有读取排队经过一把锁，只缓存 32 块；启动时要零散地读很多小文件。这部分是上游 Eden 的代码，SaveBlock NX 没改过。测完删掉了临时的 NSZ。
 
 ## 还要做的
 
 - **个人主页置顶两个仓库**：用户在组织里的成员身份已经公开（2026-12-02），个人主页的 Organizations 里会显示 SaveBlockEmu。个人主页的 Repositories 只列个人账号的仓库，要让两个项目显示在个人主页上，用户在 Overview 页点 Customize your pins，勾选两个仓库（只能在网页上点）。
 - **快捷键存读档**：需要实体手柄才能测：adb 模拟的按键会被当成非手柄按键过滤掉。快捷键和屏幕按钮调用同一段存读档代码，只剩组合键识别没测。
-- **Eden 加载速度测试**：比较同一个游戏 NSZ 和 NSP 的读取时间：在手机上把《Captain Toad》的 NSP 压一份块压缩 NSZ 放进临时文件夹，两种各用命令通道启动两次、交替进行、记到出画面的时间，测完删掉临时文件。卡在 Termux 写不了共享存储，见“要用户定的”。
 - **读档后帧率框的文字变成白块**：旧测试版上 Super Mario Maker 读档后见过两次，左上角帧率框的字变成一个个白块；最终版 `dev-6ce79ca5` 上读档几次都没再出现。再出现时记下是哪个游戏、哪次读档。
 - **SaveBlock NX 的即时存档**：Eden 模拟整个系统内核，内核对象、系统服务、显卡状态都在主机上，存档要把它们按内容写出来、读档时重新建出来。设计写在那个仓库的 [docs/saveblock/SAVE_STATES_DESIGN.md](https://github.com/SaveBlockEmu/SaveBlock-NX/blob/master/docs/saveblock/SAVE_STATES_DESIGN.md)：存档前让 CPU 核心、服务线程、显卡全部停在能用内核对象描述的位置；显卡改写过的内容先写回游戏内存再存；内核对象按编号互相引用，定时事件按名字记录；游戏打开过却还不支持存档的服务，存档会被拒绝并写明是哪个。还没开始写代码，分支 `save-states`。
 
 ## 要用户定的
 
-- **给 Termux 重新授予存储权限**：Termux 的存储权限现在都是 `ignore`（大概被系统的“自动撤销未使用应用的权限”收回了），能读 `/sdcard` 但不能写，在手机上压缩、解压 ROM 和 NSZ 速度测试都做不了。
-  - 建议：用 adb 授予 `READ_EXTERNAL_STORAGE`、`WRITE_EXTERNAL_STORAGE`（Termux 的 targetSdk 是 28，这两项就够），并关掉它的“未使用时移除权限”。
-  - 等这一条的原因：这是改另一个应用的权限，要用户同意。
 
 - **README 里写不写 agent 命令通道**：
   - 建议：写。应用界面里看不到这个通道，README 是别人发现它的唯一地方；用 AI agent 或测试脚本操作模拟器的人用得上，这也是这个项目和别的模拟器不一样的地方。命令通道做好以后，在两个 README 里加一小节，说明能做什么，并链接到命令说明。
