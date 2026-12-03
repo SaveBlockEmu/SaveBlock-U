@@ -27,6 +27,9 @@ import java.io.File
 class AgentGameProvider : AgentProvider() {
     override fun handle(command: String, uri: Uri): Reply {
         val host = AgentGameHost.current ?: return refused("no game is running")
+        // 游戏画出第一帧之前还在加载，不知道它是哪个游戏、也没法和存档比较，存档格会显示成空的
+        if (command in STATE_COMMANDS && !NativeSaveStates.isTitleRunning())
+            return refused("the game is still starting; try again once it shows its first frame")
         return when (command) {
             "game" -> ok {
                 put("titleId", "%016x".format(NativeEmulation.getForegroundTitleId()))
@@ -108,5 +111,6 @@ class AgentGameProvider : AgentProvider() {
         const val MIN_FPS = 15
         const val INPUT_SLACK_MS = 10_000L
         const val POLL_MS = 16L
+        val STATE_COMMANDS = setOf("states", "save", "load", "undo", "delete")
     }
 }
