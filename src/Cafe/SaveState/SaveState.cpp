@@ -143,10 +143,14 @@ namespace SaveStates
 		return fp;
 	}
 
-	// 游戏刚启动、模拟的 CPU 核心还没开始运行时，单核还是多核都还没定，这时比较会给出错误的原因
+	bool IsTitleRunning()
+	{
+		return coreinit::OSIsSchedulerActive() && LatteGPUState.frameCounter > 0;
+	}
+
 	static std::string GetIncompatibilityWithRunningTitle(const StateFingerprint& fingerprint)
 	{
-		if (!coreinit::OSIsSchedulerActive())
+		if (!IsTitleRunning())
 			return "The game is still starting. Try again once it is running";
 		return fingerprint.GetIncompatibilityReason(BuildCurrentFingerprint());
 	}

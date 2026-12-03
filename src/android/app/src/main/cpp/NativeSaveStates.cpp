@@ -62,6 +62,12 @@ Java_dev_dfd_fractal_nativeinterface_NativeSaveStates_hasUndoState([[maybe_unuse
 	return SaveStates::HasUndoState();
 }
 
+extern "C" [[maybe_unused]] JNIEXPORT jboolean JNICALL
+Java_dev_dfd_fractal_nativeinterface_NativeSaveStates_isTitleRunning([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)
+{
+	return SaveStates::IsTitleRunning();
+}
+
 // path of the state file of a slot of the running game, empty when no game runs
 extern "C" [[maybe_unused]] JNIEXPORT jstring JNICALL
 Java_dev_dfd_fractal_nativeinterface_NativeSaveStates_getSlotPath(JNIEnv* env, [[maybe_unused]] jclass clazz, jint slot)
