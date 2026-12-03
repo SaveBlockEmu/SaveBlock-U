@@ -450,6 +450,8 @@ Java_dev_dfd_fractal_nativeinterface_NativeEmulation_prepareTitle([[maybe_unused
 extern "C" [[maybe_unused]] JNIEXPORT void JNICALL
 Java_dev_dfd_fractal_nativeinterface_NativeEmulation_launchTitle([[maybe_unused]] JNIEnv* env, [[maybe_unused]] jclass clazz)
 {
+	// 游戏进程在退出游戏后还会留着，统计数据清零，免得新游戏画出第一帧之前还显示上一个游戏的帧率
+	LatteOverlay_updateStats(0.0, 0, 0);
 	CafeSystem::LaunchForegroundTitle();
 }
 
