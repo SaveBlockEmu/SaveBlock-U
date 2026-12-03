@@ -2494,3 +2494,48 @@ Termux 的存储权限恢复了，NSZ 和 NSP 的速度对比也测完了。
 - 测试用的 NSZ 和临时文件夹已经删掉，原来的 NSP 没动过。
 
 下一步按 PLAN 是写 SaveBlock NX 即时存档的代码。
+
+**用户：**
+
+好的，请进行，按一步到位做出成品的标准要求自己
+
+**assistant 提问：**
+
+SaveBlock NX save states need dozens of build-and-test rounds, and each GitHub Actions build of NX takes about 22 minutes. A build on this Mac would take a few minutes per round after the first (installing the Android NDK, about 2 GB, plus a first full build of 30–60 minutes). Can I build test versions on the Mac during development? Releases would still be built and signed only on GitHub Actions.
+
+- Allow local test builds (Recommended)：Install the NDK, build test APKs on the Mac outside the repo, and sign them with the existing ~/.android-signing key so they install over the current app. Releases stay CI-only.
+- CI only：Keep building only on GitHub Actions. Each round waits about 22 minutes.
+
+**用户回答：** Allow local test builds (Recommended)
+
+**assistant：**
+
+SaveBlock NX 的即时存档开始写了，目前写好的部分都能编译，但还没在手机上测过。要接着往下做，得先用手机测一轮。
+
+**先说一件我做错的事**
+- 大约 10:56 我把测试版装到手机上并启动《Captain Toad》时，手机前台是你正在用的另一个应用，游戏把它盖住了。我发现后马上关掉了 SaveBlock NX，你的应用回到了前台。之后我没再碰手机，只在电脑上写代码。以后每次动手机前，我先看前台是什么，是你在用的应用就停下来问你。
+
+**准备工作**
+- 查过了：Eden、Citron、Sudachi 这些 yuzu 系模拟器和 Ryujinx 都没有做出过即时存档，没有现成的代码可以借用。思路相近的先例是 3DS 模拟器 Citra，它把内核和每个系统服务的状态逐个存下来。
+- 按你选的，Mac 上装好了安卓 NDK，测试版在 Mac 上编译：第一次完整编译 15 分钟，之后每次改完 2 到 5 分钟，用同一把密钥签名，能直接覆盖安装。发布版仍然只在 GitHub Actions 上编译。这条写进了 PLAN 的规则。
+
+**已经写好的部分**（分支 `save-states`，已推送）
+- **清单**：列出游戏进程的每个线程（状态、等待原因、停在哪条系统调用）、句柄表里的每个内核对象，以及每个服务会话背后是哪个服务接口。用真实游戏跑一遍，就知道存档具体要支持哪些对象和接口。
+- **静止**：存档前让游戏停在能完整写下来的状态。
+  - 每个游戏线程在回到游戏代码之前停下来。
+  - 还在系统调用里的线程，先跑完这次调用再停。
+  - 等在睡眠、锁、条件变量、事件、服务请求里的线程原样留着，读档时可以让它重做这次等待。
+  - 服务手上的请求处理完以后，再停住定时器。
+- **游戏内存**：存下游戏用的物理页（多线程压缩），以及游戏地址空间里每一块内存的状态和映射。读档时按存档重建，物理页的位置和存档时一模一样。
+- **存档文件**：分段写，每段带标记，读的时候哪一段对不上，就停在那一段并写明原因。
+
+**定下的读档做法**
+- 游戏进程保持同一个，读档时先结束现有的线程、关掉所有句柄和服务会话、拆掉内存映射，再按存档把内存、线程、句柄、服务会话重建回来。
+- 等在系统调用里的线程，读档后让游戏重新执行这条调用，超时时间换成剩下的部分。等条件变量的线程，恢复成“正在把锁拿回来”。
+- 读档前先在内存里存一份撤销用的存档，读档失败就退回读档前。
+
+**还要做的**
+- 线程和内核对象、游戏用到的各个服务、显卡和音频、读档、存档界面和命令通道，最后用多个游戏实测。
+- 服务有七十多个，先做游戏实际用到的。游戏打开了还不支持的服务时，拒绝存档并写明是哪个服务。
+
+下一步要用手机测一轮：装测试版、启动《Captain Toad》、跑一遍静止和清单，再试写一次存档文件，看静止要多久、文件多大、游戏能不能照常继续。手机空下来时告诉我一声。
