@@ -16,6 +16,8 @@
 // texture layer for two symbols.
 bool Latte_GetStopSignal();
 void Latte_DropCachesForStateLoad();
+void Latte_CaptureGpuTexturesForState();
+void Latte_DiscardCapturedGpuTextures();
 
 namespace SaveStates
 {
@@ -42,6 +44,8 @@ namespace SaveStates
 	static std::atomic<bool> s_gpuParkRequested{false};
 	static std::atomic<bool> s_gpuParked{false};
 	static std::atomic<bool> s_gpuCacheDropPending{false};
+	// 停住的显卡线程要读回显卡画出来的贴图（Latte_CaptureGpuTexturesForState），做完后清掉
+	static std::atomic<bool> s_gpuTextureCapturePending{false};
 
 	// Generous on purpose. Leaving the barrier can involve tearing down every cached
 	// texture and its renderer-side resources, which is far slower than reaching the
@@ -99,10 +103,22 @@ namespace SaveStates
 					// notification costs a poll interval rather than a hang.
 					if (Latte_GetStopSignal())
 						break;
+					if (s_gpuTextureCapturePending.load(std::memory_order_acquire))
+					{
+						// 读回要用渲染器，耗时也长，不拿着锁做
+						lock.unlock();
+						Latte_CaptureGpuTexturesForState();
+						lock.lock();
+						s_gpuTextureCapturePending.store(false, std::memory_order_release);
+						s_barrierCv.notify_all();
+						continue;
+					}
 					s_barrierCv.wait_for(lock, std::chrono::milliseconds(20));
 				}
 			}
 		}
+		// 读回的贴图已经写进存档或撤销点
+		Latte_DiscardCapturedGpuTextures();
 
 		// Outside the lock: this is a long operation and takes renderer locks of its own.
 		// It runs on the Latte thread, at a command-packet boundary, with guest memory
@@ -285,8 +301,30 @@ namespace SaveStates
 			return;
 		}
 
+		// 存档（和读档前的撤销点）要带上只在显卡上的贴图内容，趁显卡线程停在命令边界时读回
+		if (!CaptureGpuTextures())
+		{
+			ReleaseGpuThread();
+			ReleaseAndWaitForCores();
+			s_scopeActive.store(false);
+			m_status = QuiesceStatus::GpuBusy;
+			return;
+		}
+
 		m_status = QuiesceStatus::Success;
 		m_held = true;
+	}
+
+	bool QuiesceScope::CaptureGpuTextures()
+	{
+		s_gpuTextureCapturePending.store(true, std::memory_order_release);
+		s_barrierCv.notify_all();
+		std::unique_lock lock(s_barrierMutex);
+		if (s_barrierCv.wait_for(lock, std::chrono::milliseconds(kGpuReleaseTimeoutMs),
+								 [] { return !s_gpuTextureCapturePending.load(std::memory_order_acquire); }))
+			return true;
+		cemuLog_log(LogType::Force, "Save state: GPU thread did not read back its textures within {}ms", kGpuReleaseTimeoutMs);
+		return false;
 	}
 
 	QuiesceScope::~QuiesceScope()

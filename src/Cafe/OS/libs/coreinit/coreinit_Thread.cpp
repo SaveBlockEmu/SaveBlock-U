@@ -1370,7 +1370,8 @@ namespace coreinit
 	{
 		static const uint64 kMaxUs = (uint64)PerfLog::Tunable("idle_wait_max_us", 100);
 		// paused from the menu: nothing of the game runs, so spinning would only keep a host core at 100%.
-		// 5 ms keeps alarms and system events going; resuming makes threads runnable, which ends the wait at once
+		// 5 ms keeps system events going (alarms wait: the guest clock is frozen while paused, see PPCTimer_setFrozen);
+		// resuming makes threads runnable, which ends the wait at once
 		if (s_activeThreadsSuspended.load(std::memory_order_relaxed))
 			return std::chrono::microseconds(5000);
 		uint64 soonest = OSHostAlarm_GetSoonestAlarmTick();
@@ -1674,10 +1675,12 @@ namespace coreinit
 	void OSSchedulerBegin(sint32 numCPUEmulationThreads)
 	{
 		std::unique_lock _lock(sSchedulerStateMtx);
-		if (sSchedulerActive.exchange(true))
+		if (sSchedulerActive.load())
 			return;
 		cemu_assert_debug(numCPUEmulationThreads == 1 || numCPUEmulationThreads == 3);
 		g_isMulticoreMode = numCPUEmulationThreads > 1;
+		// 先定下单核还是多核，再标记调度器在运行：即时存档看到调度器在运行，才去读 g_isMulticoreMode
+		sSchedulerActive.store(true);
 		if (numCPUEmulationThreads == 1)
 			sSchedulerThreads.emplace_back(OSSchedulerCoreEmulationThread, (void*)0);
 		else if (numCPUEmulationThreads == 3)

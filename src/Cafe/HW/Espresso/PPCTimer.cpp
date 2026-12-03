@@ -80,10 +80,15 @@ void PPCTimer_init()
 
 uint64 _tickSummary = 0;
 
+// 游戏暂停时为 true：游戏线程都挂起了，但模拟器的定时器、中断和空闲循环还在读时钟。
+// 不冻结的话，暂停的时长会在恢复后一次算给游戏，游戏里的计时会跳过这段时间，存档里的时钟也比画面晚
+static bool sTimerFrozen = false;
+
 void PPCTimer_start()
 {
 	_rdtscLastMeasure = __rdtsc();
 	_tickSummary = 0;
+	sTimerFrozen = false;
 }
 
 uint64 PPCTimer_getRawTsc()
@@ -118,6 +123,15 @@ void PPCTimer_waitForInit()
 }
 
 FSpinlock sTimerSpinlock;
+
+void PPCTimer_setFrozen(bool frozen)
+{
+	sTimerSpinlock.lock();
+	sTimerFrozen = frozen;
+	if (!frozen)
+		_rdtscLastMeasure = __rdtsc(); // 冻结期间的主机时间不算
+	sTimerSpinlock.unlock();
+}
 
 // diagnostics (perf/tuning.txt timer_stats=1): how often the guest clock is read and from where. Each read of the host
 // counter costs ~205 ns on the Retroid Pocket 5 (its kernel traps EL0 cntvct_el0 reads), ~17 ns elsewhere
@@ -165,6 +179,12 @@ uint64 PPCTimer_getFromRDTSC()
 {
 	static const bool s_statsEnabled = [] { if (PerfLog::Tunable("timer_stats", 0) == 0) return false; s_timerStats = new TimerReadStats(); return true; }();
 	sTimerSpinlock.lock();
+	if (sTimerFrozen)
+	{
+		const uint64 frozenTicks = _tickSummary;
+		sTimerSpinlock.unlock();
+		return frozenTicks;
+	}
 	_mm_mfence();
 	uint64 rdtscCurrentMeasure = __rdtsc();
 	if (s_statsEnabled) [[unlikely]]

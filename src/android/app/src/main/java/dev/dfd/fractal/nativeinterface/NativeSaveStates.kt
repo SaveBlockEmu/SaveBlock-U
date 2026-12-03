@@ -11,6 +11,10 @@ object NativeSaveStates {
     @JvmStatic
     external fun getSlotCount(): Int
 
+    /** False while the game is still starting (before its first frame); slots cannot be compared with it yet. */
+    @JvmStatic
+    external fun isTitleRunning(): Boolean
+
     /** Null when saved, otherwise why it failed. */
     @JvmStatic
     external fun saveState(slot: Int): String?

@@ -41,6 +41,10 @@ namespace SaveStates
 	// Fingerprint of the currently running world, for UI and for gating loads.
 	StateFingerprint BuildCurrentFingerprint();
 
+	// 游戏已经跑起来：模拟的 CPU 核心在运行，游戏也画出了第一帧。在这之前游戏还在加载系统库，
+	// 单核还是多核、登记了哪些系统函数、模块装在哪里都还会变，拿存档和它比较会得出错误的原因
+	bool IsTitleRunning();
+
 	// Numbered slots for the running title. Slot 0 is what the plain save/load commands
 	// use, so existing muscle memory and the test tooling keep working.
 	constexpr uint32 kSlotCount = 10;
