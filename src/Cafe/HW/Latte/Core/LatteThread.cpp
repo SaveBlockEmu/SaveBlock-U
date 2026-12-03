@@ -71,8 +71,8 @@ static std::vector<SavedGpuTexture> s_gpuTexturesToRestore;
 // 读回用的是 Vulkan 后端 32 MB 的环形缓冲区（TEXTURE_READBACK_SIZE），单层不能超过它
 static constexpr uint32 kMaxSavedGpuTextureLevelBytes = 24 * 1024 * 1024;
 
-// 能原样读回、再原样传回的贴图：普通的颜色贴图。深度贴图、多重采样、3D 贴图和被图形包改了分辨率的
-// 贴图读不回或者传不回去，跳过
+// 能原样读回、再原样传回的贴图：颜色贴图，包括 3D 贴图（游戏常用显卡画的 3D 贴图做调色表，丢了整个画面就是黑的）。
+// 深度贴图、多重采样和被图形包改了分辨率的贴图读不回或者传不回去，跳过
 static bool LatteSavedTexture_IsSupported(LatteTexture* tex)
 {
 	if (tex->isDepth || tex->overwriteInfo.hasResolutionOverwrite)
@@ -83,6 +83,7 @@ static bool LatteSavedTexture_IsSupported(LatteTexture* tex)
 	case Latte::E_DIM::DIM_2D:
 	case Latte::E_DIM::DIM_2D_ARRAY:
 	case Latte::E_DIM::DIM_CUBEMAP:
+	case Latte::E_DIM::DIM_3D:
 		return true;
 	default:
 		return false;
@@ -112,12 +113,17 @@ static std::string LatteSavedTexture_ReadLevel(LatteTexture* tex, uint32 hostByt
 	const size_t levelBytes = rowBytes * level.height;
 	if (levelBytes > kMaxSavedGpuTextureLevelBytes)
 		return fmt::format("mip {} slice {} is {} bytes, more than the readback buffer takes", mip, slice, levelBytes);
-	// 一层一张视图：数组和立方体贴图的一层按 2D 看，1D 贴图只能按 1D 看
-	const Latte::E_DIM viewDim = tex->dim == Latte::E_DIM::DIM_1D ? Latte::E_DIM::DIM_1D : Latte::E_DIM::DIM_2D;
-	LatteTextureView* view = tex->GetOrCreateView(viewDim, tex->format, mip, 1, slice, 1);
+	// 一层一张视图：数组和立方体贴图的一层按 2D 看，1D 贴图只能按 1D 看。
+	// 3D 贴图的视图只能包含整个深度，读哪一片由 m_firstSlice 指定（见 LatteTextureReadbackInfoVk::StartTransfer）
+	LatteTextureView* view;
+	if (tex->Is3DTexture())
+		view = tex->GetOrCreateView(Latte::E_DIM::DIM_3D, tex->format, mip, 1, 0, tex->depth);
+	else
+		view = tex->GetOrCreateView(tex->dim == Latte::E_DIM::DIM_1D ? Latte::E_DIM::DIM_1D : Latte::E_DIM::DIM_2D, tex->format, mip, 1, slice, 1);
 	LatteTextureReadbackInfo* info = g_renderer->texture_createReadback(view);
 	if (!info)
 		return fmt::format("mip {} slice {}: the renderer cannot read this format back", mip, slice);
+	info->m_firstSlice = slice;
 	// 读回的每行字节数等于显卡上的一行，数据才能原样传回去
 	if (info->m_rowPitch != rowBytes)
 	{
@@ -158,7 +164,7 @@ void Latte_CaptureGpuTexturesForState()
 		const uint32 hostBytesPerTexel = LatteSavedTexture_IsSupported(tex) ? LatteSavedTexture_HostBytesPerTexel(tex) : 0;
 		if (hostBytesPerTexel == 0)
 		{
-			cemuLog_log(LogType::Force, "Save state: skip GPU-written texture {}: depth, multisampled, 3D, resized by a graphic pack or compressed",
+			cemuLog_log(LogType::Force, "Save state: skip GPU-written texture {}: depth, multisampled, resized by a graphic pack or compressed",
 						LatteSavedTexture_Describe(tex));
 			skipped++;
 			continue;
@@ -178,7 +184,8 @@ void Latte_CaptureGpuTexturesForState()
 		std::string failure;
 		for (sint32 mip = 0; mip < tex->mipLevels && failure.empty(); mip++)
 		{
-			for (sint32 slice = 0; slice < tex->depth && failure.empty(); slice++)
+			// 3D 贴图每降一级 mip，深度也减半；数组和立方体贴图每级的层数不变
+			for (sint32 slice = 0; slice < tex->GetMipDepth(mip) && failure.empty(); slice++)
 			{
 				SavedGpuTextureLevel& level = saved.levels.emplace_back();
 				failure = LatteSavedTexture_ReadLevel(tex, hostBytesPerTexel, mip, slice, level);

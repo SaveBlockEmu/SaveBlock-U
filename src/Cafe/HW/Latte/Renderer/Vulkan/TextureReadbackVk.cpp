@@ -33,7 +33,8 @@ void LatteTextureReadbackInfoVk::StartTransfer()
 	auto* baseTexture = (LatteTextureVk*)m_textureView->baseTexture;
 	baseTexture->GetImageObj()->flagForCurrentCommandBuffer();
 
-	cemu_assert_debug(m_textureView->baseTexture->dim != Latte::E_DIM::DIM_3D);
+	// 3D 贴图只有一层，m_firstSlice 指的是深度方向的第几片
+	const bool is3DTexture = baseTexture->Is3DTexture();
 
 	VkBufferImageCopy region{};
 	region.bufferOffset = m_buffer_offset;
@@ -41,11 +42,11 @@ void LatteTextureReadbackInfoVk::StartTransfer()
 	region.bufferImageHeight = baseTexture->GetMipHeight(m_firstMip);
 
 	region.imageSubresource.aspectMask = baseTexture->GetImageAspect();
-	region.imageSubresource.baseArrayLayer = m_firstSlice;
+	region.imageSubresource.baseArrayLayer = is3DTexture ? 0 : m_firstSlice;
 	region.imageSubresource.layerCount = 1;
 	region.imageSubresource.mipLevel = m_firstMip;
 
-	region.imageOffset = {0,0,0};
+	region.imageOffset = {0, 0, is3DTexture ? m_firstSlice : 0};
 	region.imageExtent = {region.bufferRowLength, region.bufferImageHeight, 1};
 
 	const auto renderer = VulkanRenderer::GetInstance();
