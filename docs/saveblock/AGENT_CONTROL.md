@@ -76,6 +76,8 @@ adb shell content read --uri 'content://io.github.saveblockemu.u.agent.game/save
 | `screenshot` | | 只截游戏画面（TV 画面），PNG |
 | `input` | `script` | 按帧输入，见下 |
 
+游戏画出第一帧之前还在加载，`states`、`save`、`load`、`undo`、`delete` 被拒绝，原因是游戏还在启动。脚本的 `launch` 等游戏开始出画面才返回，之后就能用。
+
 ### 按帧输入
 
 `input` 的脚本是一串用空格隔开的步骤，每一步写“按住什么*多少帧”：
